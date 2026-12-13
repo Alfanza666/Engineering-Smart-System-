@@ -71,12 +71,26 @@ type BudgetSetting struct {
 	SetBy          string   `json:"set_by"`
 	SetAt          string   `json:"set_at"`
 }
+
+// GasFactorSetting: Faktor 2 konversi gas (Excel Daily Report Utility,
+// kolom AA = selisih m3 x 1,8315 x Faktor 2). Excel tidak menamai faktor
+// ini tekanan/temperatur, jadi ESS menyebutnya Faktor 1 / Faktor 2 saja.
+// Riwayat append-only; pembacaan menyimpan snapshot faktornya sehingga
+// penetapan baru tidak menghitung ulang histori.
+type GasFactorSetting struct {
+	Factor2       float64 `json:"factor2"`
+	EffectiveFrom string  `json:"effective_from"`
+	Reason        string  `json:"reason"`
+	SetBy         string  `json:"set_by"`
+	SetAt         string  `json:"set_at"`
+}
 type Config struct {
 	MeterInitial    map[string]float64 `json:"meter_initial,omitempty"`
 	MeterInitialSrc map[string]string  `json:"meter_initial_source,omitempty"`
 	// Fase 2 M7: riwayat append-only, berlaku prospektif menurut tanggal/bulan.
-	TariffHistory []TariffHistoryEntry `json:"tariff_history,omitempty"`
-	BudgetHistory []BudgetSetting      `json:"budget_history,omitempty"`
+	TariffHistory     []TariffHistoryEntry `json:"tariff_history,omitempty"`
+	BudgetHistory     []BudgetSetting      `json:"budget_history,omitempty"`
+	GasFactor2History []GasFactorSetting   `json:"gas_factor2_history,omitempty"`
 }
 type AuditEntry struct {
 	ID     int             `json:"id"`
@@ -115,8 +129,20 @@ type Reading struct {
 	Value    float64 `json:"value"`
 	Usage    float64 `json:"usage"` // pemakaian satuan input (LPG: kg langsung, persis ORS)
 	// Khusus gas: kg adalah sumber kebenaran; MMBtu = kg x 0,043506105 (ORS).
-	UsageKg          *float64 `json:"usage_kg,omitempty"`
-	UsageMmbtu       *float64 `json:"usage_mmbtu,omitempty"`
+	UsageKg    *float64 `json:"usage_kg,omitempty"`
+	UsageMmbtu *float64 `json:"usage_mmbtu,omitempty"`
+	// v1.14.0 gas berbasis meter: Value = meter akhir m3, Previous =
+	// meter awal m3, Usage = kg hasil konversi server.
+	// kg = (meter_akhir-meter_awal) x Faktor 1 (1,8315) x Faktor 2.
+	MeterStart *float64 `json:"meter_awal,omitempty"`
+	MeterEnd   *float64 `json:"meter_akhir,omitempty"`
+	DeltaM3    *float64 `json:"delta_m3,omitempty"`
+	Factor1    *float64 `json:"faktor1,omitempty"`
+	Factor2    *float64 `json:"faktor2,omitempty"`
+	// GasKgLocked: kg lama (ORS) adalah sumber kebenaran untuk baris
+	// backfill Excel; recalc tidak menimpanya dengan hasil rumus.
+	GasKgLocked      bool     `json:"gas_kg_locked,omitempty"`
+	GasSource        string   `json:"gas_source,omitempty"`
 	CostStatus       string   `json:"cost_status,omitempty"`
 	LegacyKg         bool     `json:"legacy_kg,omitempty"`
 	UsageOnly        bool     `json:"usage_only,omitempty"` // riwayat usage ORS, bukan rantai meter
@@ -291,7 +317,7 @@ var (
 	// reading pertama menjadi baseline. LPG tipe Usage: input kg langsung.
 	meters = []Meter{
 		{ID: 1, Name: "PDAM Produksi", Unit: "M3", Type: "Flow Meter", Tariff: 20000, BillingUnit: "M3", Multiply: 1},
-		{ID: 2, Name: "LPG Usage", Unit: "Kg", Type: "Usage", Tariff: 19279, BillingUnit: "Kg", Multiply: 1, ReportUnit: "Mmbtu", ReportFactor: gasMmbtuFactor},
+		{ID: 2, Name: "LPG Usage", Unit: "Kg", Type: "Flow Meter", Tariff: 19279, BillingUnit: "Kg", Multiply: 1, ReportUnit: "Mmbtu", ReportFactor: gasMmbtuFactor},
 		{ID: 3, Name: "Solar Usage", Unit: "Liter", Type: "Usage", Tariff: 15500, BillingUnit: "Liter", Multiply: 1},
 		{ID: 4, Name: "Listrik WBP", Unit: "Kwh", Type: "Flow Meter", Tariff: 1553.67, BillingUnit: "Kwh", Multiply: 1000},
 		{ID: 5, Name: "Listrik LWBP", Unit: "Kwh", Type: "Flow Meter", Tariff: 1035.78, BillingUnit: "Kwh", Multiply: 1000},
@@ -300,6 +326,29 @@ var (
 
 // gasMmbtuFactor: konversi laporan ORS Kg -> MMBtu (Meter Setting ORS).
 const gasMmbtuFactor = 0.043506105
+
+// Konversi meter gas (owner 14 Des 2026, terverifikasi Luna dari Excel
+// Daily_Report_Utility sheet DES26: Z=Y berikutnya-Y, AA=Z*1,8315*5,462,
+// AB=AA/50 tabung; 1-12 Des cocok ORS pembulatan 2 desimal).
+// Faktor 1 tetap 1,8315; Faktor 2 default 5,462 dan bisa diatur
+// Administrator (sheet NOV26 faktor kedua bervariasi harian).
+const gasFactor1 = 1.8315
+const gasFactor2Default = 5.462
+
+// gasFactor2On: Faktor 2 berlaku pada tanggal pembacaan.
+func gasFactor2On(date string) (float64, *GasFactorSetting) {
+	var best *GasFactorSetting
+	for i := range store.Config.GasFactor2History {
+		e := &store.Config.GasFactor2History[i]
+		if e.EffectiveFrom <= date && (best == nil || e.EffectiveFrom >= best.EffectiveFrom) {
+			best = e
+		}
+	}
+	if best != nil {
+		return best.Factor2, best
+	}
+	return gasFactor2Default, nil
+}
 
 func hash(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
 func round(v float64) float64 {
@@ -791,6 +840,7 @@ func load() {
 		store.Audit = []AuditEntry{}
 	}
 	migrateV1()
+	migrateGasBackfill()
 	deriveMaterialFlags()
 	if store.NextID == 0 {
 		store.NextID = 1
@@ -897,8 +947,11 @@ func enrichedMeters() []Meter {
 	return out
 }
 
-// applyCost mengisi kg/Mmbtu/biaya satu reading. Gas persis ORS:
-// usage diinput langsung kg, biaya = kg x Rp19.279, MMBtu = kg x faktor ORS.
+// applyCost mengisi kg/Mmbtu/biaya satu reading. Gas v1.14.0: operator
+// mengisi meter akhir m3; server menghitung kg = selisih m3 x Faktor 1
+// (1,8315) x Faktor 2 (snapshot per pembacaan), biaya = kg x tarif,
+// MMBtu = kg x 0,043506105. Baris lama kg langsung (tanpa meter) dan
+// baris backfill terkunci mempertahankan kg/biaya lamanya apa adanya.
 func applyCost(r *Reading, m *Meter) {
 	// Fase 2 M7: tarif menurut tanggal reading; histori tidak ditulis ulang.
 	tariff, _ := tariffOn(m.ID, r.Date)
@@ -906,6 +959,33 @@ func applyCost(r *Reading, m *Meter) {
 	mm.Tariff = tariff
 	m = &mm
 	if m.ID == 2 {
+		if r.MeterEnd != nil && !r.GasKgLocked {
+			start := r.Previous
+			if r.MeterStart != nil {
+				start = *r.MeterStart
+			}
+			f1 := gasFactor1
+			if r.Factor1 != nil {
+				f1 = *r.Factor1
+			}
+			f2 := gasFactor2Default
+			if r.Factor2 != nil {
+				f2 = *r.Factor2
+			}
+			delta := round(*r.MeterEnd - start)
+			r.DeltaM3 = &delta
+			r.Factor1 = &f1
+			r.Factor2 = &f2
+			kg := round(delta * f1 * f2)
+			r.Usage = kg
+			r.UsageKg = &kg
+			mmbtu := round(kg * gasMmbtuFactor)
+			r.UsageMmbtu = &mmbtu
+			c := round(kg * m.Tariff)
+			r.Cost = &c
+			r.CostStatus = "ok"
+			return
+		}
 		kg := r.Usage
 		if r.UsageKg != nil {
 			kg = *r.UsageKg
@@ -915,6 +995,11 @@ func applyCost(r *Reading, m *Meter) {
 		r.UsageKg = &kg
 		mmbtu := round(kg * gasMmbtuFactor)
 		r.UsageMmbtu = &mmbtu
+		if r.GasKgLocked && r.Cost != nil {
+			// Backfill: biaya lama tidak dihitung ulang diam-diam.
+			r.CostStatus = "ok"
+			return
+		}
 		c := round(kg * m.Tariff)
 		r.Cost = &c
 		r.CostStatus = "ok"
@@ -970,15 +1055,97 @@ func calcEx(meterID int, date string, value float64, reset *meterResetInput) (Re
 	}
 	for _, r := range store.Readings {
 		if r.MeterID == meterID && r.Date == date {
-			return Reading{}, fmt.Sprintf("DUPLIKAT: %s tanggal %s sudah tercatat (angka %s %s). Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.", m.Name, date, fmtNum(r.Value), m.Unit)
+			unit := r.Unit
+			if unit == "" {
+				unit = m.Unit
+			}
+			return Reading{}, fmt.Sprintf("DUPLIKAT: %s tanggal %s sudah tercatat (angka %s %s). Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.", meterLabelOf(meterID), date, fmtNum(r.Value), satuanTampilGo(unit))
 		}
 	}
-	if meterID == 2 || meterID == 3 {
+	if meterID == 2 {
+		// v1.14.0: value = meter akhir gas (m3), BUKAN kg. kg dihitung
+		// server dari selisih terhadap meter akhir pembacaan sebelumnya
+		// (baseline), dikali Faktor 1 x Faktor 2. kg kiriman klien tidak
+		// pernah dipercaya: tidak ada field kg pada kontrak input.
+		if reset != nil {
+			return Reading{}, "meter gas tidak memakai reset meter; bila meter diganti, hubungi Administrator"
+		}
+		var prior []Reading
+		var lastMeter *Reading
+		var nextMeter *Reading
+		for i := range store.Readings {
+			r := store.Readings[i]
+			if r.MeterID != 2 {
+				continue
+			}
+			if r.Date < date {
+				prior = append(prior, r)
+				if r.MeterEnd != nil && (lastMeter == nil || r.Date > lastMeter.Date) {
+					cp := r
+					lastMeter = &cp
+				}
+			}
+			if r.Date > date && r.MeterEnd != nil && (nextMeter == nil || r.Date < nextMeter.Date) {
+				cp := r
+				nextMeter = &cp
+			}
+		}
+		sort.Slice(prior, func(i, j int) bool { return prior[i].Date < prior[j].Date })
+		// Pembacaan kg-langsung sesudah rantai meter dimulai memutus
+		// baseline: tolak agar meter awal tidak ditebak.
+		if lastMeter != nil {
+			for _, r := range prior {
+				if r.Date > lastMeter.Date && r.MeterEnd == nil {
+					return Reading{}, "ada pembacaan gas kg langsung tanggal " + r.Date + " sesudah rantai meter; meter awal tidak bisa ditentukan, hubungi Administrator"
+				}
+			}
+		}
+		var start float64
+		haveStart := false
+		if lastMeter != nil {
+			start, haveStart = *lastMeter.MeterEnd, true
+		} else if m.Initial != nil {
+			start, haveStart = *m.Initial, true
+		}
+		if !haveStart {
+			return Reading{}, "angka awal meter gas belum ditetapkan; Administrator menetapkan angka awal meter gas (m3) di Pengaturan dulu"
+		}
+		if value < start {
+			return Reading{}, fmt.Sprintf("meter akhir gas %s m3 lebih kecil dari meter awal %s m3; periksa angka di meter, meter tidak boleh mundur", fmtNum(value), fmtNum(start))
+		}
+		if nextMeter != nil && nextMeter.MeterStart != nil && value > *nextMeter.MeterStart {
+			return Reading{}, "meter akhir gas lebih besar dari meter awal data tanggal sesudahnya, periksa lagi tanggal dan angkanya"
+		}
+		delta := round(value - start)
+		if delta > 1000 {
+			return Reading{}, "selisih meter gas terlalu besar, periksa lagi angkanya"
+		}
+		f2, _ := gasFactor2On(date)
+		f1 := gasFactor1
+		kg := round(delta * f1 * f2)
+		if kg > 10000 {
+			return Reading{}, "pemakaian gas terlalu besar, periksa lagi angkanya"
+		}
+		anomaly := anomalyFor(prior, date, kg)
+		status := "OK"
+		if anomaly != "" {
+			status = "SUSPECT"
+		}
+		end := round(value)
+		st := round(start)
+		r := Reading{MeterID: 2, Meter: m.Name, Unit: "M3", Date: date, Previous: st, Value: end, Usage: kg, Status: status, Anomaly: anomaly,
+			MeterStart: &st, MeterEnd: &end, DeltaM3: &delta, Factor1: &f1, Factor2: &f2}
+		applyCost(&r, m)
+		if e := validateReadingInvariant(r); e != "" {
+			return Reading{}, e
+		}
+		return r, ""
+	}
+	if meterID == 3 {
 		if reset != nil {
 			return Reading{}, "meter tipe pemakaian langsung tidak memakai reset meter"
 		}
-		// Tipe Usage persis ORS: Gas value = pemakaian kg, Solar value =
-		// pemakaian Liter, keduanya langsung (bukan angka meter kumulatif).
+		// Solar value = pemakaian Liter langsung (bukan angka meter).
 		if value > 10000 {
 			return Reading{}, "pemakaian terlalu besar, periksa lagi angkanya"
 		}
@@ -1072,6 +1239,69 @@ func calcEx(meterID int, date string, value float64, reset *meterResetInput) (Re
 	return r, ""
 }
 
+// recalcGas menjaga rantai meter gas konsisten tanpa menimpa kg lama:
+// baris kg-langsung lama dan backfill terkunci mempertahankan kg/biaya;
+// baris meter hasil input dihitung ulang dari meter awal rantai dan
+// snapshot faktornya sendiri. false = selisih negatif (rollback).
+func recalcGas(m *Meter) bool {
+	var idx []int
+	for i, r := range store.Readings {
+		if r.MeterID == 2 {
+			idx = append(idx, i)
+		}
+	}
+	sort.Slice(idx, func(a, b int) bool { return store.Readings[idx[a]].Date < store.Readings[idx[b]].Date })
+	var prevEnd *float64
+	if m.Initial != nil {
+		v := *m.Initial
+		prevEnd = &v
+	}
+	var hist []Reading
+	for _, i := range idx {
+		r := &store.Readings[i]
+		if r.MeterEnd == nil {
+			// Riwayat kg langsung lama: kg sumber kebenaran.
+			r.Usage = round(r.Value)
+			kg := r.Usage
+			r.UsageKg = &kg
+			if r.Unit == "" {
+				r.Unit = "Kg"
+			}
+			applyCost(r, m)
+		} else {
+			if prevEnd != nil {
+				st := round(*prevEnd)
+				r.MeterStart = &st
+				r.Previous = st
+			}
+			if r.MeterStart == nil {
+				return false
+			}
+			delta := round(*r.MeterEnd - *r.MeterStart)
+			if delta < 0 {
+				return false
+			}
+			r.DeltaM3 = &delta
+			r.Value = round(*r.MeterEnd)
+			r.Unit = "M3"
+			applyCost(r, m)
+			end := *r.MeterEnd
+			prevEnd = &end
+		}
+		r.Anomaly = anomalyFor(hist, r.Date, r.Usage)
+		if r.Anomaly != "" {
+			r.Status = "SUSPECT"
+		} else {
+			r.Status = "OK"
+		}
+		if validateReadingInvariant(*r) != "" {
+			return false
+		}
+		hist = append(hist, *r)
+	}
+	return true
+}
+
 // recalcMeter menghitung ulang previous/usage/cost/status/anomaly seluruh
 // rantai satu meter. false = invariant negatif dilanggar; pemanggil wajib
 // rollback dari snapshot dan menolak perubahan.
@@ -1079,6 +1309,9 @@ func recalcMeter(meterID int) bool {
 	m := meterByID(meterID)
 	if m == nil {
 		return true
+	}
+	if meterID == 2 {
+		return recalcGas(m)
 	}
 	var idx []int
 	for i, r := range store.Readings {
@@ -1485,7 +1718,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.13.0">
+<meta name="ess-version" content="1.14.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -2825,7 +3058,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </div>
       </section>
       <section class="screen" data-screen="utility-input">
-        <div class="pagehead"><div><h1>Input Utility</h1><div class="sub">Angka meter dan pemakaian hari ini.</div></div></div>
+        <div class="pagehead"><div><h1>Input Utility</h1><div class="sub">Angka meter kemarin (H+1). Tanggal bisa diganti bila perlu.</div></div></div>
         <nav class="subnav" aria-label="Submenu"><button type="button" data-go="monitoring">Monitoring</button><button type="button" data-go="utility-input" aria-current="page">Input Utility</button><button type="button" data-go="utility-riwayat">Riwayat Pemakaian</button></nav>
         <div class="msg warn" id="uDupMsg" role="status" aria-live="polite"></div>
         <div class="card lockedcard" id="utilityLocked" hidden><h2>Khusus peran input</h2><p class="sub">Input utility khusus Operator, Shift Leader, SPV, dan Administrator.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="monitoring">Lihat Monitoring</button><button class="btn secondary small" type="button" data-go="utility-riwayat">Lihat Riwayat Utility</button></div></div>
@@ -2840,7 +3073,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             </div>
             <div id="uFields"></div>
             <div class="info-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
-              <span>Listrik: pemakaian = selisih angka meter × 1.000 kWh. Air: selisih angka meter m³. Gas dicatat langsung dalam kg, Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.</span></div>
+              <span>Listrik: pemakaian = selisih angka meter × 1.000 kWh. Air: selisih angka meter m³. Gas: isi meter akhir m³, kg = selisih × Faktor 1 (1,8315) × Faktor 2. Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.</span></div>
             <div class="msg" id="uMsg" role="status" aria-live="polite"></div>
             <div class="preview" id="uPreview"></div>
             <div class="stickybar actions two mt12" id="uSticky">
@@ -3141,16 +3374,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <option value="utility">Utility, angka meter</option>
             <option value="poc">POC, hasil produksi</option>
             <option value="materials">Material sparepart</option>
-            <option value="utility-usage">Pemakaian Gas LPG dan Solar</option>
+            <option value="utility-usage">Pemakaian Solar dan riwayat gas lama (kg)</option>
             <option value="issues">Riwayat pemakaian sparepart</option>
             <option value="tools">Daftar alat kalibrasi</option>
             <option value="calibration">Jadwal kalibrasi</option></select></div>
           <h2 class="subhead">Isi template</h2>
           <div class="repwrap"><table class="rep"><thead><tr><th>Jenis</th><th>Kolom</th></tr></thead><tbody>
-            <tr><td>Utility</td><td class="wrap">Tanggal, nama meter, angka meter, angka sebelumnya. Nama meter: Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP.</td></tr>
+            <tr><td>Utility</td><td class="wrap">Tanggal, nama meter, angka meter, angka sebelumnya. Gas LPG: angka meter = meter akhir (m³), angka sebelumnya = meter awal (m³). Nama meter: Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP.</td></tr>
             <tr><td>POC</td><td class="wrap">Tanggal, hasil produksi, berat per pcs.</td></tr>
             <tr><td>Material</td><td class="wrap">Kode, nama, satuan, stok awal, harga satuan, alasan stok awal. Material yang sudah ada tidak ditimpa; barisnya duplikat.</td></tr>
-            <tr><td>Pemakaian Gas LPG dan Solar</td><td class="wrap">Tanggal, nama meter, pemakaian, satuan. Gas LPG dalam kg, Solar dalam Liter.</td></tr>
+            <tr><td>Pemakaian Solar dan riwayat gas lama</td><td class="wrap">Tanggal, nama meter, pemakaian, satuan. Solar dalam Liter. Gas LPG kg langsung hanya untuk riwayat lama sebelum rantai meter; gas baru wajib lewat Utility dengan meter akhir m³.</td></tr>
             <tr><td>Riwayat pemakaian</td><td class="wrap">Tanggal, kode, nama, jumlah, satuan, harga satuan, nilai, penyetuju (approved_by wajib, riwayat tanpa persetujuan tercatat ditolak).</td></tr>
             <tr><td>Alat kalibrasi</td><td class="wrap">Kode, nama, lokasi, parameter, merek, rentang, resolusi, status.</td></tr>
             <tr><td>Jadwal kalibrasi</td><td class="wrap">Periode, kode, nama, lokasi, status.</td></tr>
@@ -3168,7 +3401,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </form></div>
       </section>
       <section class="screen" data-screen="pengaturan">
-        <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Angka awal, anggaran, dan tarif meter.</div></div></div>
+        <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Angka awal, Faktor 2 gas, anggaran, dan tarif meter.</div></div></div>
         <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2><div class="sub">Perubahan beralasan dan tercatat; tarif berlaku prospektif.</div></div>
           <button class="btn secondary small" type="button" id="setReload">Muat ulang</button></div>
           <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
@@ -3185,7 +3418,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div class="actions mt12"><button class="btn block" type="submit" id="initialBtn">Simpan angka awal</button></div>
             <div class="msg" id="initialMsg" role="status" aria-live="polite"></div>
           </form>
-          <p class="hint mt8">Angka awal hanya untuk meter aliran (Air PDAM, Listrik WBP, Listrik LWBP). Gas LPG dan Solar dicatat sebagai pemakaian langsung, tanpa angka awal.</p></div>
+          <p class="hint mt8">Angka awal untuk meter aliran (Air PDAM, Gas LPG dalam m³, Listrik WBP, Listrik LWBP). Solar dicatat sebagai pemakaian langsung, tanpa angka awal.</p></div>
         <div class="card"><h2>Anggaran bulanan sparepart</h2>
           <p class="sub mb12" id="budgetState">Anggaran bulanan belum diatur.</p>
           <form id="budgetForm" novalidate><div class="grid2">
@@ -3197,6 +3430,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </div>
           <div class="actions mt12"><button class="btn block" type="submit" id="budgetBtn">Simpan anggaran</button></div>
           <div class="msg" id="budgetMsg" role="status" aria-live="polite"></div></form></div>
+        <div class="card"><h2>Faktor 2 gas</h2>
+          <p class="sub mb12" id="gasFactorState">Faktor 1 tetap 1,8315. Faktor 2 bawaan 5,462.</p>
+          <form id="gasFactorForm" novalidate><div class="grid2">
+            <div class="field"><label for="gasFactor2">Faktor 2 baru</label>
+              <input id="gasFactor2" type="text" inputmode="decimal" placeholder="5,462">
+              <p class="hint">kg = selisih meter (m³) × Faktor 1 (1,8315) × Faktor 2. Berlaku untuk pembacaan yang dibuat sesudah penetapan; histori tidak dihitung ulang.</p></div>
+            <div class="field"><label for="gasFactorDate">Berlaku untuk tanggal pembacaan mulai</label>
+              <input id="gasFactorDate" type="date"></div>
+            <div class="field full"><label for="gasFactorReason">Alasan/sumber Faktor 2 <span class="req">*</span></label>
+              <input id="gasFactorReason" type="text" maxlength="300" placeholder="Sumber Faktor 2 baru"></div>
+          </div>
+          <div class="actions mt12"><button class="btn block" type="submit" id="gasFactorBtn">Simpan Faktor 2 gas</button></div>
+          <div class="msg" id="gasFactorMsg" role="status" aria-live="polite"></div></form></div>
         <div class="card"><h2>Tarif meter</h2>
           <p class="sub mb12">Tarif kelima meter, termasuk Gas LPG dan Solar. Tarif baru berlaku untuk pencatatan berikutnya; biaya lama tidak dihitung ulang.</p>
           <form id="tariffForm" novalidate><div class="grid2">
@@ -3223,7 +3469,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.13.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.14.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -3242,12 +3488,27 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </dialog>
 <script>
 var T=localStorage.getItem('ess_t')||'',ME=null,DATA={meters:[],materials:[],utility:[],poc:[],issues:[],requests:[],settings:null,users:null,audit:null};
-var GAS_ID=2,GAS_PRICE=19279,GAS_MMBTU=0.043506105;
+var GAS_ID=2,GAS_PRICE=19279,GAS_MMBTU=0.043506105,GAS_F1=1.8315,GAS_F2=5.462;
 function isAdmin(){return !!(ME&&(ME.role==='administrator'||ME.role==='admin'))}
 function myId(){return ME?(ME.username||ME.email||''):''}
-/* Gas persis ORS: usage kg langsung; MMBtu = kg x 0,043506105. */
+/* Gas v1.14.0: input meter akhir m3; kg = selisih x Faktor 1 (1,8315)
+   x Faktor 2 (default 5,462, diatur Administrator); MMBtu = kg x
+   0,043506105. Server yang menghitung; klien hanya pratinjau. */
 function gasKgOf(r){if(!r)return null;if(r.usage_kg!=null&&isFinite(r.usage_kg))return Number(r.usage_kg);return isFinite(r.usage)?Number(r.usage):null}
 function gasMmbtuOf(r){if(r&&r.usage_mmbtu!=null&&isFinite(r.usage_mmbtu))return Number(r.usage_mmbtu);var kg=gasKgOf(r);return kg==null?null:kg*GAS_MMBTU}
+function numF(v){return v==null||!isFinite(v)?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:4})}
+function gasStartBefore(date){
+  var rows=DATA.utility.filter(function(r){return r.meter_id===GAS_ID&&r.date<date&&r.meter_akhir!=null})
+    .sort(function(a,b){return a.date<b.date?1:-1});
+  if(rows[0])return{value:Number(rows[0].meter_akhir),date:rows[0].date};
+  var m=(DATA.settings&&DATA.settings.meters?DATA.settings.meters:DATA.meters).filter(function(x){return x.id===GAS_ID})[0];
+  if(m&&m.initial!=null)return{value:Number(m.initial),date:null};
+  return null;
+}
+function gasMeterText(r){
+  if(!r||r.meter_akhir==null)return'';
+  return 'meter '+num(r.meter_awal)+' ke '+num(r.meter_akhir)+' m³, selisih '+num(r.delta_m3)+' m³';
+}
 function effCost(r){return r.cost==null?0:Number(r.cost)||0}
 try{ME=JSON.parse(localStorage.getItem('ess_me')||'null')}catch(e){ME=null}
 function $(id){return document.getElementById(id)}
@@ -3918,7 +4179,9 @@ var LIMITS={1:{v:0,u:'m³'},2:{v:0,u:'kg'},3:{v:0,u:'Liter'},4:{v:0,u:'kWh'},5:{
 function multOf(m){return m&&m.multiply>0?m.multiply:1}
 function usageDisp(m,r){return r&&(r.legacy_kg||r.usage_only)?r.usage:r.usage*multOf(m)}
 function applySettings(){var m=DATA.meters.filter(function(x){return x.id===GAS_ID})[0];
-  if(m&&isFinite(m.tariff)&&m.tariff>0)GAS_PRICE=m.tariff}
+  if(m&&isFinite(m.tariff)&&m.tariff>0)GAS_PRICE=m.tariff;
+  if(DATA.settings&&isFinite(DATA.settings.gas_factor2)&&DATA.settings.gas_factor2>0)GAS_F2=Number(DATA.settings.gas_factor2);
+  if(DATA.settings&&isFinite(DATA.settings.gas_factor1)&&DATA.settings.gas_factor1>0)GAS_F1=Number(DATA.settings.gas_factor1)}
 function limitLine(st){return st.limit>0?('dari batas '+num(st.limit)+' '+st.limitUnit+', '+Math.round(st.pct)+'%, '+(st.remain>=0?('sisa '+num(st.remain)+' '+st.limitUnit):('lebih '+num(-st.remain)+' '+st.limitUnit))):''}
 function meterStatus(m,td){
   var lim=LIMITS[m.id]||{v:0,u:unitLabel(m.unit)};
@@ -4476,7 +4739,7 @@ var lapMonthSel='',lapPayload=null,lapDirty=true,lapLoading='';
 var LAP={kel:'utility',per:'harian',grup:'air',bulan:'',tahun:0,sortK:'',sortDir:1};
 var LAP_GRUP={
  air:{label:'Air',ids:[1],unit:'M3',flow:true},
- gas:{label:'Gas (LPG)',ids:[2],unit:'Mmbtu',flow:false},
+ gas:{label:'Gas (LPG)',ids:[2],unit:'Mmbtu',flow:true},
  solar:{label:'Solar',ids:[3],unit:'Liter',flow:false},
  listrik:{label:'Listrik',ids:[4,5],unit:'Kwh',flow:true}};
 var LAP_PER={utility:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan']],
@@ -4497,9 +4760,11 @@ function lapUtilDay(grup,date){
   var g=LAP_GRUP[grup],rows=DATA.utility.filter(function(r){return r.date===date&&g.ids.indexOf(r.meter_id)>-1});
   if(!rows.length)return null;
   var usage=0,cost=0,meter=null;
+  var delta=null;
   rows.forEach(function(r){usage+=lapReadingUsage(r)||0;cost+=effCost(r);
-    if(g.flow)meter=(meter||0)+r.value*(r.meter_id>=4?1000:1)});
-  return {usage:usage,cost:cost,meter:meter,kg:grup==='gas'?rows.reduce(function(a,r){return a+(gasKgOf(r)||0)},0):null};
+    if(grup==='gas'){if(r.meter_akhir!=null)meter=Number(r.meter_akhir);if(r.delta_m3!=null)delta=(delta||0)+Number(r.delta_m3)}
+    else if(g.flow)meter=(meter||0)+r.value*(r.meter_id>=4?1000:1)});
+  return {usage:usage,cost:cost,meter:meter,delta:delta,kg:grup==='gas'?rows.reduce(function(a,r){return a+(gasKgOf(r)||0)},0):null};
 }
 function lapDatesInMonth(month){
   var y=+month.slice(0,4),mo=+month.slice(5,7),n=new Date(y,mo,0).getDate(),out=[];
@@ -4572,7 +4837,7 @@ function lapBuild(){
         if(poc!=null)tot.poc+=poc;
         rows.push({future:future,cells:[lapWeekOf(date),tglShort(date),HARI[parseD(date).getDay()],
           u&&u.meter!=null?lapFmt(u.meter):'—',
-          u?lapFmt(u.usage)+(LAP.grup==='gas'?' ('+lapFmt(u.kg)+' kg)':''):'—',
+          u?lapFmt(u.usage)+(LAP.grup==='gas'?' ('+lapFmt(u.kg)+' kg'+(u.delta!=null?', selisih '+lapFmt(u.delta)+' m³':'')+')':''):'—',
           u&&u.usage?lapFmt(u.cost/u.usage):'—',
           poc!=null?num(poc):'—',
           u?lapFmt(u.cost):'—',
@@ -5026,7 +5291,7 @@ function renderUtility(){
       var kg=gasKgOf(st.today);
       big=num(kg)+' <small>kg</small>';
       sub=limitLine(st);
-      meta=tglTerakhir+', '+num(gasMmbtuOf(st.today))+' MMBtu, biaya '+rp(effCost(st.today));
+      meta=tglTerakhir+', '+(st.today.meter_akhir!=null?('meter akhir '+num(st.today.meter_akhir)+' m³, selisih '+num(st.today.delta_m3)+' m³, '):'')+num(gasMmbtuOf(st.today))+' MMBtu, biaya '+rp(effCost(st.today));
     }else{
       big=num(usageDisp(m,st.today))+' <small>'+esc(unitLabel(m.unit))+'</small>';sub=st.state==='baseline'?'Pemakaian dihitung dari angka berikutnya':limitLine(st);
       meta=tglTerakhir+', '+(st.today.usage_only?'pemakaian tercatat '+num(st.usage)+' '+unitLabel(m.unit):'angka meter '+num(st.today.value)+' '+unitLabel(m.unit))+', biaya '+rp(st.today.cost);
@@ -5113,7 +5378,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
     var hm=DATA.meters.filter(function(x){return x.id===r.meter_id})[0];
     if(r.meter_id===GAS_ID){var kg=gasKgOf(r);
       amt=num(kg)+' kg';
-      meta2=num(gasMmbtuOf(r))+' MMBtu, '+rp(effCost(r));
+      meta2=(r.meter_akhir!=null?('selisih '+num(r.delta_m3)+' m³, '):'')+num(gasMmbtuOf(r))+' MMBtu, '+rp(effCost(r));
     }else{amt=num(usageDisp(hm,r))+' '+esc(unitLabel(r.unit));meta2=rp(r.cost)}
     return'<div class="row"><div class="main"><strong>'+esc(meterLabel(r.meter_id,r.name))+'</strong><div class="meta">'+tgl(r.date)+((r.legacy_kg||r.usage_only)?'':', angka meter '+num(r.value)+' '+esc(unitLabel(r.unit)))+'</div></div><div class="rowside"><div class="amt">'+amt+'</div><div class="meta">'+meta2+'</div>'+statusPill(r.status)
       +'<div class="rowact2"><button class="btn secondary small" type="button" data-correct-u="'+r.id+'">Koreksi</button></div></div></div>'}).join(''):(q?kosongCariHtml(q,'Periksa nama meter atau tanggal, contoh: LWBP atau 12 Des.'):'<p class="empty">Belum ada angka meter utility.</p>');
@@ -5335,7 +5600,12 @@ function renderPreview(x,saved){
   var isGas=x.meter_id===GAS_ID,unit=unitLabel(x.unit);
   var rows;
   if(isGas){
-    rows='<dt>Pemakaian</dt><dd>'+num(gasKgOf(x))+' kg</dd>'
+    rows=(x.meter_akhir!=null
+      ?('<dt>Meter awal</dt><dd>'+num(x.meter_awal)+' m³</dd>'
+        +'<dt>Meter akhir</dt><dd>'+num(x.meter_akhir)+' m³</dd>'
+        +'<dt>Selisih</dt><dd>'+num(x.delta_m3)+' m³ × Faktor 1 '+numF(x.faktor1)+' × Faktor 2 '+numF(x.faktor2)+'</dd>')
+      :'')
+      +'<dt>Pemakaian</dt><dd>'+num(gasKgOf(x))+' kg</dd>'
       +'<dt>Pemakaian laporan</dt><dd>'+num(gasMmbtuOf(x))+' MMBtu</dd>'
       +'<dt>Tarif</dt><dd>'+rp(GAS_PRICE)+'/kg</dd>';
   }else{
@@ -5410,11 +5680,11 @@ var USECTIONS=[
  {n:2,title:'Air',cls:'cat-air',icon:'droplets',ids:[1]},
  {n:3,title:'Gas',cls:'cat-gas',icon:'flame',ids:[2]},
  {n:4,title:'Solar',cls:'cat-solar',icon:'fuel',ids:[3]}];
-function uFieldLabel(mid){return{4:'Pembacaan WBP',5:'Pembacaan LWBP',1:'Pembacaan Meter Air',2:'Pemakaian Gas',3:'Pemakaian Solar'}[mid]||meterLabel(mid)}
+function uFieldLabel(mid){return{4:'Pembacaan WBP',5:'Pembacaan LWBP',1:'Pembacaan Meter Air',2:'Pembacaan Meter Gas',3:'Pemakaian Solar'}[mid]||meterLabel(mid)}
 function uUnit(mid){var m=DATA.meters.filter(function(x){return x.id===mid})[0];return m?unitLabel(m.unit):''}
 function renderUFields(){
   var wrap=$('uFields');if(!wrap)return;
-  var date=($('udate').value||today());
+  var date=($('udate').value||shiftDay(today(),-1));
   var keep={};
   Array.prototype.forEach.call(wrap.querySelectorAll('[data-uinput]'),function(i){keep[i.getAttribute('data-uinput')]=i.value});
   var rec=$('uRecorder');
@@ -5424,12 +5694,22 @@ function renderUFields(){
       var m=DATA.meters.filter(function(x){return x.id===mid})[0];if(!m)return'';
       var existing=DATA.utility.filter(function(r){return r.meter_id===mid&&r.date===date})[0];
       var last=lastReading(mid,date);
-      var isUsage=(mid===GAS_ID||mid===3);
-      var prev=existing?('Pembacaan terakhir '+tgl(date)+': '+(mid===GAS_ID?num(gasKgOf(existing))+' kg':num(existing.value)+' '+unitLabel(m.unit))+' (terkunci) — koreksi lewat riwayat')
-        :(last?('Pembacaan terakhir '+tgl(last.date)+': '+(mid===GAS_ID?num(gasKgOf(last))+' kg':num(last.value)+' '+unitLabel(m.unit))):'Belum ada pembacaan sebelumnya.');
+      var isUsage=(mid===3);
+      var gasStart=mid===GAS_ID?gasStartBefore(date):null;
+      var prev;
+      if(mid===GAS_ID){
+        prev=existing?('Sudah tercatat '+tgl(date)+': '+(existing.meter_akhir!=null?('meter akhir '+num(existing.meter_akhir)+' m³, '):'')+num(gasKgOf(existing))+' kg (terkunci) — koreksi lewat riwayat')
+          :(gasStart?('Meter awal '+(gasStart.date?('('+tgl(gasStart.date)+') '):'')+num(gasStart.value)+' m³ — isi meter akhir yang terbaca.')
+            :'Angka awal meter gas belum ditetapkan Administrator.');
+      }else{
+        prev=existing?('Pembacaan terakhir '+tgl(date)+': '+num(existing.value)+' '+unitLabel(m.unit)+' (terkunci) — koreksi lewat riwayat')
+          :(last?('Pembacaan terakhir '+tgl(last.date)+': '+num(last.value)+' '+unitLabel(m.unit)):'Belum ada pembacaan sebelumnya.');
+      }
       var ph=isUsage?('Pemakaian hari ini, '+unitLabel(m.unit)):'Angka yang terbaca di meter';
-      var faktor=multOf(m)>1?(' <span class="hint">(selisih × '+num(multOf(m))+' '+unitLabel(m.unit)+')</span>'):'';
-      return'<div class="field nomargin" id="ufield_'+mid+'"><label for="u_'+mid+'">'+uFieldLabel(mid)+', '+unitLabel(m.unit)+' <span class="req" aria-hidden="true">*</span>'+faktor+'</label>'
+      var faktor=mid===GAS_ID?(' <span class="hint">(kg = selisih × Faktor 1 '+numF(GAS_F1)+' × Faktor 2 '+numF(GAS_F2)+')</span>')
+        :(multOf(m)>1?(' <span class="hint">(selisih × '+num(multOf(m))+' '+unitLabel(m.unit)+')</span>'):'');
+      var unitLbl=mid===GAS_ID?'m³':unitLabel(m.unit);
+      return'<div class="field nomargin" id="ufield_'+mid+'"><label for="u_'+mid+'">'+uFieldLabel(mid)+', '+unitLbl+' <span class="req" aria-hidden="true">*</span>'+faktor+'</label>'
         +'<input id="u_'+mid+'" data-uinput="'+mid+'" type="text" inputmode="decimal" autocomplete="off" placeholder="'+ph+'" aria-required="true" aria-describedby="ucalc_'+mid+'" value="'+esc(keep[mid]||'')+'"'+(existing?' disabled':'')+'>'
         +'<p class="hint">'+esc(prev)+'</p><div class="calc" id="ucalc_'+mid+'"></div></div>';
     }).join('');
@@ -5470,7 +5750,12 @@ function uSectionState(sec){
     var v=parseID(inp.value);
     if(!isFinite(v)||v<0){bad=true;parts.push({mid:mid,usage:null});return}
     filled++;
-    if(mid===GAS_ID){parts.push({mid:mid,usage:v,cost:v*GAS_PRICE});totalCost+=v*GAS_PRICE}
+    if(mid===GAS_ID){var gs=gasStartBefore(date);
+      if(!gs){bad=true;parts.push({mid:mid,usage:null});return}
+      var delta=v-gs.value,kg=delta*GAS_F1*GAS_F2;
+      if(delta<0)bad=true;
+      parts.push({mid:mid,usage:kg,cost:kg*GAS_PRICE,prev:gs.value,value:v,delta:delta});
+      totalCost+=kg*GAS_PRICE}
     else if(mid===3){parts.push({mid:mid,usage:v,cost:v*m.tariff});totalCost+=v*m.tariff}
     else{var last=lastReading(mid,date);
       if(last&&!last.usage_only){var raw=v-last.value,usage=raw*multOf(m);
@@ -5484,15 +5769,19 @@ function uValidate(){
   var badIds=[];
   UORDER.forEach(function(mid){
     var inp=$('u_'+mid);if(!inp||inp.disabled||!inp.value.trim())return;
-    var v=parseID(inp.value),date=$('udate').value||today();
-    var last=(mid===GAS_ID||mid===3)?null:lastReading(mid,date);
-    var mundur=!!(last&&!last.usage_only&&isFinite(v)&&v<last.value);
+    var v=parseID(inp.value),date=$('udate').value||shiftDay(today(),-1);
+    var last=mid===3?null:lastReading(mid,date);
+    var gasStart=mid===GAS_ID?gasStartBefore(date):null;
+    var mundur=mid===GAS_ID?!!(gasStart&&isFinite(v)&&v<gasStart.value)
+      :!!(last&&!last.usage_only&&isFinite(v)&&v<last.value);
     var salah=!isFinite(v)||v<0||mundur;
     var wrap=$('ufield_'+mid),calc=$('ucalc_'+mid);
     if(wrap)wrap.classList.toggle('invalid',salah);
     if(salah){inp.setAttribute('aria-invalid','true');badIds.push(mid)}else{inp.removeAttribute('aria-invalid');inp.setAttribute('aria-describedby','ucalc_'+mid)}
     if(calc)calc.classList.toggle('bad',salah);
-    if(mundur&&calc)calc.textContent='Angka lebih kecil dari sebelumnya ('+num(last.value)+' '+uUnit(mid)+', '+tgl(last.date)+'). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan.';
+    if(mundur&&calc)calc.textContent=mid===GAS_ID
+      ?('Meter akhir lebih kecil dari meter awal ('+num(gasStart.value)+' m³). Periksa angka di meter gas — meter tidak boleh mundur, angka ini tidak bisa disimpan.')
+      :('Angka lebih kecil dari sebelumnya ('+num(last.value)+' '+uUnit(mid)+', '+tgl(last.date)+'). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan.');
     else if(salah&&calc)calc.textContent='Isi dengan angka tidak negatif, contoh 1.234,56.';
   });
   /* Simpan tetap bisa ditekan agar pesan + fokus ke field salah tampil
@@ -5515,9 +5804,11 @@ function uCalc(mid){
     if(part.usage<0){var last=lastReading(id,$('udate').value||today());
       el.textContent='Angka lebih kecil dari pembacaan sebelumnya'+(last?' ('+num(last.value)+')':'')+'. Periksa kembali.';return}
     el.textContent=part.baseline?'Angka awal, pemakaian dihitung dari angka berikutnya.'
-      :(part.mult>1
-        ?('Pemakaian ('+num(part.value)+' − '+num(part.prev)+') × '+num(part.mult)+' = '+num(part.usage)+' '+uUnit(id)+', Biaya '+rp(part.cost))
-        :('Pemakaian '+num(part.usage)+' '+uUnit(id)+', Biaya '+rp(part.cost)+(id===GAS_ID?', '+num(part.usage*GAS_MMBTU)+' MMBtu':'')));
+      :(id===GAS_ID
+        ?('Selisih '+num(part.delta)+' m³ × Faktor 1 '+numF(GAS_F1)+' × Faktor 2 '+numF(GAS_F2)+' = '+num(part.usage)+' kg, '+num(part.usage*GAS_MMBTU)+' MMBtu, Biaya '+rp(part.cost))
+        :(part.mult>1
+          ?('Pemakaian ('+num(part.value)+' − '+num(part.prev)+') × '+num(part.mult)+' = '+num(part.usage)+' '+uUnit(id)+', Biaya '+rp(part.cost))
+          :('Pemakaian '+num(part.usage)+' '+uUnit(id)+', Biaya '+rp(part.cost))));
   });
   if(badge){
     if(st.bad){badge.className='pill bad';badge.textContent='Perlu dicek'}
@@ -5531,7 +5822,7 @@ function uCalc(mid){
     var unit=sec.n===1?'kWh':uUnit(sec.ids[0]);
     var sub='Biaya '+rp(st.totalCost);
     if(sec.n===1)sub='WBP '+num((st.parts[0]||{}).usage)+', LWBP '+num((st.parts[1]||{}).usage)+' kWh, '+sub;
-    if(sec.n===3)sub=num(tot*GAS_MMBTU)+' MMBtu, '+sub;
+    if(sec.n===3){var gp=st.parts[0]||{};sub='selisih '+num(gp.delta)+' m³, '+num(tot*GAS_MMBTU)+' MMBtu, '+sub;unit='kg'}
     cons.innerHTML='<span class="clabel">Konsumsi</span><span class="cval num">'+num(tot)+' <small>'+unit+'</small></span><span class="csub">'+esc(sub)+'</span>';
   }
   uValidate();
@@ -5543,8 +5834,15 @@ function utilityInputs(){
     if(!inp||inp.disabled||!inp.value.trim())continue;
     var v=parseID(inp.value);
     if(!isFinite(v)||v<0){showMsg('uMsg','Isian '+meterLabel(mid)+' wajib berupa angka tidak negatif.','warn');uValidate();inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','ucalc_'+mid+' uMsg');inp.focus();return null}
-    var lastU=(mid===GAS_ID||mid===3)?null:lastReading(mid,date);
-    if(lastU&&!lastU.usage_only&&v<lastU.value){
+    var lastU=mid===3?null:lastReading(mid,date);
+    var gasStartU=mid===GAS_ID?gasStartBefore(date):null;
+    if(mid===GAS_ID&&!gasStartU){
+      showMsg('uMsg','Angka awal meter gas belum ditetapkan. Administrator menetapkan angka awal meter gas (m³) di Pengaturan dulu.','warn');
+      inp.focus();return null}
+    if(mid===GAS_ID&&v<gasStartU.value){
+      showMsg('uMsg','Meter akhir gas lebih kecil dari meter awal ('+num(gasStartU.value)+' m³). Periksa angka di meter gas; meter tidak boleh mundur.','warn');
+      uValidate();inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','ucalc_'+mid+' uMsg');inp.focus();return null}
+    if(mid!==GAS_ID&&lastU&&!lastU.usage_only&&v<lastU.value){
       showMsg('uMsg',meterLabel(mid)+' lebih kecil dari sebelumnya ('+num(lastU.value)+' '+uUnit(mid)+', '+tgl(lastU.date)+'). Periksa angka di meter; bila meter diganti atau direset, hubungi Administrator.','warn');
       uValidate();inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','ucalc_'+mid+' uMsg');inp.focus();return null}
     if(DATA.utility.some(function(r){return r.meter_id===mid&&r.date===date})){
@@ -5571,7 +5869,7 @@ function renderPreviewList(rows,saved){
   var total=rows.reduce(function(a,x){return a+effCost(x)},0);
   el.innerHTML='<h2>'+(saved?'Tersimpan':'Pratinjau pemakaian')+'</h2><div class="hist">'
     +rows.map(function(x){
-      var usage=x.meter_id===GAS_ID?num(gasKgOf(x))+' kg, '+num(gasMmbtuOf(x))+' MMBtu':num(x.usage*(x.multiply>0?x.multiply:1))+' '+unitLabel(x.unit);
+      var usage=x.meter_id===GAS_ID?((x.meter_akhir!=null?gasMeterText(x)+', ':'')+num(gasKgOf(x))+' kg, '+num(gasMmbtuOf(x))+' MMBtu'):num(x.usage*(x.multiply>0?x.multiply:1))+' '+unitLabel(x.unit);
       return'<div class="row"><div class="main"><strong>'+esc(meterLabel(x.meter_id,x.name))+'</strong><div class="meta">Pemakaian '+usage+'</div></div><div class="rowside"><div class="amt">'+rp(effCost(x))+'</div>'+statusPill(x.status)+'</div></div>'}).join('')
     +'</div><div class="total-row"><span>Total biaya</span><span>'+rp(total)+'</span></div>';
 }
@@ -5652,7 +5950,7 @@ $('reqForm').addEventListener('submit',async function(ev){ev.preventDefault();hi
       ['reqName','reqSpec','reqQty','reqUnit','reqMachine','reqLine','reqReason'].forEach(function(id){$(id).value=''});});
     await loadAll();
   }catch(e){showMsg('reqMsg',humanErr(e),'err')}});
-$('udate').addEventListener('input',function(){$('uPreview').className='preview';hideMsg('uMsg');setUrlState('utility-input',{tanggal:$('udate').value===today()?null:$('udate').value},true);renderUFields()});
+$('udate').addEventListener('input',function(){$('uPreview').className='preview';hideMsg('uMsg');setUrlState('utility-input',{tanggal:$('udate').value===shiftDay(today(),-1)?null:$('udate').value},true);renderUFields()});
 if($('resetUBtn'))$('resetUBtn').addEventListener('click',function(){
   var filled=Array.prototype.some.call(document.querySelectorAll('[data-uinput]'),function(i){return i.value.trim()});
   if(filled&&!window.confirm('Kosongkan semua isian utility?'))return;
@@ -5700,11 +5998,13 @@ function bindCorrect(root){
 }
 function correctUtility(id){
   var r=DATA.utility.filter(function(x){return x.id===id})[0];if(!r)return;
-  var unit=unitLabel(r.unit);
-  openDialog({title:(r.meter_id===GAS_ID?'Koreksi pemakaian gas':'Koreksi angka meter'),okLabel:'Simpan koreksi',
-    sub:meterLabel(r.meter_id,r.name)+', '+tgl(r.date)+', '+(r.meter_id===GAS_ID?'pemakaian sekarang ':'angka sekarang ')+num(r.value)+' '+unit+'. Koreksi tercatat di catatan perubahan.',
-    fields:'<div class="field"><label for="dlgVal">'+(r.meter_id===GAS_ID?'Pemakaian yang benar':'Angka meter yang benar')+' ('+esc(unit)+')</label>'
-      +'<input id="dlgVal" type="text" inputmode="decimal" value="'+esc(String(r.value).replace('.',','))+'"></div>'
+  var gasMeter=r.meter_id===GAS_ID&&r.meter_akhir!=null;
+  var unit=gasMeter?'m³':unitLabel(r.unit);
+  var curVal=gasMeter?r.meter_akhir:r.value;
+  openDialog({title:(gasMeter?'Koreksi meter akhir gas':(r.meter_id===GAS_ID?'Koreksi pemakaian gas':'Koreksi angka meter')),okLabel:'Simpan koreksi',
+    sub:meterLabel(r.meter_id,r.name)+', '+tgl(r.date)+', '+(gasMeter?'meter akhir sekarang ':(r.meter_id===GAS_ID?'pemakaian sekarang ':'angka sekarang '))+num(curVal)+' '+unit+'. '+(gasMeter?'kg hari ini dan hari berikutnya dihitung ulang dari selisih meter. ':'')+'Koreksi tercatat di catatan perubahan.',
+    fields:'<div class="field"><label for="dlgVal">'+(gasMeter?'Meter akhir yang benar':(r.meter_id===GAS_ID?'Pemakaian yang benar':'Angka meter yang benar'))+' ('+esc(unit)+')</label>'
+      +'<input id="dlgVal" type="text" inputmode="decimal" value="'+esc(String(curVal).replace('.',','))+'"></div>'
       +'<div class="field"><label for="dlgReason">Alasan koreksi (wajib)</label>'
       +'<textarea id="dlgReason" maxlength="300" placeholder="Alasan koreksi"></textarea></div>',
     onSubmit:async function(){
@@ -5871,8 +6171,7 @@ function renderCalibration(){
     return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">'+esc(meta)+asli+'</div></div><div class="rowside">'+(x.inactive?'<span class="pill bad">Tidak aktif</span>':'')+'</div></div>'}).join('');
 }
 $('calReload').addEventListener('click',loadCalibration);
-/* --- Pengaturan: /api/config, /api/config/meters/{id}/initial.
-   Gas persis ORS (Usage kg) tidak punya pengaturan faktor. --- */
+/* --- Pengaturan: /api/config, angka awal, Faktor 2 gas, tarif. --- */
 function fmtInput(v){return v==null||v===''?'':String(v).replace('.',',')}
 function initialStateText(){
   var mid=+$('setMeter').value;
@@ -5880,14 +6179,14 @@ function initialStateText(){
   if(!m){$('initialState').textContent='';return}
   $('initialState').textContent=m.initial==null
     ?'Angka awal '+meterLabel(m.id,m.name)+' belum ditetapkan.'
-    :'Angka awal saat ini '+num(m.initial)+' '+unitLabel(m.unit)+'.';
+    :'Angka awal saat ini '+num(m.initial)+' '+(m.id===GAS_ID?'m³':unitLabel(m.unit))+'.';
   $('setInitial').value=fmtInput(m.initial);
 }
 async function loadSettings(fill){
   try{DATA.settings=await api('/api/config');applySettings();hideMsg('setMsg')}
   catch(e){if(fill)showMsg('setMsg',featureMissing(e,'Pengaturan'),'err');return}
   var allMeters=(DATA.settings&&DATA.settings.meters)||DATA.meters;
-  var meters=allMeters.filter(function(m){return m.id===1||m.id===4||m.id===5});
+  var meters=allMeters.filter(function(m){return m.id===1||m.id===2||m.id===4||m.id===5});
   var keep=$('setMeter').value;
   $('setMeter').innerHTML=meters.map(function(m){return'<option value="'+m.id+'">'+esc(meterLabel(m.id,m.name))+'</option>'}).join('');
   if(keep&&meters.some(function(m){return String(m.id)===keep}))$('setMeter').value=keep;
@@ -5896,6 +6195,11 @@ async function loadSettings(fill){
   if($('tariffMeter')){$('tariffMeter').innerHTML=allMeters.map(function(m){return'<option value="'+m.id+'">'+esc(meterLabel(m.id,m.name))+'</option>'}).join('');
     if(keepT&&allMeters.some(function(m){return String(m.id)===keepT}))$('tariffMeter').value=keepT;
     tariffStateText()}
+  var gf=(DATA.settings&&DATA.settings.gas)||null;
+  if($('gasFactorState'))$('gasFactorState').textContent='Faktor 1 tetap '+numF(gf?gf.factor1:GAS_F1)+'. Faktor 2 saat ini '+numF(gf?gf.factor2:GAS_F2)
+    +(gf&&gf.factor2_effective_from?(', berlaku sejak '+tgl(gf.factor2_effective_from)+', sumber: '+gf.factor2_source):' (bawaan Excel DES26)')+'.';
+  if($('gasFactor2')&&document.activeElement!==$('gasFactor2'))$('gasFactor2').value=fmtInput(gf?gf.factor2:GAS_F2);
+  if($('gasFactorDate')&&!$('gasFactorDate').value)$('gasFactorDate').value=today();
   var b=(DATA.settings&&DATA.settings.sparepart_budget)||null;
   var bAmt=b&&(b.monthly_budget!=null?b.monthly_budget:b.budget);
   if($('budgetState'))$('budgetState').textContent=bAmt!=null?('Anggaran bulan ini '+rp(bAmt)+'.'):'Anggaran bulanan belum diatur.';
@@ -5933,6 +6237,16 @@ if($('tariffForm'))$('tariffForm').addEventListener('submit',async function(ev){
     $('tariffReason').value='';await loadSettings(true);await loadAll();
     showMsg('tariffMsg','Tarif tersimpan, berlaku mulai pencatatan berikutnya.','ok');
   }catch(e){showMsg('tariffMsg',humanErr(e),'err')}});
+if($('gasFactorForm'))$('gasFactorForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('gasFactorMsg');
+  var v=parseID($('gasFactor2').value),reason=$('gasFactorReason').value.trim(),eff=$('gasFactorDate').value||today();
+  if(!isFinite(v)||v<=0||v>20){showMsg('gasFactorMsg','Faktor 2 harus lebih dari 0 dan wajar (maks 20), contoh 5,462.','warn');return}
+  if(reason.length<5){showMsg('gasFactorMsg','Alasan/sumber Faktor 2 wajib diisi, minimal 5 karakter.','warn');return}
+  if(!window.confirm('Simpan Faktor 2 gas '+numF(v)+' berlaku untuk tanggal pembacaan mulai '+tgl(eff)+'? Pembacaan yang sudah tercatat tidak dihitung ulang.\nAlasan: '+reason))return;
+  try{await busy('gasfactor',$('gasFactorBtn'),'Menyimpan…',async function(){
+      await api('/api/config/gas-factor2','PUT',{factor2:v,effective_from:eff,reason:reason})});
+    $('gasFactorReason').value='';await loadSettings(true);await loadAll();
+    showMsg('gasFactorMsg','Faktor 2 gas tersimpan.','ok');
+  }catch(e){showMsg('gasFactorMsg',humanErr(e),'err')}});
 $('setReload').addEventListener('click',function(){loadSettings(true)});
 $('setMeter').addEventListener('change',initialStateText);
 $('initialForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('initialMsg');
@@ -5966,9 +6280,9 @@ function auditLabel(a){
     stock_in:'Barang masuk dicatat',penyesuaian_stok:'Stok disesuaikan (opname)',
     penetapan_stok_awal:'Stok awal/harga satuan ditetapkan',
     import_utility:'Impor Utility',import_poc:'Impor POC',import_materials:'Impor Material',
-    'import_utility-usage':'Impor Pemakaian Gas LPG dan Solar',import_issues:'Impor Riwayat Pemakaian',
+    'import_utility-usage':'Impor Pemakaian Solar dan Riwayat Gas Lama',import_issues:'Impor Riwayat Pemakaian',
     import_tools:'Impor Alat Kalibrasi',import_calibration:'Impor Jadwal Kalibrasi',
-    set_initial_meter:'Angka awal meter diatur',atur_anggaran_sparepart:'Anggaran sparepart diatur',
+    set_initial_meter:'Angka awal meter diatur',atur_faktor2_gas:'Faktor 2 gas diatur',backfill_meter_gas:'Meter awal-akhir gas dilengkapi',atur_anggaran_sparepart:'Anggaran sparepart diatur',
     atur_tarif_meter:'Tarif meter diatur',restore_backup:'Data dipulihkan dari backup'};
   if(map[a])return map[a];
   return 'Perubahan tercatat';
@@ -5993,6 +6307,7 @@ function auditDiff(x){
     if(src.stock!=null)parts.push('stok '+num(src.stock));
     if(src.last_price!=null)parts.push('harga satuan '+(src.last_price>1?rp(src.last_price):'belum ditetapkan'));
     if(src.tariff!=null)parts.push('tarif '+rpTarif(src.tariff));
+    if(src.factor2!=null)parts.push('Faktor 2 '+numF(src.factor2));
     if(o.monthly!=null)parts.push('anggaran '+rp(o.monthly));
     if(o.monthly_budget!=null)parts.push('anggaran '+rp(o.monthly_budget));
     if(o.diterima!=null)parts.push(o.diterima+' diterima, '+(o.duplikat||0)+' duplikat, '+(o.ditolak||0)+' ditolak');
@@ -6032,15 +6347,15 @@ function downloadBlob(blob,name){
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
 }
 var IMP_TEMPLATES={
-  utility:'date;nama_meter;value;previous\r\n2026-12-01;Air PDAM;20885,33;20737,33\r\n2026-12-01;Gas LPG;258,69;\r\n',
+  utility:'date;nama_meter;value;previous\r\n2026-12-01;Air PDAM;20885,33;20737,33\r\n2026-12-12;Gas LPG;51617,68;51596,95\r\n',
   poc:'date;pcs;weight\r\n2026-12-01;100676;0,45\r\n',
   materials:'code;name;unit;stock;last_price;reason\r\nCONTOH-001;Nama material contoh (ganti/hapus baris ini);Pcs;0;0;Stok awal hasil opname gudang\r\n',
-  'utility-usage':'date;nama_meter;usage;unit\r\n2026-12-01;Gas LPG;258,69;kg\r\n',
+  'utility-usage':'date;nama_meter;usage;unit\r\n2026-12-13;Solar;22,05;Liter\r\n',
   issues:'date;code;name;qty;unit;price;amount;approved_by\r\n2026-12-01;CONTOH-001;Contoh;1;PCS;1000;1000;Nama penyetuju\r\n',
   tools:'code;name;location;parameter;brand;range;resolution;active\r\nAUP-14001;Timbangan Digital;Produksi;Berat;;60Kg;0,01;aktif\r\n',
   calibration:'period;code;name;location;status\r\n2026-12;AUP-14049;Timer OHP WB;Produksi;Terjadwal\r\n'};
 var IMP_HEADERS={utility:['date','value'],poc:['date','pcs'],materials:['code','name','unit'], 'utility-usage':['date','usage'],issues:['date','code','qty'],tools:['code','name'],calibration:['period','code','name']};
-var IMP_LABEL={utility:'Utility',poc:'POC',materials:'Material','utility-usage':'Pemakaian Gas LPG dan Solar',issues:'Riwayat pemakaian',tools:'Alat kalibrasi',calibration:'Jadwal kalibrasi'};
+var IMP_LABEL={utility:'Utility',poc:'POC',materials:'Material','utility-usage':'Pemakaian Solar dan Riwayat Gas Lama',issues:'Riwayat pemakaian',tools:'Alat kalibrasi',calibration:'Jadwal kalibrasi'};
 $('tplBtn').addEventListener('click',function(){
   var kind=$('impKind').value;
   downloadBlob(new Blob(['\ufeff'+IMP_TEMPLATES[kind]],{type:'text/csv;charset=utf-8'}),'template-impor-'+kind+'.csv');
@@ -6137,7 +6452,8 @@ Array.prototype.forEach.call(document.querySelectorAll('#lapKel button'),functio
   b.addEventListener('click',function(){LAP.kel=b.getAttribute('data-kel');LAP.per=LAP_PER[LAP.kel][0][0];LAP.sortK='';renderRoleHome()})});
 
 enhanceDateTime();
-['udate','pdate','siDate','issueDate','reqDate'].forEach(function(id){if($(id)){$(id).value=today();$(id).max=today()}});
+['pdate','siDate','issueDate','reqDate'].forEach(function(id){if($(id)){$(id).value=today();$(id).max=today()}});
+if($('udate')){$('udate').value=shiftDay(today(),-1);$('udate').max=today()}
 if($('issueTime'))$('issueTime').value=witaParts().time;
 stampUTime();
 restoreDraft();pocValidate();buildNav();
@@ -6280,7 +6596,7 @@ function openProfile(trigger){
     +'<p class="hint">Otomatis mengikuti tema perangkat. Pilihan tersimpan di perangkat ini.</p></div>'
     +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
     +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
-    +'<p class="sub mt8">ESS v1.13.0</p>','profile',trigger||$('navProfile')))return;
+    +'<p class="sub mt8">ESS v1.14.0</p>','profile',trigger||$('navProfile')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
@@ -6871,9 +7187,19 @@ func orsUtilityPayload(x Reading) map[string]any {
 	if m != nil {
 		name = m.Name
 	}
-	return map[string]any{"meter_id": x.MeterID, "meter": name, "tanggal": x.Date,
+	p := map[string]any{"meter_id": x.MeterID, "meter": name, "tanggal": x.Date,
 		"nilai_input": x.Value, "satuan": x.Unit, "pemakaian": x.Usage,
 		"usage_only": x.UsageOnly, "biaya": x.Cost}
+	if x.MeterID == 2 {
+		p["pemakaian_kg"] = x.UsageKg
+		p["pemakaian_mmbtu"] = x.UsageMmbtu
+		p["meter_awal_m3"] = x.MeterStart
+		p["meter_akhir_m3"] = x.MeterEnd
+		p["selisih_m3"] = x.DeltaM3
+		p["faktor1"] = x.Factor1
+		p["faktor2"] = x.Factor2
+	}
+	return p
 }
 func findAccount(username string) *Account {
 	for i := range store.Users {
@@ -6982,6 +7308,74 @@ func migrateV1() {
 			Role: "admin", PassHash: h, Active: true, CreatedAt: nowWITA(), CreatedBy: "system", MustChange: generated})
 		audit("system", "buat_administrator_awal", "user:administrator", "kredensial awal ditulis ke file kredensial 0600", nil, map[string]string{"username": "administrator", "role": "admin"})
 		log.Printf("ESS: akun Administrator dibuat; kredensial awal di %s (0600)", credPath)
+	}
+}
+
+// migrateGasBackfill (v1.14.0): seed meter awal-akhir gas 1-12 Des 2026
+// dari Excel Daily_Report_Utility sheet DES26 kolom Y (Y7..Y19), TANPA
+// mengubah kg/biaya lama (kg ORS terkunci sebagai sumber kebenaran).
+// Hanya baris yang kg-nya cocok hasil rumus pembulatan 2 desimal yang
+// di-backfill; baris lain dibiarkan dan dicatat di log. Idempoten.
+func migrateGasBackfill() {
+	type seed struct{ start, end, kg float64 }
+	seeds := map[string]seed{
+		"2026-12-01": {51343.26, 51369.12, 258.69},
+		"2026-12-02": {51369.12, 51388.31, 191.97},
+		"2026-12-03": {51388.31, 51412.44, 241.39},
+		"2026-12-04": {51412.44, 51436.30, 238.69},
+		"2026-12-05": {51436.30, 51459.67, 233.79},
+		"2026-12-06": {51459.67, 51479.68, 200.17},
+		"2026-12-07": {51479.68, 51508.48, 288.11},
+		"2026-12-08": {51508.48, 51529.55, 210.78},
+		"2026-12-09": {51529.55, 51555.09, 255.49},
+		"2026-12-10": {51555.09, 51574.02, 189.37},
+		"2026-12-11": {51574.02, 51596.95, 229.38},
+		"2026-12-12": {51596.95, 51617.68, 207.38},
+	}
+	changed := 0
+	for i := range store.Readings {
+		r := &store.Readings[i]
+		if r.MeterID != 2 || r.MeterEnd != nil {
+			continue
+		}
+		sd, ok := seeds[r.Date]
+		if !ok {
+			continue
+		}
+		if math.Abs(round(r.Usage)-sd.kg) > 0.005 {
+			log.Printf("ESS backfill gas %s dilewati: kg tercatat %v tidak cocok kg Excel/ORS %v", r.Date, r.Usage, sd.kg)
+			continue
+		}
+		start, end := sd.start, sd.end
+		delta := round(end - start)
+		f1, f2 := gasFactor1, gasFactor2Default
+		r.MeterStart, r.MeterEnd, r.DeltaM3 = &start, &end, &delta
+		r.Factor1, r.Factor2 = &f1, &f2
+		r.Previous, r.Value, r.Unit = start, end, "M3"
+		r.GasKgLocked = true
+		r.GasSource = "Excel DES26 kolom Y; kg ORS lama dipertahankan"
+		r.LegacyKg, r.UsageOnly = false, false
+		kg := sd.kg
+		r.Usage, r.UsageKg = kg, &kg
+		mmbtu := round(kg * gasMmbtuFactor)
+		r.UsageMmbtu = &mmbtu
+		changed++
+	}
+	if changed > 0 {
+		if store.Config.MeterInitial == nil {
+			store.Config.MeterInitial = map[string]float64{}
+		}
+		if _, has := store.Config.MeterInitial["2"]; !has {
+			store.Config.MeterInitial["2"] = 51343.26
+			if store.Config.MeterInitialSrc == nil {
+				store.Config.MeterInitialSrc = map[string]string{}
+			}
+			store.Config.MeterInitialSrc["2"] = "Excel DES26 Y7 meter gas 1 Des 2026"
+		}
+		audit("system", "backfill_meter_gas", "meter:2",
+			"meter awal-akhir gas 1-12 Des 2026 dari Excel DES26 kolom Y; kg dan biaya lama tidak diubah",
+			nil, map[string]any{"baris": changed, "meter_awal_1des": 51343.26, "meter_akhir_12des": 51617.68})
+		log.Printf("ESS backfill meter gas: %d baris 1-12 Des 2026 dilengkapi meter awal-akhir, kg/biaya lama utuh", changed)
 	}
 }
 
@@ -7357,7 +7751,9 @@ func importHandler(kind string) http.HandlerFunc {
 					if _, has := store.Config.MeterInitial[strconv.Itoa(it.meterID)]; !has {
 						hasPrior := false
 						for _, rd := range store.Readings {
-							if rd.MeterID == it.meterID {
+							// Gas: rantai meter yang dihitung, riwayat kg lama
+							// tidak menghalangi angka awal dari kolom previous.
+							if rd.MeterID == it.meterID && (it.meterID != 2 || rd.MeterEnd != nil) {
 								hasPrior = true
 							}
 						}
@@ -7379,7 +7775,11 @@ func importHandler(kind string) http.HandlerFunc {
 				x.CreatedBy = u.Email
 				store.Readings = append(store.Readings, x)
 				touched[it.meterID] = true
-				add(it.row, "sukses", fmt.Sprintf("%s %s pemakaian %s", meterLabelOf(x.MeterID), x.Date, fmtNum(x.Usage)))
+				if x.MeterID == 2 && x.MeterEnd != nil {
+					add(it.row, "sukses", fmt.Sprintf("Gas LPG %s meter %s ke %s m3, selisih %s m3, pemakaian %s kg", x.Date, fmtNum(*x.MeterStart), fmtNum(*x.MeterEnd), fmtNum(*x.DeltaM3), fmtNum(x.Usage)))
+				} else {
+					add(it.row, "sukses", fmt.Sprintf("%s %s pemakaian %s", meterLabelOf(x.MeterID), x.Date, fmtNum(x.Usage)))
+				}
 			}
 			for mid := range touched {
 				if !recalcMeter(mid) {
@@ -7538,6 +7938,21 @@ func importHandler(kind string) http.HandlerFunc {
 				if dup {
 					add(rn, "dilewati", "duplikat: "+meterLabelOf(mid)+" "+date+" sudah tercatat, baris dilewati dan data lama tidak ditimpa")
 					continue
+				}
+				if mid == 2 {
+					// Gas kg langsung hanya untuk riwayat lama. Sesudah
+					// rantai meter dimulai, gas wajib lewat impor Utility
+					// (meter akhir m3) agar baseline tidak putus.
+					chainStarted := false
+					for _, rd := range store.Readings {
+						if rd.MeterID == 2 && rd.MeterEnd != nil && rd.Date < date {
+							chainStarted = true
+						}
+					}
+					if chainStarted {
+						addFull(rn, "gagal", "GAS_PAKAI_METER", "Gas LPG "+date+": sesudah rantai meter dimulai, impor gas lewat Utility dengan meter akhir m3, bukan kg langsung", nil, nil)
+						continue
+					}
 				}
 				unit := cell(row, h, "unit", "satuan")
 				x := Reading{ID: store.NextID, MeterID: mid, Meter: m.Name, Date: date,
@@ -7765,6 +8180,7 @@ type meterAgg struct {
 	Meter      Meter
 	Usage      float64
 	UsageKg    float64
+	DeltaM3    float64
 	HasKg      bool
 	UsageMmbtu float64
 	Cost       float64
@@ -7788,6 +8204,9 @@ func aggregate(start, end, prevStart, prevEnd string) []meterAgg {
 				if r.UsageKg != nil {
 					a.UsageKg += *r.UsageKg
 					a.HasKg = true
+				}
+				if r.DeltaM3 != nil {
+					a.DeltaM3 += *r.DeltaM3
 				}
 				if r.UsageMmbtu != nil {
 					a.UsageMmbtu += *r.UsageMmbtu
@@ -7818,7 +8237,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 			return "", nil, nil, e
 		}
 		title = "Laporan Harian ESS " + key
-		rows = [][]string{{"Meter", "Satuan", "Pemakaian", "Pemakaian (kg)", "Pemakaian (MMBtu)", "Biaya", "Status"}}
+		rows = [][]string{{"Meter", "Satuan", "Pemakaian", "Pemakaian (kg)", "Pemakaian (MMBtu)", "Biaya", "Status", "Meter awal gas (m3)", "Meter akhir gas (m3)", "Selisih gas (m3)", "Faktor 1", "Faktor 2"}}
 		total := 0.0
 		perMeter := []map[string]any{}
 		for _, m := range enrichedMeters() {
@@ -7829,7 +8248,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 				}
 			}
 			if found == nil {
-				rows = append(rows, []string{meterLabelOf(m.ID), satuanTampilGo(m.Unit), "Belum diisi", "", "", "", "Belum diisi"})
+				rows = append(rows, []string{meterLabelOf(m.ID), satuanTampilGo(m.Unit), "Belum diisi", "", "", "", "Belum diisi", "", "", "", "", ""})
 				perMeter = append(perMeter, map[string]any{"meter_id": m.ID, "name": meterLabelOf(m.ID), "status": "BELUM_DIISI"})
 				continue
 			}
@@ -7848,7 +8267,11 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 				cost = fmtRp(*found.Cost)
 				total += *found.Cost
 			}
-			rows = append(rows, []string{meterLabelOf(m.ID), satuanTampilGo(m.Unit), fmtNum(found.Usage * multOf(m, found)), kg, mmbtu, cost, statusTampilGo(found.Status)})
+			gasCols := []string{"", "", "", "", ""}
+			if found.MeterID == 2 && found.MeterEnd != nil {
+				gasCols = []string{fmtNum(*found.MeterStart), fmtNum(*found.MeterEnd), fmtNum(*found.DeltaM3), fmtNum(*found.Factor1), fmtNum(*found.Factor2)}
+			}
+			rows = append(rows, append([]string{meterLabelOf(m.ID), satuanTampilGo(m.Unit), fmtNum(found.Usage * multOf(m, found)), kg, mmbtu, cost, statusTampilGo(found.Status)}, gasCols...))
 			var mmbtuVal *float64
 			if found.MeterID == 2 {
 				mv := round(found.Usage * gasMmbtuFactor)
@@ -7858,9 +8281,11 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 				mmbtuVal = &mv
 			}
 			perMeter = append(perMeter, map[string]any{"meter_id": m.ID, "name": meterLabelOf(m.ID), "usage": round(found.Usage * multOf(m, found)),
-				"usage_kg": found.UsageKg, "usage_mmbtu": mmbtuVal, "cost": found.Cost, "status": found.Status})
+				"usage_kg": found.UsageKg, "usage_mmbtu": mmbtuVal, "cost": found.Cost, "status": found.Status,
+				"meter_awal": found.MeterStart, "meter_akhir": found.MeterEnd, "delta_m3": found.DeltaM3,
+				"faktor1": found.Factor1, "faktor2": found.Factor2})
 		}
-		rows = append(rows, []string{"Total biaya utility", "", "", "", "", fmtRp(total), ""})
+		rows = append(rows, []string{"Total biaya utility", "", "", "", "", fmtRp(total), "", "", "", "", "", ""})
 		var poc *POC
 		for i := range store.POCs {
 			if store.POCs[i].Date == key {
@@ -7868,9 +8293,9 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 			}
 		}
 		if poc != nil {
-			rows = append(rows, []string{"POC", "pcs", fmtNum(float64(poc.PCS)), "", "", "", "Normal"})
+			rows = append(rows, []string{"POC", "pcs", fmtNum(float64(poc.PCS)), "", "", "", "Normal", "", "", "", "", ""})
 		} else {
-			rows = append(rows, []string{"POC", "pcs", "Belum diisi", "", "", "", "Belum diisi"})
+			rows = append(rows, []string{"POC", "pcs", "Belum diisi", "", "", "", "Belum diisi", "", "", "", "", ""})
 		}
 		sp := 0.0
 		for _, is := range store.Issues {
@@ -7878,7 +8303,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 				sp += is.Amount
 			}
 		}
-		rows = append(rows, []string{"Pemakaian disetujui", "", "", "", "", fmtRp(sp), ""})
+		rows = append(rows, []string{"Pemakaian disetujui", "", "", "", "", fmtRp(sp), "", "", "", "", "", ""})
 		summary["total_utility_cost"] = round(total)
 		summary["meters"] = perMeter
 		summary["poc"] = poc
@@ -8113,7 +8538,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 		perMeter = append(perMeter, map[string]any{
 			"meter_id": a.Meter.ID, "name": meterLabelOf(a.Meter.ID),
 			"unit": satuanTampilGo(a.Meter.Unit), "usage": round(usage),
-			"usage_kg": round(a.UsageKg), "usage_mmbtu": round(a.UsageMmbtu),
+			"usage_kg": round(a.UsageKg), "usage_mmbtu": round(a.UsageMmbtu), "delta_m3": round(a.DeltaM3),
 			"days": a.Days, "cost": round(a.Cost), "cost_known": a.CostKnown,
 			"share_pct": share, "prev_month_cost": round(a.PrevCost),
 			"prev_month_same_period_cost": round(a.PrevCost),
@@ -8555,7 +8980,8 @@ func auditLabelGo(action string) string {
 		"setujui_good_issue_khusus": "Pemakaian disetujui khusus (stok tidak cukup)",
 		"tolak_good_issue":          "Pemakaian ditolak", "buat_issue": "Permintaan pemakaian dibuat",
 		"set_initial_meter": "Angka awal meter diatur", "atur_anggaran_sparepart": "Anggaran sparepart diatur",
-		"atur_tarif_meter": "Tarif meter diatur", "restore_backup": "Data dipulihkan dari backup",
+		"atur_tarif_meter": "Tarif meter diatur", "atur_faktor2_gas": "Faktor 2 gas diatur",
+		"backfill_meter_gas": "Meter awal-akhir gas dilengkapi", "restore_backup": "Data dipulihkan dari backup",
 		"ganti_kata_sandi": "Kata sandi diganti", "buat_user": "Pengguna dibuat",
 		"ubah_status_material": "Status aktif material diubah", "atur_buffer_material": "Buffer stok material diatur",
 		"atur_kelas_material":                   "Klasifikasi Fast/Slow/Critical material diatur",
@@ -8610,7 +9036,7 @@ func registerBackend(mux *http.ServeMux) {
 		}
 		writeJSON(w, 200, map[string]any{"username": u.Email, "name": u.Name, "role": u.Role, "role_label": roleLabel(u.Role), "must_change_password": false})
 	})
-	// Konfigurasi (baseline meter). Gas persis ORS: Usage kg, tanpa faktor m3.
+	// Konfigurasi: baseline meter + Faktor 1/Faktor 2 gas (transparan).
 	mux.HandleFunc("/api/config", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "GET") {
 			return
@@ -8621,8 +9047,18 @@ func registerBackend(mux *http.ServeMux) {
 		mu.Lock()
 		defer mu.Unlock()
 		gasTariff, _ := tariffOn(2, todayWITA())
+		f2, f2set := gasFactor2On(todayWITA())
+		f2info := map[string]any{"factor1": gasFactor1, "factor2": f2,
+			"factor2_effective_from": "", "factor2_source": "bawaan Excel DES26"}
+		if f2set != nil {
+			f2info["factor2_effective_from"] = f2set.EffectiveFrom
+			f2info["factor2_source"] = f2set.Reason
+			f2info["factor2_set_by"] = f2set.SetBy
+			f2info["factor2_set_at"] = f2set.SetAt
+		}
 		writeJSON(w, 200, map[string]any{
-			"gas_note":         fmt.Sprintf("LPG persis ORS: tipe Usage, pemakaian harian diinput langsung kg, tarif %s/kg, laporan MMBtu = kg x 0,043506105.", fmtRp(gasTariff)),
+			"gas_note": fmt.Sprintf("Gas diinput sebagai meter akhir (m3). kg = selisih meter x Faktor 1 (1,8315) x Faktor 2 (%s); tarif %s/kg; MMBtu = kg x 0,043506105.", fmtNum(f2), fmtRp(gasTariff)),
+			"gas":      f2info, "gas_factor1": gasFactor1, "gas_factor2": f2,
 			"meters":           enrichedMeters(),
 			"sparepart_budget": budgetView(todayWITA()[:7], 0, 0),
 		})
@@ -8700,6 +9136,62 @@ func registerBackend(mux *http.ServeMux) {
 	}
 	mux.HandleFunc("/api/config/budget", budgetHandler)
 	mux.HandleFunc("/api/config/sparepart-budget", budgetHandler)
+	// Faktor 2 gas: Administrator saja (pola Pengaturan existing),
+	// beralasan, teraudit, prospektif: hanya pembacaan yang dibuat
+	// sesudah penetapan memakai faktor baru; snapshot histori utuh.
+	mux.HandleFunc("/api/config/gas-factor2", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "PUT", "POST") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok || !requireRole(w, u, "admin") {
+			return
+		}
+		var in struct {
+			Factor2       *float64 `json:"factor2"`
+			EffectiveFrom string   `json:"effective_from"`
+			Reason        string   `json:"reason"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		reason := strings.TrimSpace(in.Reason)
+		if len(reason) < 5 || len(reason) > 300 {
+			errJSON(w, 400, "alasan penetapan Faktor 2 gas wajib diisi, minimal 5 karakter")
+			return
+		}
+		if in.Factor2 == nil || !finite(*in.Factor2) || *in.Factor2 <= 0 || *in.Factor2 > 20 {
+			errJSON(w, 400, "Faktor 2 gas harus lebih dari 0 dan wajar (maks 20)")
+			return
+		}
+		eff := strings.TrimSpace(in.EffectiveFrom)
+		if eff == "" {
+			eff = todayWITA()
+		}
+		if !validDate(eff) || eff < "2020-01-01" {
+			errJSON(w, 400, "tanggal berlaku Faktor 2 tidak valid")
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		snap := snapshot()
+		oldF2, oldSet := gasFactor2On(eff)
+		before := map[string]any{"factor1": gasFactor1, "factor2": oldF2, "effective_from": eff, "source": "bawaan Excel DES26"}
+		if oldSet != nil {
+			before["source"] = oldSet.Reason
+		}
+		entry := GasFactorSetting{Factor2: round(*in.Factor2), EffectiveFrom: eff,
+			Reason: reason, SetBy: u.Email, SetAt: nowWITA()}
+		store.Config.GasFactor2History = append(store.Config.GasFactor2History, entry)
+		audit(u.Email, "atur_faktor2_gas", "meter:2", reason, before,
+			map[string]any{"factor1": gasFactor1, "factor2": entry.Factor2, "effective_from": eff, "source": reason})
+		if !persistOrRollback(w, snap) {
+			return
+		}
+		cur, _ := gasFactor2On(todayWITA())
+		writeJSON(w, 200, map[string]any{"gas_factor1": gasFactor1, "gas_factor2": cur,
+			"factor2": entry.Factor2, "effective_from": eff})
+	})
 	mux.HandleFunc("/api/config/meters/", func(w http.ResponseWriter, r *http.Request) {
 		// PUT /api/config/meters/{id}/initial {initial, source}
 		// PUT /api/config/meters/{id}/tariff {tariff, effective_from, reason}
@@ -8773,8 +9265,8 @@ func registerBackend(mux *http.ServeMux) {
 			writeJSON(w, 200, meterByID(id))
 			return
 		}
-		if id == 2 || id == 3 {
-			errJSON(w, 400, "meter tipe pemakaian langsung (LPG/Solar) tidak memakai angka awal meter")
+		if id == 3 {
+			errJSON(w, 400, "Solar dicatat sebagai pemakaian langsung, tidak memakai angka awal meter")
 			return
 		}
 		var in struct {
@@ -9399,7 +9891,22 @@ func registerBackend(mux *http.ServeMux) {
 				continue
 			}
 			rd := store.Readings[i]
+			gasMeter := rd.MeterID == 2 && rd.MeterEnd != nil
 			for _, o := range store.Readings {
+				if gasMeter {
+					if o.MeterID != 2 || o.MeterEnd == nil {
+						continue
+					}
+					if o.Date < rd.Date && *in.Value < *o.MeterEnd {
+						errJSON(w, 400, "meter akhir koreksi lebih kecil dari meter akhir sebelumnya; meter tidak boleh mundur")
+						return
+					}
+					if o.Date > rd.Date && *in.Value > *o.MeterEnd {
+						errJSON(w, 400, "meter akhir koreksi lebih besar dari meter akhir sesudahnya")
+						return
+					}
+					continue
+				}
 				if rd.UsageOnly || rd.LegacyKg || o.UsageOnly || o.LegacyKg {
 					continue // tipe Usage: value = pemakaian, bukan rantai meter
 				}
@@ -9415,6 +9922,27 @@ func registerBackend(mux *http.ServeMux) {
 			snap := snapshot()
 			before := store.Readings[i]
 			store.Readings[i].Value = *in.Value
+			if gasMeter {
+				end := round(*in.Value)
+				store.Readings[i].MeterEnd = &end
+				store.Readings[i].GasKgLocked = false
+				// Hari berikutnya: meter awalnya berubah, kg-nya ikut
+				// dihitung ulang agar rantai konsisten.
+				nextDate := ""
+				for j := range store.Readings {
+					o := &store.Readings[j]
+					if o.MeterID == 2 && o.MeterEnd != nil && o.Date > rd.Date &&
+						(nextDate == "" || o.Date < nextDate) {
+						nextDate = o.Date
+					}
+				}
+				for j := range store.Readings {
+					o := &store.Readings[j]
+					if o.MeterID == 2 && o.Date == nextDate && nextDate != "" {
+						o.GasKgLocked = false
+					}
+				}
+			}
 			store.Readings[i].CorrectedBy = u.Email
 			store.Readings[i].CorrectedAt = nowWITA()
 			store.Readings[i].CorrectionReason = strings.TrimSpace(in.Reason)
@@ -9949,7 +10477,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.13.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.14.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -11148,7 +11676,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.13.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.14.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -12181,7 +12709,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.13.0 listening on", port)
+	fmt.Println("ESS Go v1.14.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
