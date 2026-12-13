@@ -1,0 +1,521 @@
+{
+  "base": "http://127.0.0.1:3219",
+  "waktu": "2026-12-13T13:36:36.333Z",
+  "mutate": true,
+  "pass": 84,
+  "fail": 0,
+  "warn": 1,
+  "manual": 0,
+  "results": [
+    {
+      "id": "LOG-00",
+      "name": "staging hidup /api/health",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "id": "LOG-NOTIF-administrator",
+      "name": "notifikasi administrator = 12 (angka kunci terkunci)",
+      "status": "PASS",
+      "detail": "count=12"
+    },
+    {
+      "id": "LOG-BASI",
+      "name": "kebasian data tampil (stale/umur) di /api/data-freshness",
+      "status": "PASS",
+      "detail": "{\"date\":\"2026-12-13\",\"items\":[{\"meter_id\":1,\"name\":\"Air PDAM\",\"last_date\":\"2026-12-12\",\"days_since\":1,\"missing_today\":true,\"stale\":false},{\"meter_id\":2,\"name\":\"Gas LPG\",\"last_date\""
+    },
+    {
+      "id": "LOG-ANGKA",
+      "name": "overview angka kunci numerik & masuk akal",
+      "status": "PASS",
+      "detail": "calibration_due_soon=1 calibration_month=1 calibration_overdue=1 cost_per_1000pcs=321551.3758 good_issue_pending=1 good_issue_pending_amount=150000 materials_active=9 materials_empty_stock=2"
+    },
+    {
+      "id": "LOG-MUNDUR",
+      "name": "meter mundur DITOLAK server",
+      "status": "PASS",
+      "detail": "status=400 {\"code\":\"UTILITY_DUPLICATE\",\"error\":\"Tidak ada yang disimpan: angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunak"
+    },
+    {
+      "id": "LOG-POCNEG",
+      "name": "POC negatif DITOLAK server",
+      "status": "PASS",
+      "detail": "status=400"
+    },
+    {
+      "id": "LOG-DUP",
+      "name": "duplikat tanggal utility DITOLAK (koreksi lewat Riwayat)",
+      "status": "PASS",
+      "detail": "status=409 {\"code\":\"UTILITY_DUPLICATE\",\"error\":\"Tidak ada yang disimpan: Listrik LWBP tanggal 2026-12-10 sudah tercatat (angka 102,7521 Kwh). Input ula"
+    },
+    {
+      "id": "BERANDA-90",
+      "name": "struktur Beranda vs referensi 20/20 = 100% (gate ≥90% = ≥18)",
+      "status": "PASS",
+      "detail": "semua butir ada"
+    },
+    {
+      "id": "BERANDA-ATTN-SAMA",
+      "name": "hitungan perhatian Beranda = notifikasi API (tidak duplikasi beda angka)",
+      "status": "PASS",
+      "detail": "beranda=12 api=12"
+    },
+    {
+      "id": "NAV-PROFIL-KIRI",
+      "name": "item nav pertama (paling kiri) = Profil",
+      "status": "PASS",
+      "detail": "urutan=Profil | Lainnya | Input | Beranda | Monitoring"
+    },
+    {
+      "id": "NAV-LAINNYA",
+      "name": "nav memuat Lainnya",
+      "status": "PASS",
+      "detail": "Profil | Lainnya | Input | Beranda | Monitoring"
+    },
+    {
+      "id": "NAV-TANPA-NOTIF",
+      "name": "tidak ada item Notifikasi/Peringatan/Perlu perhatian di nav bawah & sidebar",
+      "status": "PASS",
+      "detail": "bawah=Profil|Lainnya|Input|Beranda|Monitoring samping=|Input cepat|Beranda|Monitoring|Laporan|Input Utility|Riwayat Utility|Stok Sparepart|Pemakaian|Riwayat Pemakaian|POC|Kalibrasi|Pengguna|Impor data|Pengaturan|Catatan perubahan|Keluar"
+    },
+    {
+      "id": "NAV-ARIA-CURRENT",
+      "name": "item aktif nav ber-aria-current=\"page\"",
+      "status": "PASS",
+      "detail": "[[\"Profil\",null],[\"Lainnya\",null],[\"Input\",null],[\"Beranda\",\"page\"],[\"Monitoring\",null]]"
+    },
+    {
+      "id": "NAV-SOROT-STOK",
+      "name": "di Stok sorotan nav = Stok/Lainnya, bukan Monitoring",
+      "status": "PASS",
+      "detail": "aktif=Lainnya"
+    },
+    {
+      "id": "MON-3SEKSI",
+      "name": "Monitoring satu halaman memuat 3 seksi (Utility/Kalibrasi/Sparepart)",
+      "status": "PASS",
+      "detail": "ditemukan=Utility,Kalibrasi,Sparepart headings=Monitoring|Pemakaian utility|Tren 7 hari, Listrik LWBP|Kalibrasi|Sparepart sering diganti|Stok perlu perhatian"
+    },
+    {
+      "id": "MON-BACA",
+      "name": "Monitoring hanya baca: tanpa form & tombol input di dalam halaman",
+      "status": "PASS",
+      "detail": "forms=0 inputBtns=0"
+    },
+    {
+      "id": "MON-TANPA-TABTUMPUK",
+      "name": "tanpa tab geser bertumpuk (≤1 lapis segmen, ideal 0)",
+      "status": "PASS",
+      "detail": "segTabs=0"
+    },
+    {
+      "id": "MON-CHIP",
+      "name": "chip Terlambat tidak berulang di tiap baris (status bersama diangkat sekali)",
+      "status": "PASS",
+      "detail": "kemunculan Terlambat=2"
+    },
+    {
+      "id": "MON-KOSONG",
+      "name": "keadaan kosong ditata + jujur (bukan \"—\" sebagai isi utama)",
+      "status": "PASS",
+      "detail": "dash=0 emptyJujur=true"
+    },
+    {
+      "id": "STOK-TABEL",
+      "name": "Stok berupa tabel (bukan kartu bertumpuk) dengan baris data",
+      "status": "PASS",
+      "detail": "heads=Kode|Nama|Satuan|Stok|Buffer|Harga|Nilai|Kelas|Aksi rows=9"
+    },
+    {
+      "id": "STOK-KELAS",
+      "name": "kolom Kelas ada di tabel Stok",
+      "status": "PASS",
+      "detail": "Kode|Nama|Satuan|Stok|Buffer|Harga|Nilai|Kelas|Aksi"
+    },
+    {
+      "id": "STOK-BUFFER",
+      "name": "kolom Buffer/stok minimum ada di tabel Stok",
+      "status": "PASS",
+      "detail": "Kode|Nama|Satuan|Stok|Buffer|Harga|Nilai|Kelas|Aksi"
+    },
+    {
+      "id": "STOK-NONAKTIF",
+      "name": "status/filter Nonaktif tersedia di Stok",
+      "status": "PASS",
+      "detail": "heads=Kode|Nama|Satuan|Stok|Buffer|Harga|Nilai|Kelas|Aksi"
+    },
+    {
+      "id": "STOK-TABULAR",
+      "name": "angka tabel tabular-nums rata kanan",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "STOK-RINGKAS",
+      "name": "ringkasan satu baris, chip Stok habis tidak berulang per baris",
+      "status": "PASS",
+      "detail": "Stok habis x2"
+    },
+    {
+      "id": "STOK-CARI",
+      "name": "pencarian material ada; satu lapis kontrol (tanpa tab+filter bertumpuk)",
+      "status": "PASS",
+      "detail": "cari=true segTabs=0"
+    },
+    {
+      "id": "STOK-IMPORT-ADMIN",
+      "name": "Import material tersedia untuk Administrator dari Stok",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "STOK-IMPORT-ROLE",
+      "name": "Import tidak ditawarkan ke role tanpa hak (user QA utama)",
+      "status": "PASS",
+      "detail": "importBtnTerlihat=true"
+    },
+    {
+      "id": "LAP-TABEL",
+      "name": "Laporan bertabel, header sentence case (bukan kapital berjarak)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LAP-GRAFIK",
+      "name": "grafik bisa diketuk/difokus per hari (target berlabel tanggal/nilai)",
+      "status": "PASS",
+      "detail": "targetHari=14"
+    },
+    {
+      "id": "LAP-UNDUH",
+      "name": "aksi utama verb-first \"Unduh Excel\" tersedia",
+      "status": "WARN",
+      "detail": ""
+    },
+    {
+      "id": "INP-REDAKSI",
+      "name": "redaksi operator \"Pembacaan terakhir … (terkunci)\", bukan \"Sudah tercatat\"",
+      "status": "PASS",
+      "detail": "Input Utility|Angka meter dan pemakaian hari ini.|Monitoring|Input Utility|Riwayat Pemakaian|Tanggal *"
+    },
+    {
+      "id": "INP-STATUS",
+      "name": "status Lengkap hanya bila field hari ini terisi (bukan chip hijau menyesatkan)",
+      "status": "PASS",
+      "detail": "belumLengkapTampil=true"
+    },
+    {
+      "id": "INP-SIMPAN",
+      "name": "tombol Simpan tidak menutupi field terbawah",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "OVF-320-light-beranda",
+      "name": "tanpa overflow horizontal beranda @320px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-light-monitoring",
+      "name": "tanpa overflow horizontal monitoring @320px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-light-sparepart",
+      "name": "tanpa overflow horizontal sparepart @320px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-light-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @320px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-light-utility-input",
+      "name": "tanpa overflow horizontal utility-input @320px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-light-beranda",
+      "name": "tanpa overflow horizontal beranda @390px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-light-monitoring",
+      "name": "tanpa overflow horizontal monitoring @390px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-light-sparepart",
+      "name": "tanpa overflow horizontal sparepart @390px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-light-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @390px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-light-utility-input",
+      "name": "tanpa overflow horizontal utility-input @390px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-light-beranda",
+      "name": "tanpa overflow horizontal beranda @540px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-light-monitoring",
+      "name": "tanpa overflow horizontal monitoring @540px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-light-sparepart",
+      "name": "tanpa overflow horizontal sparepart @540px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-light-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @540px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-light-utility-input",
+      "name": "tanpa overflow horizontal utility-input @540px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-light-beranda",
+      "name": "tanpa overflow horizontal beranda @1280px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-light-monitoring",
+      "name": "tanpa overflow horizontal monitoring @1280px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-light-sparepart",
+      "name": "tanpa overflow horizontal sparepart @1280px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-light-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @1280px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-light-utility-input",
+      "name": "tanpa overflow horizontal utility-input @1280px light",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-dark-beranda",
+      "name": "tanpa overflow horizontal beranda @320px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-dark-monitoring",
+      "name": "tanpa overflow horizontal monitoring @320px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-dark-sparepart",
+      "name": "tanpa overflow horizontal sparepart @320px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-dark-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @320px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-320-dark-utility-input",
+      "name": "tanpa overflow horizontal utility-input @320px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-dark-beranda",
+      "name": "tanpa overflow horizontal beranda @390px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-dark-monitoring",
+      "name": "tanpa overflow horizontal monitoring @390px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-dark-sparepart",
+      "name": "tanpa overflow horizontal sparepart @390px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-dark-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @390px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-390-dark-utility-input",
+      "name": "tanpa overflow horizontal utility-input @390px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-dark-beranda",
+      "name": "tanpa overflow horizontal beranda @540px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-dark-monitoring",
+      "name": "tanpa overflow horizontal monitoring @540px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-dark-sparepart",
+      "name": "tanpa overflow horizontal sparepart @540px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-dark-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @540px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-540-dark-utility-input",
+      "name": "tanpa overflow horizontal utility-input @540px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-dark-beranda",
+      "name": "tanpa overflow horizontal beranda @1280px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-dark-monitoring",
+      "name": "tanpa overflow horizontal monitoring @1280px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-dark-sparepart",
+      "name": "tanpa overflow horizontal sparepart @1280px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-dark-laporan-utility",
+      "name": "tanpa overflow horizontal laporan-utility @1280px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "OVF-1280-dark-utility-input",
+      "name": "tanpa overflow horizontal utility-input @1280px dark",
+      "status": "PASS",
+      "detail": "ovf=0px"
+    },
+    {
+      "id": "A11Y-KONTRAS-light",
+      "name": "kontras teks Beranda light ≥4.5:1 (besar ≥3:1)",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "id": "A11Y-NAMA-light",
+      "name": "tombol ikon ber-aria-label (light)",
+      "status": "PASS",
+      "detail": "tanpaNama=0"
+    },
+    {
+      "id": "A11Y-TARGET-light",
+      "name": "target sentuh nav ≥24px WCAG 2.5.8 (light; aim 44px dicek manual di shot)",
+      "status": "PASS",
+      "detail": "terlaluKecil=0"
+    },
+    {
+      "id": "A11Y-ZOOM-light",
+      "name": "viewport tidak melarang zoom (1.4.4/1.4.10)",
+      "status": "PASS",
+      "detail": "width=device-width,initial-scale=1,viewport-fit=cover"
+    },
+    {
+      "id": "A11Y-KONTRAS-dark",
+      "name": "kontras teks Beranda dark ≥4.5:1 (besar ≥3:1)",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "id": "A11Y-NAMA-dark",
+      "name": "tombol ikon ber-aria-label (dark)",
+      "status": "PASS",
+      "detail": "tanpaNama=0"
+    },
+    {
+      "id": "A11Y-TARGET-dark",
+      "name": "target sentuh nav ≥24px WCAG 2.5.8 (dark; aim 44px dicek manual di shot)",
+      "status": "PASS",
+      "detail": "terlaluKecil=0"
+    },
+    {
+      "id": "A11Y-ZOOM-dark",
+      "name": "viewport tidak melarang zoom (1.4.4/1.4.10)",
+      "status": "PASS",
+      "detail": "width=device-width,initial-scale=1,viewport-fit=cover"
+    },
+    {
+      "id": "A11Y-FOKUS",
+      "name": "fokus keyboard terlihat (outline/shadow bukan none)",
+      "status": "PASS",
+      "detail": "BUTTON outline=solid/2px shadow=rgb(245, 179, 1) 3px 0px 0px 0px inset"
+    },
+    {
+      "id": "A11Y-MOTION",
+      "name": "prefers-reduced-motion: transisi dimatikan/dipangkas",
+      "status": "PASS",
+      "detail": "maxDur=0s"
+    },
+    {
+      "id": "LOG-CONSOLE",
+      "name": "tanpa error console/pageerror selama probe",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
+
+func seed(t *testing.T) *http.ServeMux {
+	t.Helper()
+	dataPath = t.TempDir() + "/data.json"
+	buf := 5.0
+	td := todayWITA()
+	store = Store{Version: 1, NextID: 100,
+		Users: []Account{
+			{Username: "admin1", Role: "admin", Active: true},
+			{Username: "sp1", Role: "sparepart", Active: true},
+			{Username: "op1", Role: "operator", Active: true},
+		},
+		Materials: []Material{
+			{ID: 1, Code: "A-1", Name: "Bearing", Unit: "Pcs", Stock: 3, StockSet: true, LastPrice: 10000, PriceSet: true, BufferStock: &buf},
+			{ID: 2, Code: "B-2", Name: "Belt", Unit: "Pcs", Stock: 50, StockSet: true},
+			{ID: 3, Code: "C-3", Name: "Lama", Unit: "Pcs", Stock: 9, StockSet: true, Inactive: true},
+		},
+		Issues: []Issue{
+			{ID: 11, Date: td, MaterialID: 1, Material: "Bearing", Qty: 2, Status: "APPROVED"},
+			{ID: 12, Date: td, MaterialID: 2, Material: "Belt", Qty: 1, Status: "APPROVED"},
+			{ID: 13, Date: td, MaterialID: 2, Material: "Belt", Qty: 1, Status: "APPROVED"},
+			{ID: 14, Date: td, MaterialID: 2, Material: "Belt", Qty: 1, Status: "APPROVED"},
+			{ID: 15, Date: td, MaterialID: 2, Material: "Belt", Qty: 1, Status: "APPROVED"},
+			{ID: 16, Date: td, MaterialID: 2, Material: "Belt", Qty: 99, Status: "PENDING", RequestedBy: "op1"},
+			{ID: 17, Date: "2020-01-01", MaterialID: 2, Material: "Belt", Qty: 7, Status: "APPROVED"},
+		},
+		Readings: []Reading{{ID: 21, MeterID: 1, Date: td, Usage: 10, Cost: func() *float64 { v := 200000.0; return &v }()}},
+		Tools:    []Tool{{ID: 31, Code: "T-1", Name: "Timbangan"}},
+		CalSched: []CalSchedule{
+			{ID: 41, Period: td[:7], Code: "T-1", Name: "Timbangan", Status: "selesai"},
+			{ID: 42, Period: "2020-01", Code: "T-2", Name: "Termometer", Status: ""},
+		},
+	}
+	sessions = map[string]session{}
+	for _, u := range store.Users {
+		sessions["tok-"+u.Username] = session{user: User{Email: u.Username, Role: u.Role},
+			expires: time.Now().Add(time.Hour)}
+	}
+	mux := http.NewServeMux()
+	registerLangkah2(mux)
+	return mux
+}
+
+func call(mux *http.ServeMux, method, path, user, body string, hdr map[string]string) (int, map[string]any) {
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	if user != "" {
+		req.Header.Set("Authorization", "Bearer tok-"+user)
+	}
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+func TestMovementDanViews(t *testing.T) {
+	seed(t)
+	mu.Lock()
+	views := materialViews(false)
+	all := materialViews(true)
+	mu.Unlock()
+	if len(views) != 2 || len(all) != 3 {
+		t.Fatalf("daftar aktif=%d semua=%d, mau 2/3", len(views), len(all))
+	}
+	// A-1: stok 3 <= buffer 5 => critical walau count90=1
+	if views[0].MovementClass != "critical" || !views[0].Active {
+		t.Fatalf("A-1: %+v", views[0])
+	}
+	// B-2: 4x APPROVED 90 hari => fast; PENDING 99 hanya reserved, issue 2020 di luar rentang
+	if views[1].MovementClass != "fast" || views[1].UsageCount90 != 4 || views[1].BufferStock != nil {
+		t.Fatalf("B-2: %+v", views[1])
+	}
+	if views[1].Available != -49 { // 50 - 99 pending
+		t.Fatalf("available B-2=%v", views[1].Available)
+	}
+	// buffer nil tidak pernah critical; stok belum ditetapkan juga tidak
+	if movementClass(Material{Stock: 0, StockSet: true}, 0, usageStat{}) != "slow" {
+		t.Fatal("buffer nil harus slow, bukan critical tebakan")
+	}
+	b := 5.0
+	if movementClass(Material{StockSet: false, BufferStock: &b}, 0, usageStat{Count: 9}) != "fast" {
+		t.Fatal("stok belum ditetapkan tidak boleh critical")
+	}
+}
+
+func TestActiveEndpoint(t *testing.T) {
+	mux := seed(t)
+	if code, _ := call(mux, "POST", "/api/materials/2/active", "op1", `{"active":false}`, nil); code != 403 {
+		t.Fatalf("operator active=%d mau 403", code)
+	}
+	code, out := call(mux, "POST", "/api/materials/2/active", "sp1", `{"active":false,"reason":"tidak dipakai lagi"}`, nil)
+	if code != 200 || out["changed"] != true || out["pending_issues"].(float64) != 1 {
+		t.Fatalf("nonaktif: %d %v", code, out)
+	}
+	code, out = call(mux, "POST", "/api/materials/2/active", "admin1", `{"active":false}`, nil)
+	if code != 200 || out["changed"] != false {
+		t.Fatalf("idempoten: %d %v", code, out)
+	}
+	if code, _ := call(mux, "POST", "/api/materials/2/active", "sp1", `{}`, nil); code != 400 {
+		t.Fatalf("active hilang=%d mau 400", code)
+	}
+	if code, _ := call(mux, "POST", "/api/materials/999/active", "sp1", `{"active":true}`, nil); code != 404 {
+		t.Fatalf("tidak ada=%d mau 404", code)
+	}
+	// audit tercatat sekali saja untuk perubahan nyata
+	n := 0
+	for _, a := range store.Audit {
+		if a.Action == "ubah_status_material" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("audit ubah_status=%d mau 1", n)
+	}
+}
+
+func TestStockImport(t *testing.T) {
+	mux := seed(t)
+	csvBody := "kode,stok,buffer,harga\n" +
+		"A-1,20,8,12000\n" + // siap: berubah
+		"B-2,50,,\n" + // duplikat: sudah sama
+		"ZZ-9,1,,\n" + // ditolak: kode tidak dikenal
+		"C-3,1,,\n" + // ditolak: nonaktif
+		"A-1,99,,\n" // duplikat di berkas
+	hdr := map[string]string{"Content-Type": "text/csv", "X-Import-Reason": "opname gudang sparepart"}
+	code, out := call(mux, "POST", "/api/stock/import/preview", "sp1", csvBody, hdr)
+	if code != 200 || out["diterima"].(float64) != 1 || out["duplikat"].(float64) != 2 || out["ditolak"].(float64) != 2 {
+		t.Fatalf("preview: %d %v", code, out)
+	}
+	if store.Materials[0].Stock != 3 {
+		t.Fatal("preview tidak boleh mengubah stok")
+	}
+	tok := out["preview_token"].(string)
+	if code, _ := call(mux, "POST", "/api/stock/import", "sp1", csvBody, hdr); code != 409 {
+		t.Fatalf("konfirmasi tanpa token=%d mau 409", code)
+	}
+	hdr["X-Preview-Token"] = tok
+	code, out = call(mux, "POST", "/api/stock/import", "op1", csvBody, hdr)
+	if code != 403 {
+		t.Fatalf("operator import=%d mau 403", code)
+	}
+	code, out = call(mux, "POST", "/api/stock/import", "sp1", csvBody, hdr)
+	if code != 200 || store.Materials[0].Stock != 20 || *store.Materials[0].BufferStock != 8 ||
+		store.Materials[0].LastPrice != 12000 {
+		t.Fatalf("konfirmasi: %d %v stok=%v", code, out, store.Materials[0])
+	}
+	// impor ulang berkas sama: baris A-1 kini duplikat (idempoten)
+	code, out = call(mux, "POST", "/api/stock/import/preview", "sp1", csvBody, hdr)
+	if code != 200 || out["diterima"].(float64) != 0 || out["duplikat"].(float64) != 3 {
+		t.Fatalf("impor ulang: %d %v", code, out)
+	}
+	// tanpa alasan, perubahan ditolak per baris
+	code, out = call(mux, "POST", "/api/stock/import/preview", "sp1",
+		"kode,stok,buffer,harga\nA-1,21,,\n", map[string]string{"Content-Type": "text/csv"})
+	if code != 200 || out["ditolak"].(float64) != 1 {
+		t.Fatalf("tanpa alasan: %d %v", code, out)
+	}
+	// buffer "-" menghapus buffer
+	code, out = call(mux, "POST", "/api/stock/import/preview", "admin1",
+		"kode,stok,buffer,harga\nA-1,,-,\n", hdr)
+	if code != 200 || out["diterima"].(float64) != 1 {
+		t.Fatalf("hapus buffer preview: %d %v", code, out)
+	}
+}
+
+func TestBufferEndpoint(t *testing.T) {
+	mux := seed(t)
+	code, out := call(mux, "POST", "/api/materials/2/buffer", "sp1",
+		`{"buffer_stock":10,"reason":"buffer minimum gudang"}`, nil)
+	if code != 200 || out["changed"] != true || *store.Materials[1].BufferStock != 10 {
+		t.Fatalf("set buffer: %d %v", code, out)
+	}
+	code, out = call(mux, "POST", "/api/materials/2/buffer", "sp1",
+		`{"buffer_stock":null,"reason":"buffer dicabut owner"}`, nil)
+	if code != 200 || store.Materials[1].BufferStock != nil {
+		t.Fatalf("hapus buffer: %d %v", code, out)
+	}
+	if code, _ := call(mux, "POST", "/api/materials/2/buffer", "sp1", `{"reason":"tanpa field buffer"}`, nil); code != 400 {
+		t.Fatalf("field hilang=%d mau 400", code)
+	}
+}
+
+func TestMonitoring(t *testing.T) {
+	mux := seed(t)
+	if code, _ := call(mux, "GET", "/api/monitoring?days=7", "sp1", "", nil); code != 400 {
+		t.Fatalf("days=7 %d mau 400", code)
+	}
+	if code, _ := call(mux, "GET", "/api/monitoring", "op1", "", nil); code != 403 {
+		t.Fatalf("operator monitoring=%d mau 403", code)
+	}
+	code, out := call(mux, "GET", "/api/monitoring?days=90", "sp1", "", nil)
+	if code != 200 {
+		t.Fatalf("monitoring %d %v", code, out)
+	}
+	top := out["sparepart_top"].([]any)
+	if len(top) != 2 || top[0].(map[string]any)["code"] != "B-2" ||
+		top[0].(map[string]any)["count"].(float64) != 4 {
+		t.Fatalf("top: %v", top)
+	}
+	cal := out["calibration"].(map[string]any)
+	if len(cal["sudah"].([]any)) != 1 || len(cal["belum"].([]any)) != 1 {
+		t.Fatalf("kalibrasi: %v", cal)
+	}
+	trends := out["utility_trend"].([]any)
+	if len(trends) != 5 {
+		t.Fatalf("tren meter=%d mau 5", len(trends))
+	}
+	days := trends[0].(map[string]any)["days"].([]any)
+	if len(days) != 90 {
+		t.Fatalf("hari tren=%d mau 90", len(days))
+	}
+	last := days[89].(map[string]any)
+	first := days[0].(map[string]any)
+	if last["has_data"] != true || first["has_data"] != false || first["usage"] != nil {
+		t.Fatalf("tren titik: first=%v last=%v", first, last)
+	}
+}
