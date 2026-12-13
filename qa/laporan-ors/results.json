@@ -1,0 +1,158 @@
+[
+  {
+    "id": "U-HARIAN",
+    "name": "Daily Utility Air kolom ORS + total",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "U-TARGET",
+    "name": "target jujur belum diatur, tanpa angka ORS 0,18 sebagai target",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "U-GAS",
+    "name": "Gas Mmbtu + kg pendamping",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "U-LISTRIK",
+    "name": "Listrik kWh x1000 usage gabungan 3.100",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "U-MINGGU",
+    "name": "Weekly Utility minggu berdata",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "U-BULAN",
+    "name": "Monthly pivot Biaya/Budget/Ratio/Target",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "S-HARIAN",
+    "name": "Daily Sparepart Good Issue Ratio Rp/pcs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "S-MINGGU",
+    "name": "Weekly Sparepart deviation/achieve kolom",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "S-BULAN",
+    "name": "Monthly Sparepart pivot + total 9.595.424",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "K-REAL",
+    "name": "Kalibrasi Planning/Realization/Unrealization/%",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "EXP",
+    "name": "export xlsx/pdf/csv 200",
+    "status": "PASS",
+    "detail": "{\"xlsx\":{\"status\":200,\"cd\":\"attachment; filename=laporan-ess-2026-12-13.xlsx\",\"size\":1703},\"pdf\":{\"status\":200,\"cd\":\"attachment; filename=laporan-ess-2026-12-13.pdf\",\"size\":687},\"csv\":{\"status\":200,\"cd\":\"attachment; filename=laporan-ess-2026-12-13.csv\",\"size\":15}}"
+  },
+  {
+    "id": "OVF-D",
+    "name": "overflow desktop 0",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ERR-D",
+    "name": "tanpa error konsol",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Operator",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-Operator",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Shift Leader",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-Shift Leader",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-SPV",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-SPV",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Admin Sparepart",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-Admin Sparepart",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Management",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-Management",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Administrator",
+    "name": "laporan ORS tampil + overflow 0 + td bold<10%",
+    "status": "PASS",
+    "detail": "0/288"
+  },
+  {
+    "id": "ERR-Administrator",
+    "name": "tanpa error",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "GELAP",
+    "name": "sparepart bulanan gelap overflow 0",
+    "status": "PASS",
+    "detail": ""
+  }
+]
