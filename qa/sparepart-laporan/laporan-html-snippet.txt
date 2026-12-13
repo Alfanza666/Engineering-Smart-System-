@@ -1,0 +1,70 @@
+      <section class="screen" data-screen="laporan">
+        <div class="pagehead"><div><h1>Laporan</h1><div class="sub">Satu bulan, satu bacaan: biaya, produksi, dan kelengkapan datanya.</div></div></div>
+        <div class="printhead"><h1>Laporan ESS — Plant Banjarmasin</h1><p id="printMeta"></p></div>
+        <div class="lap-controls">
+          <div class="field"><label for="lapMonth">Bulan laporan</label><input id="lapMonth" type="month"></div>
+        </div>
+        <p class="lap-basis" id="lapBasis">Memuat laporan…</p>
+        <section class="card" aria-label="Bacaan laporan bulanan">
+          <p class="lap-narasi" id="lapNarasi">Memuat bacaan laporan…</p>
+          <div id="lapHero"></div>
+          <p class="lap-strip" id="lapStrip" hidden></p>
+        </section>
+        <section class="card" aria-label="Komposisi biaya per meter">
+          <div class="cardhead"><div><h2>Komposisi biaya per meter</h2><div class="sub">Urut biaya terbesar pada periode laporan.</div></div></div>
+          <div id="lapKomposisi"></div>
+          <div id="lapTarif"></div>
+        </section>
+        <section class="card" aria-label="Biaya utility per hari">
+          <div class="cardhead"><div><h2 id="lapTrenTitle">Biaya utility per hari</h2><div class="sub">Ketuk hari untuk rincian meter dan POC.</div></div></div>
+          <div class="chart" id="lapTren"></div>
+          <p class="caption" id="lapTrenCaption"></p>
+          <div id="lapTrenDetail" aria-live="polite"></div>
+        </section>
+        <section class="card" aria-label="Sparepart pemakaian disetujui">
+          <div class="cardhead"><div><h2 id="lapSpareTitle">Sparepart — pemakaian disetujui</h2></div>
+          <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></div>
+          <div id="lapSpare"></div>
+        </section>
+        <section class="card" aria-label="Rincian laporan">
+          <div class="cardhead"><div><h2>Rincian</h2><div class="sub">Ikut bulan yang sedang ditampilkan.</div></div></div>
+          <div class="segnav" role="group" aria-label="Bagian rincian laporan" id="rincianTabs">
+            <button type="button" data-rincian="harian" aria-pressed="true">Harian</button>
+            <button type="button" data-rincian="poc" aria-pressed="false">POC</button>
+            <button type="button" data-rincian="sparepart" aria-pressed="false">Sparepart</button>
+          </div>
+          <div id="rincian-harian">
+            <div id="lapHarian"></div>
+            <form id="reportForm" novalidate>
+              <h2 class="subhead">Laporan per tanggal</h2>
+              <div class="grid2"><div class="field"><label for="rdate">Tanggal laporan</label><input id="rdate" type="date"></div></div>
+              <div class="actions"><button class="btn block" type="submit" id="repBtn">Lihat laporan</button></div>
+              <div class="msg" id="rMsg" role="status" aria-live="polite"></div>
+              <div id="rOut"></div>
+            </form>
+            <div class="field mt12"><label for="expDate">Unduh laporan harian</label><input id="expDate" type="date"></div>
+            <div class="btnrow">
+              <button class="btn secondary small" type="button" id="expDailyCsv">CSV harian</button>
+              <button class="btn secondary small" type="button" id="expDailyXlsx">Excel harian</button>
+              <button class="btn secondary small" type="button" id="expDailyPdf">PDF harian</button>
+            </div>
+          </div>
+          <div id="rincian-poc" hidden>
+            <div id="repPocTable"></div>
+          </div>
+          <div id="rincian-sparepart" hidden>
+            <div class="sumstrip" id="repSpareSum"></div>
+            <div class="hist" id="repSpareList"></div>
+          </div>
+        </section>
+        <section class="card" aria-label="Unduh laporan">
+          <div class="lap-export">
+            <span class="lap-export-label" id="lapExportLabel">Unduh laporan</span>
+            <button class="btn secondary small" type="button" id="expCsv">CSV</button>
+            <button class="btn small" type="button" id="expXlsx">Excel</button>
+            <button class="btn secondary small" type="button" id="expPdf">PDF</button>
+            <button class="btn secondary small" type="button" id="printBtn">Cetak</button>
+          </div>
+          <div class="msg" id="expMsg" role="status" aria-live="polite"></div>
+        </section>
+      </section>

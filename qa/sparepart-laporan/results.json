@@ -1,0 +1,224 @@
+[
+  {
+    "id": "KARTU-01",
+    "name": "tinggi kartu 390 <=220px",
+    "status": "PASS",
+    "detail": "219.7px"
+  },
+  {
+    "id": "KARTU-02",
+    "name": "jumlah bar = angka utama Rp9.595.424",
+    "status": "PASS",
+    "detail": "sum=9595424 1 Des: Rp33.517 | 2 Des: Rp5.108.233 | 3 Des: Rp2.024.980 | 4 Des: Rp37.572 | 5 Des: Rp1.397.964 | 7 Des: Rp103.538 | 8 Des: Rp889.620"
+  },
+  {
+    "id": "KARTU-03",
+    "name": "ring state D kosong berlabel anggaran, bukan 100%",
+    "status": "PASS",
+    "detail": "\"—\"/anggaran/Anggaran belum diatur"
+  },
+  {
+    "id": "KARTU-04",
+    "name": "teks terlarang tidak ada",
+    "status": "PASS",
+    "detail": "Biaya Sparepart · Desember 2026 · Anggaran belum diatur · Pengeluaran disetujui · Rp9.595.424 · bulan berjalan · Tren harian · 1–13 Des · 1 Des · hari ini · — · anggaran · Menunggu · 0 permintaan · tidak ada antrean · Lihat detail"
+  },
+  {
+    "id": "KARTU-05",
+    "name": "tren label bulan berjalan",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "HERO-01",
+    "name": "hero management konkret, bukan generik",
+    "status": "PASS",
+    "detail": "Biaya per 1.000 pcs bulan ini Rp100.533 (10 hari lengkap). Penggerak dan kelengkapannya di Laporan."
+  },
+  {
+    "id": "OVF-01",
+    "name": "overflow beranda 390 = 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "LAP-01",
+    "name": "narasi Dept Head persis spec",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-02",
+    "name": "satu pemilih bulan + label basis terlihat",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-03",
+    "name": "hero biaya/1000 + total + POC irisan",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-04",
+    "name": "strip kelengkapan Solar",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-05",
+    "name": "komposisi urut + pangsa",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-06",
+    "name": "sparepart peringkat + anggaran kalimat",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-07",
+    "name": "tanpa tab silo / 7 hari / 14 hari / 8 tile",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "OVF-02",
+    "name": "overflow laporan 390 = 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "LAP-08",
+    "name": "November dari pemilih: total/POC/ratio/komposisi/strip",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-09",
+    "name": "November tanpa pembanding jujur",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-10",
+    "name": "label unduh ikut bulan tampil",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "EXP-01",
+    "name": "CSV nama laporan-bulanan + narasi + basis",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "EXP-02",
+    "name": "CSV hari kosong sel kosong, bukan Belum diisi/Rp0",
+    "status": "PASS",
+    "detail": "2026-12-11;;71.342;"
+  },
+  {
+    "id": "ERR-01",
+    "name": "tanpa error konsol management",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Operator",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: 4 meter utility belum diisi hari ini. Mulai dari tombol Input."
+  },
+  {
+    "id": "ROLE-ERR-Operator",
+    "name": "tanpa error konsol Operator",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Shift Leader",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: 4 meter utility belum diisi hari ini. Mulai dari tombol Input."
+  },
+  {
+    "id": "ROLE-ERR-Shift Leader",
+    "name": "tanpa error konsol Shift Leader",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-SPV",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: 4 meter utility belum diisi hari ini. Mulai dari tombol Input."
+  },
+  {
+    "id": "ROLE-ERR-SPV",
+    "name": "tanpa error konsol SPV",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Admin Sparepart",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: Tidak ada antrean persetujuan dan tidak ada stok habis."
+  },
+  {
+    "id": "ROLE-ERR-Admin Sparepart",
+    "name": "tanpa error konsol Admin Sparepart",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Management",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: Biaya per 1.000 pcs bulan ini Rp100.533 (10 hari lengkap). Penggerak dan kelengkapannya di Laporan."
+  },
+  {
+    "id": "ROLE-ERR-Management",
+    "name": "tanpa error konsol Management",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "ROLE-Administrator",
+    "name": "kartu ramping + laporan narasi + hero per role",
+    "status": "PASS",
+    "detail": "hero: 4 meter utility belum diisi hari ini. Mulai dari tombol Input."
+  },
+  {
+    "id": "ROLE-ERR-Administrator",
+    "name": "tanpa error konsol Administrator",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "KARTU-360",
+    "name": "tinggi kartu 360 <=236px + overflow 0",
+    "status": "PASS",
+    "detail": "219.7px ovf=0"
+  },
+  {
+    "id": "LAP-360",
+    "name": "overflow laporan 360 = 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "DARK-01",
+    "name": "laporan gelap overflow 0 + narasi terbaca",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "DESKTOP-01",
+    "name": "desktop kartu + laporan sama, overflow 0",
+    "status": "PASS",
+    "detail": "kartu 219.7px ovf=0"
+  }
+]

@@ -1,0 +1,71 @@
+/* ===== v1.11.0 Kartu Biaya ramping + Laporan gaya ORS =====
+   diagram-design: deletion, densitas 4/10, satu aksen emas, bar kategori
+   hari (bukan garis interpolasi), label langsung tanpa legenda, hairline
+   bukan bayangan di dalam kartu, token ESS (bukan skin default skill). */
+.costcard{padding:16px}
+.costhead{margin-bottom:12px}
+.costgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.cost-col{min-width:0}
+.cost-col .cl{font-size:.75rem;color:var(--muted);font-weight:500;line-height:1.35;white-space:nowrap}
+.cost-amt{font-size:1.25rem;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost-amt.padat{font-size:1.0625rem}
+.cost-amt2{font-size:1rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost-amt2.padat{font-size:.875rem}
+.cost-col .cs{font-size:.75rem;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cost-trend-label{font-size:.75rem;font-weight:600;color:var(--ink);line-height:1.35;margin-top:10px;white-space:nowrap}
+.cost-bars{display:block;width:100%;height:36px;margin-top:2px}
+.cost-axis{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--muted);line-height:1.3}
+.cost-empty{font-size:.75rem;color:var(--muted);line-height:1.4;margin-top:6px}
+.ringwrap{display:grid;justify-items:start;gap:2px}
+.ring{width:56px;height:56px;flex:none}
+.ring-label{width:56px;text-align:center;font-size:.6875rem;color:var(--muted);line-height:1.3}
+.cost-second{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.cost-detail-link{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-8px 0 -12px;padding:8px 0;color:var(--link);font-size:.75rem;font-weight:600;background:none;border:0;cursor:pointer}
+.cost-detail-link svg{width:14px;height:14px;color:var(--muted)}
+/* Laporan: satu periode, narasi -> hero -> strip -> komposisi -> tren */
+.lap-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 6px}
+.lap-controls .field{flex:1 1 180px;max-width:280px;margin:0}
+.lap-basis{font-size:.8125rem;color:var(--muted);line-height:1.45;margin:0 0 12px}
+.lap-narasi{font-size:1rem;line-height:1.55;font-weight:600;color:var(--ink);margin:0 0 14px;max-width:72ch}
+.lap-hero{border-top:2px solid var(--gold);padding-top:12px;margin-bottom:12px}
+.lap-hero .l{font-size:.75rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lap-hero .v{font-size:2rem;font-weight:780;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.lap-hero .v.padat{font-size:1.625rem}
+.lap-delta{font-size:.875rem;font-weight:650;color:var(--ink);white-space:nowrap}
+.lap-hero .s{font-size:.8125rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.lap-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.lap-angka{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.lap-angka .l{font-size:.75rem;color:var(--muted);font-weight:550;line-height:1.35}
+.lap-angka .v{font-size:1.125rem;font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lap-angka .v.padat{font-size:1rem}
+.lap-angka .s{font-size:.75rem;color:var(--muted);line-height:1.4}
+.lap-strip{font-size:.8125rem;line-height:1.5;color:var(--ink);background:var(--surface);border-radius:12px;padding:10px 12px;margin:0 0 4px}
+.lap-strip b{font-weight:700}
+.komp-row{padding:10px 0;border-top:1px solid var(--line)}
+.komp-row:first-of-type{border-top:0}
+.komp-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.komp-name{font-size:.875rem;font-weight:650;color:var(--ink);min-width:0}
+.komp-usage{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.komp-cost{text-align:right;flex:none}
+.komp-cost .amt{font-size:.9375rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.komp-cost .share{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.komp-bar{height:5px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
+.komp-bar i{display:block;height:100%;border-radius:999px;background:var(--chart-bar)}
+.komp-sub{font-size:.75rem;color:var(--muted);line-height:1.45;margin-top:4px;font-variant-numeric:tabular-nums}
+.lap-spare-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:4px}
+.lap-spare-head .v{font-size:1.375rem;font-weight:780;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lap-note{font-size:.8125rem;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.lap-export{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lap-export .lap-export-label{font-size:.875rem;font-weight:650;color:var(--ink);margin-right:auto}
+@media(min-width:1024px){
+  .lap-duo{max-width:720px}
+  .lap-hero .v{font-size:2.375rem}
+  .komp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+  .lap-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+}
+@media(max-width:380px){
+  .costgrid{gap:12px}
+  .cost-amt{font-size:1.125rem}
+  .lap-hero .v{font-size:1.75rem}
+  .lap-angka .v{font-size:1rem}
+}

@@ -1,0 +1,111 @@
+function renderCost(pend){
+  var ci=$('costIcon');if(ci&&!ci.innerHTML)ci.innerHTML=ICON2.chart;ci.className='kpi-ic lg cat-stok';
+  var td=today(),month=td.slice(0,7),todayDay=+td.slice(8,10);
+  var bulanNama=BULAN_PANJANG[+month.split('-')[1]-1]+' '+month.split('-')[0];
+  var bulanSingkat=BULAN[+month.split('-')[1]-1];
+  var apprMonth=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
+  var actual=apprMonth.reduce(function(a,x){return a+x.amount},0);
+  var pendMonth=pend.filter(function(x){return (x.date||'').slice(0,7)===month});
+  var pendAmt=pendMonth.reduce(function(a,x){return a+x.amount},0);
+  $('costMonth').textContent=bulanNama;
+  var budget=(DATA.settings&&DATA.settings.sparepart_budget)||null;
+  var budgetAmt=budget&&(budget.monthly_budget!=null?budget.monthly_budget:budget.budget);
+  var hasBudget=budgetAmt!=null&&budgetAmt>0;
+  var total=actual+pendAmt;
+  var lewat=hasBudget&&actual>budgetAmt;
+  var pill=$('costPill');
+  if(pill){
+    pill.hidden=false;
+    if(lewat){pill.className='cost-badge pill bad';pill.textContent='Lewat anggaran'}
+    else if(hasBudget){pill.className='cost-badge pill ok';pill.textContent='Dalam anggaran'}
+    else{pill.className='cost-badge pill wait';pill.textContent='Anggaran belum diatur'}
+  }
+  /* State ring berlabel basis (spec kartu §3): persen tidak pernah tanpa
+     penyebut; anggaran belum diatur + antrean kosong = ring kosong "—",
+     bukan 100% palsu. */
+  var pct=null,ringText='—',ringLabel='anggaran',konteksKiri='bulan berjalan';
+  var secondLabel,secondValue,secondKonteks,ringAria;
+  var antreanKonteks=pendMonth.length?('Menunggu '+pendMonth.length+' · '+rpShort(pendAmt)):'tidak ada antrean';
+  if(hasBudget){
+    pct=Math.round(actual/budgetAmt*100);
+    ringText=pct+'%';ringLabel='terpakai';
+    konteksKiri='dari anggaran '+rpShort(budgetAmt);
+    if(lewat){secondLabel='Kelebihan anggaran';secondValue=rp(actual-budgetAmt)}
+    else{secondLabel='Sisa anggaran';secondValue=rp(budgetAmt-actual)}
+    secondKonteks=antreanKonteks;
+    ringAria=pct+' persen anggaran '+bulanNama+' terpakai, '+rp(actual)+' dari '+rp(budgetAmt);
+  }else if(pendAmt>0){
+    pct=total>0?Math.round(actual/total*100):0;
+    ringText=pct+'%';ringLabel='disetujui';
+    konteksKiri='dari total tercatat '+rpShort(total);
+    secondLabel='Menunggu';secondValue=pendMonth.length+' permintaan';secondKonteks=rp(pendAmt);
+    ringAria=pct+' persen disetujui dari total tercatat '+bulanNama+', '+rp(actual)+' dari '+rp(total)+'. Anggaran bulanan belum diatur.';
+  }else{
+    secondLabel='Menunggu';secondValue='0 permintaan';secondKonteks='tidak ada antrean';
+    ringAria='Anggaran '+bulanNama+' belum diatur';
+  }
+  /* Tren bar harian bulan berjalan: basis sama persis angka utama,
+     jumlah bar = actual sampai rupiah. Hari nol = tanpa bar, tanpa
+     legenda; bar hari ini emas + label langsung di sumbu. */
+  var perDay={};
+  apprMonth.forEach(function(x){var d=+String(x.date).slice(8,10);perDay[d]=(perDay[d]||0)+x.amount});
+  var lastApprDay=Object.keys(perDay).reduce(function(a,k){return Math.max(a,+k)},0);
+  var endDay=Math.max(todayDay,lastApprDay);
+  var vals=[];for(var d=1;d<=endDay;d++)vals.push(perDay[d]||0);
+  var maxV=Math.max.apply(null,vals.concat([0]));
+  var trendHtml;
+  if(actual<=0||maxV<=0){
+    trendHtml='<div class="cost-trend-label">Tren harian · 1–'+endDay+' '+bulanSingkat+'</div>'
+      +'<div class="cost-empty">Belum ada pengeluaran bulan ini.</div>';
+  }else{
+    var W=200,H=36,base=34,slot=W/endDay,bw=Math.max(2,Math.min(14,slot-2));
+    var bars='';
+    vals.forEach(function(v,i){
+      if(v<=0)return;
+      var h=Math.max(2,(v/maxV)*30),x=i*slot+(slot-bw)/2,y=base-h;
+      var isToday=(i+1)===todayDay;
+      var r=Math.min(2,bw/2,h);
+      bars+='<path d="M'+x.toFixed(1)+' '+base+' L'+x.toFixed(1)+' '+(y+r).toFixed(1)
+        +' Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+(x+r).toFixed(1)+' '+y.toFixed(1)
+        +' L'+(x+bw-r).toFixed(1)+' '+y.toFixed(1)+' Q'+(x+bw).toFixed(1)+' '+y.toFixed(1)
+        +' '+(x+bw).toFixed(1)+' '+(y+r).toFixed(1)+' L'+(x+bw).toFixed(1)+' '+base+' Z" fill="'
+        +(isToday?'var(--gold)':'var(--chart-bar)')+'"'
+        +(isToday?' stroke="var(--gold-ink)" stroke-width="1.5"':'')
+        +'><title>'+(i+1)+' '+bulanSingkat+': '+rp(v)+'</title></path>';
+    });
+    var trendAria='Tren harian pengeluaran sparepart disetujui 1–'+endDay+' '+bulanNama
+      +', total '+rp(actual)+', hari ini '+rp(perDay[todayDay]||0);
+    trendHtml='<div class="cost-trend-label">Tren harian · 1–'+endDay+' '+bulanSingkat+'</div>'
+      +'<svg class="cost-bars" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(trendAria)+'">'
+      +'<title>'+esc(trendAria)+'</title>'
+      +'<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="var(--line)" stroke-width="1"/>'
+      +bars+'</svg>'
+      +'<div class="cost-axis"><span>1 '+bulanSingkat+'</span><span>'
+      +(endDay===todayDay?'hari ini':endDay+' '+bulanSingkat)+'</span></div>';
+  }
+  var amt=rp(actual);
+  var C2=2*Math.PI*31;
+  var arcPct=pct==null?0:Math.min(pct,100);
+  var off=C2*(1-arcPct/100);
+  $('costBody').innerHTML='<div class="costgrid">'
+    +'<div class="cost-col"><div class="cl">Pengeluaran disetujui</div>'
+    +'<div class="cost-amt num'+(amt.length>11?' padat':'')+'">'+amt+'</div>'
+    +'<div class="cs">'+esc(konteksKiri)+'</div>'
+    +trendHtml+'</div>'
+    +'<div class="cost-col"><div class="ringwrap">'
+    +'<svg class="ring" viewBox="0 0 72 72" role="img" aria-label="'+esc(ringAria)+'">'
+    +'<title>'+esc(ringAria)+'</title>'
+    +'<circle cx="36" cy="36" r="31" fill="none" stroke="var(--line)" stroke-width="6"/>'
+    +(pct!=null&&pct>0?'<circle cx="36" cy="36" r="31" fill="none" stroke="'+(lewat?'var(--danger)':'var(--chart-bar)')
+      +'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2.toFixed(1)
+      +'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')
+    +'<text x="36" y="36" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ink)">'
+    +ringText+'</text></svg>'
+    +'<div class="ring-label">'+ringLabel+'</div></div>'
+    +'<div class="cost-second"><div class="cl">'+secondLabel+'</div>'
+    +'<div class="cost-amt2 num'+(secondValue.length>11?' padat':'')+'">'+secondValue+'</div>'
+    +'<div class="cs">'+esc(secondKonteks)+'</div>'
+    +'<button class="cost-detail-link" type="button" data-go="sparepart-riwayat">Lihat detail'+ICON2.chevR+'</button>'
+    +'</div></div></div>';
+  Array.prototype.forEach.call($('costBody').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
+}

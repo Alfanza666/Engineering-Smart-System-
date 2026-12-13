@@ -1,0 +1,181 @@
+/* Laporan gaya ORS v1.11.0: satu payload bulanan server menjadi sumber
+   layar dan ekspor. Semua role melihat komposisi yang sama; data yang
+   ditampilkan sudah bisa diakses semua role sebelumnya lewat Laporan. */
+var lapMonthSel='',lapPayload=null,lapDirty=true,lapLoading='';
+function lapDeltaHtml(d){
+  if(d==null||!isFinite(d))return '<span class="lap-delta">belum ada pembanding</span>';
+  var pct=Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  if(d>0.049)return '<span class="lap-delta">▲ naik '+pct+'</span>';
+  if(d<-0.049)return '<span class="lap-delta">▼ turun '+pct+'</span>';
+  return '<span class="lap-delta">tetap (0,0%)</span>';
+}
+function lapDeltaText(d){
+  if(d==null||!isFinite(d))return 'belum ada pembanding';
+  var pct=Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  return d>0.049?'▲ naik '+pct:(d<-0.049?'▼ turun '+pct:'tetap (0,0%)');
+}
+async function renderRoleHome(){
+  if(!ME||!$('lapNarasi'))return;
+  var month=lapMonthSel||today().slice(0,7);
+  var inp=$('lapMonth');
+  if(inp){inp.max=today().slice(0,7);if(inp.value!==month)inp.value=month}
+  if(lapPayload&&lapPayload.month===month&&!lapDirty){renderLapPayload();return}
+  if(lapLoading===month)return;
+  lapLoading=month;
+  try{
+    var j=await api('/api/report/monthly?month='+encodeURIComponent(month));
+    lapPayload=j;lapDirty=false;
+    if((lapMonthSel||today().slice(0,7))===month)renderLapPayload();
+  }catch(e){
+    if($('lapNarasi'))$('lapNarasi').textContent='Laporan belum bisa dimuat. '+humanErr(e);
+  }finally{lapLoading=''}
+}
+function renderLapPayload(){
+  var o=lapPayload;if(!o||!$('lapNarasi'))return;
+  $('lapBasis').textContent=o.basis_label||'';
+  $('lapNarasi').textContent=o.narrative||'';
+  var rb=o.ratio_basis||{},comp=o.completeness||{};
+  var ratio=o.cost_per_1000pcs;
+  var perPcs=ratio==null?'':'Rp'+(ratio/1000).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' per pcs · ';
+  var basisTxt=rb.days_used?('basis '+rb.days_used+' hari lengkap'+(rb.from&&rb.to?', '+rentangLabel(rb.from,rb.to):'')):'belum ada hari lengkap';
+  var solarTxt=rb.solar_missing_days>0?(' Solar belum tercatat pada '+rb.solar_missing_days+' dari '+rb.days_used+' hari basis ini; total adalah batas bawah.'):'';
+  var heroSub=ratio==null
+    ?('POC '+(o.month_label||'')+' belum diisi atau belum ada hari lengkap, biaya per 1.000 pcs belum bisa dihitung.')
+    :(perPcs+basisTxt+'.'+solarTxt);
+  var heroVal=ratio==null?'—':rp(ratio);
+  var totalVal=rp(o.total_utility_cost||0),pocVal=num(o.poc_basis_pcs||0)+' pcs';
+  $('lapHero').innerHTML='<div class="lap-hero"><div class="l">Biaya per 1.000 pcs</div>'
+    +'<div class="v num'+(heroVal.length>11?' padat':'')+'">'+heroVal+' '+lapDeltaHtml(o.cost_per_1000pcs_delta_pct)+'</div>'
+    +'<div class="s">'+esc(heroSub)+'</div></div>'
+    +'<div class="lap-duo">'
+    +'<div class="lap-angka"><div class="l">'+esc(o.total_utility_label||'Total biaya utility tercatat')+'</div>'
+    +'<div class="v num'+(totalVal.length>13?' padat':'')+'">'+totalVal+'</div>'
+    +'<div class="s">'+lapDeltaText(o.delta_pct)+' · utility tercatat '+(comp.utility_days||0)+' dari '+(comp.basis_days||0)+' hari</div></div>'
+    +'<div class="lap-angka"><div class="l">POC basis irisan</div>'
+    +'<div class="v num">'+pocVal+'</div>'
+    +'<div class="s">'+lapDeltaText(o.poc_delta_pct)+' · POC tercatat '+(comp.poc_days||0)+' dari '+(comp.basis_days||0)+' hari</div></div>'
+    +'</div>';
+  var strip=$('lapStrip');
+  if(strip){strip.hidden=!comp.strip;strip.textContent=comp.strip||''}
+  var ms=o.meters||[];
+  $('lapKomposisi').innerHTML=ms.length?'<div class="komp-grid">'+ms.map(function(m){
+    var sub=[];
+    if(m.meter_id===2)sub.push(num(m.usage_mmbtu)+' Mmbtu');
+    sub.push(lapDeltaText(m.delta_pct)+' ('+(m.delta_rp>=0?'+':'−')+rpShort(Math.abs(m.delta_rp||0))+')');
+    if(m.days<(comp.basis_days||0))sub.push('tercatat '+m.days+' dari '+(comp.basis_days||0)+' hari');
+    return '<div class="komp-row"><div class="komp-top"><div><div class="komp-name">'+esc(m.name)+'</div>'
+      +'<div class="komp-usage num">'+num(m.usage)+' '+esc(m.unit)+'</div></div>'
+      +'<div class="komp-cost"><div class="amt num">'+rp(m.cost)+'</div>'
+      +'<div class="share num">'+Number(m.share_pct||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</div></div></div>'
+      +'<div class="komp-bar" aria-hidden="true"><i style="width:'+Math.min(100,Math.max(0,m.share_pct||0))+'%"></i></div>'
+      +'<div class="komp-sub">'+esc(sub.join(' · '))+'</div></div>';
+  }).join('')+'</div>':'<p class="empty">Belum ada biaya utility tercatat bulan ini.</p>';
+  $('lapTarif').innerHTML=(o.tariff_notes||[]).map(function(n){
+    return '<p class="lap-note">'+esc(n)+'</p>'}).join('');
+  $('lapTrenTitle').textContent='Biaya utility per hari — '+(o.month_label||'');
+  var trend=o.trend_daily||[];
+  var days=trend.map(function(d){return d.date});
+  var totals={};trend.forEach(function(d){totals[d.date]=d.cost});
+  var withData=days.filter(function(k){return totals[k]!=null});
+  if(withData.length>=1&&days.length>=2){
+    var ch=barChart(days,totals,$('lapTren'));
+    $('lapTren').innerHTML=ch.svg;
+    var avg=o.trend_recorded_days?o.trend_recorded_sum/o.trend_recorded_days:0;
+    $('lapTrenCaption').textContent='Tercatat '+(o.trend_recorded_days||0)+' dari '+days.length
+      +' hari. Rata-rata hari tercatat '+rp(avg)+'.'
+      +(days.length-withData.length?' Tanda — adalah hari belum diisi.':'')
+      +(days.indexOf(today())>-1?' Emas adalah hari ini.':'');
+    bindLapTrenDetail();
+  }else{
+    $('lapTren').innerHTML='<p class="empty">Belum ada data biaya utility '+(o.month_label||'')+'.</p>';
+    $('lapTrenCaption').textContent='';
+  }
+  $('lapSpareTitle').textContent='Sparepart — pemakaian disetujui '+(o.month_label||'');
+  var top=o.sparepart_top||[],sv=o.stock_value_basis||{};
+  $('lapSpare').innerHTML='<div class="lap-spare-head"><span class="v num">'+rp(o.sparepart_approved_cost||0)+'</span>'
+    +'<span class="lap-note" style="margin:0">'+(o.sparepart_approved_count||0)+' pemakaian</span></div>'
+    +'<p class="lap-note">'+esc(o.sparepart_budget_text||'')+'</p>'
+    +(top.length?'<div class="hist mt8">'+top.map(function(t){
+      return '<div class="row"><div class="main"><strong>'+t.rank+'. '+esc(t.name)+'</strong>'
+        +'<div class="meta num">'+num(t.qty)+' '+esc(t.unit||'')+'</div></div>'
+        +'<div class="rowside"><div class="amt num">'+rp(t.amount)+'</div>'
+        +'<div class="meta num">'+Number(t.share_pct||0).toLocaleString('id-ID',{maximumFractionDigits:1})+'% dari total</div></div></div>'}).join('')+'</div>'
+      :'<p class="empty">Belum ada pemakaian disetujui bulan ini.</p>')
+    +'<p class="lap-note">Nilai stok '+rp(o.stock_value||0)+' dari '+(sv.included_materials||0)+' dari '
+    +(sv.active_materials||0)+' material aktif berharga valid; '+(sv.excluded_price_unset||0)
+    +' material harganya belum ditetapkan.</p>'
+    +(o.sparepart_amount_unknown_approved_month?'<p class="lap-note">'+o.sparepart_amount_unknown_approved_month
+      +' pemakaian belum bernilai dan tidak masuk total di atas.</p>':'');
+  $('lapExportLabel').textContent='Unduh laporan '+(o.month_label||'');
+  setPrintMeta();
+  renderLapRincian();
+}
+function bindLapTrenDetail(){
+  var el=$('lapTren');if(!el)return;
+  Array.prototype.forEach.call(el.querySelectorAll('.chart-pt'),function(pt){
+    function show(){
+      var tip=pt.getAttribute('data-tip')||'';
+      var date=(lapPayload.daily_detail||[]).filter(function(d){return tip.indexOf(tgl(d.date))===0})[0];
+      var out=$('lapTrenDetail');if(!out)return;
+      if(!date){out.innerHTML='';return}
+      if(date.cost==null){out.innerHTML='<p class="lap-note"><b>'+tgl(date.date)+'</b> — belum diisi.</p>';return}
+      var parts=Object.keys(date.meters||{}).map(function(id){
+        var m=date.meters[id];
+        return meterLabel(+id)+' '+(m?(num(m.usage)+' '+m.unit+' · '+rp(m.cost)):'belum diisi');
+      });
+      out.innerHTML='<p class="lap-note"><b>'+tgl(date.date)+'</b> — '+rp(date.cost)
+        +(date.poc!=null?' · POC '+num(date.poc)+' pcs':' · POC belum diisi')
+        +(date.cost_per_1000pcs!=null?' · '+rp(date.cost_per_1000pcs)+'/1.000 pcs':'')
+        +'<br>'+esc(parts.join(' · '))+'</p>';
+    }
+    pt.addEventListener('click',show);
+    pt.addEventListener('focus',show);
+  });
+}
+function renderLapRincian(){
+  var o=lapPayload;if(!o)return;
+  var daily=o.daily_detail||[];
+  var harian=$('lapHarian');
+  if(harian){
+    harian.innerHTML=daily.length?'<div class="hist">'+daily.map(function(d){
+      return '<div class="row"><div class="main"><strong>'+tglShort(d.date)+'</strong>'
+        +'<div class="meta">'+(d.cost==null?'Belum diisi':(d.meters_recorded+' dari 5 meter tercatat'))
+        +(d.poc!=null?' · POC '+num(d.poc)+' pcs':' · POC belum diisi')+'</div></div>'
+        +'<div class="rowside"><div class="amt num">'+(d.cost==null?'—':rp(d.cost))+'</div>'
+        +'<div class="meta num">'+(d.cost_per_1000pcs!=null?rp(d.cost_per_1000pcs)+'/1.000 pcs':'—')+'</div></div></div>';
+    }).join('')+'</div>':'<p class="empty">Belum ada rincian harian bulan ini.</p>';
+  }
+  var pocEl=$('repPocTable');
+  if(pocEl){
+    pocEl.innerHTML='<h3 class="subhead">POC '+(o.month_label||'')+'</h3>'
+      +'<div class="repwrap"><table class="rep"><thead><tr><th>Tanggal</th><th class="n">POC, pcs</th><th class="n">Biaya utility</th><th class="n">Rp/1.000 pcs</th></tr></thead><tbody>'
+      +daily.map(function(d){
+        return '<tr><td>'+tglShort(d.date)+'</td><td class="n">'+(d.poc==null?'Belum diisi':num(d.poc))
+          +'</td><td class="n">'+(d.cost==null?'Belum diisi':rp(d.cost))
+          +'</td><td class="n">'+(d.cost_per_1000pcs==null?'—':rp(d.cost_per_1000pcs))+'</td></tr>'}).join('')
+      +'</tbody></table></div><p class="caption">Rasio harian hanya pada hari POC dan meter aliran + LPG lengkap; Solar yang belum tercatat tidak menggugurkan hari, total hari itu adalah batas bawah.</p>';
+  }
+  var month=o.month;
+  var appr=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
+  var pendM=DATA.issues.filter(function(x){return x.status==='PENDING'&&(x.date||'').slice(0,7)===month});
+  sumTiles($('repSpareSum'),[['Disetujui '+(o.month_label||''),rp(o.sparepart_approved_cost||0),(o.sparepart_approved_count||0)+' pemakaian'],
+    ['Menunggu bulan ini',num(pendM.length),rp(pendM.reduce(function(a,x){return a+x.amount},0))],
+    ['Stok habis',num(stockStats().empty),'dari '+num(stockStats().total)+' material aktif'],
+    ['Nilai stok',rp(o.stock_value||0),stockValueSub(stockStats())]]);
+  var list=$('repSpareList');
+  if(list){
+    var rows=DATA.issues.filter(function(x){return (x.date||'').slice(0,7)===month})
+      .sort(function(a,b){return a.date===b.date?b.id-a.id:(a.date<b.date?1:-1)}).slice(0,10);
+    list.innerHTML=rows.length?rows.map(issueRowHtml).join('')
+      :'<p class="empty">Belum ada pemakaian tercatat '+(o.month_label||'')+'.</p>';
+    bindIssueButtons(list);
+  }
+}
+function setRincian(tab,push){
+  if(['harian','poc','sparepart'].indexOf(tab)<0)tab='harian';
+  Array.prototype.forEach.call(document.querySelectorAll('#rincianTabs button'),function(x){
+    x.setAttribute('aria-pressed',String(x.getAttribute('data-rincian')===tab))});
+  ['harian','poc','sparepart'].forEach(function(k){
+    var el=$('rincian-'+k);if(el)el.hidden=k!==tab});
+  if(push)setUrlState('laporan',{rincian:tab==='harian'?null:tab},true);
+}

@@ -1,0 +1,514 @@
+	// monthly, key YYYY-MM — Laporan gaya ORS v1.11.0: satu periode mengikat
+	// narasi, angka utama, komposisi, kelengkapan, tren, sparepart, ekspor.
+	// Bulan berjalan: basis efektif 1..hari lengkap terakhir tercatat
+	// (meter aliran + LPG) vs tanggal sama bulan lalu. Bulan lampau: bulan
+	// penuh vs bulan penuh sebelumnya. Solar tidak menggugurkan hari rasio.
+	start, end, prev := monthRange(key)
+	if start == "" {
+		return "", nil, nil, "bulan tidak valid, gunakan format YYYY-MM"
+	}
+	today := todayWITA()
+	isCurrent := key == today[:7]
+	isPast := key < today[:7]
+	displayEnd := end
+	if isCurrent && today < end {
+		displayEnd = today
+	}
+	if key > today[:7] {
+		displayEnd = start
+	}
+	dayMeters := map[string]map[int]bool{}
+	dayCost := map[string]float64{}
+	for _, r := range store.Readings {
+		if dayMeters[r.Date] == nil {
+			dayMeters[r.Date] = map[int]bool{}
+		}
+		dayMeters[r.Date][r.MeterID] = true
+		dayCost[r.Date] += costVal(r)
+	}
+	completeDay := func(d string) bool {
+		m := dayMeters[d]
+		return m[1] && m[2] && m[4] && m[5]
+	}
+	effDay := 0
+	if isPast {
+		effDay = lastDayOf(key)
+	} else {
+		for d := start; d <= displayEnd; {
+			if completeDay(d) {
+				effDay, _ = strconv.Atoi(d[8:10])
+			}
+			t, _ := time.Parse("2006-01-02", d)
+			d = t.AddDate(0, 0, 1).Format("2006-01-02")
+		}
+	}
+	curTo := displayEnd
+	if effDay > 0 {
+		curTo = fmt.Sprintf("%s-%02d", key, effDay)
+	}
+	prevStart, prevEndFull, _ := monthRange(prev)
+	prevTo := prevEndFull
+	if !isPast {
+		pd := effDay
+		if pd == 0 {
+			pd, _ = strconv.Atoi(displayEnd[8:10])
+		}
+		if pd > lastDayOf(prev) {
+			pd = lastDayOf(prev)
+		}
+		prevTo = fmt.Sprintf("%s-%02d", prev, pd)
+	}
+	nBasis := effDay
+	if nBasis == 0 {
+		nBasis, _ = strconv.Atoi(displayEnd[8:10])
+	}
+	basisLabel := ""
+	if isPast {
+		basisLabel = fmt.Sprintf("Dibandingkan %s (bulan penuh) vs %s (bulan penuh).",
+			monthLabelID(key), monthLabelID(prev))
+	} else {
+		basisLabel = fmt.Sprintf("Dibandingkan periode yang sama, tanggal 1–%d vs tanggal 1–%d %s.",
+			nBasis, nBasis, monthLabelID(prev))
+	}
+	basis := compareBasis{CurrentFrom: start, CurrentTo: curTo,
+		PreviousFrom: prevStart, PreviousTo: prevTo, Days: nBasis,
+		Partial: isCurrent, Label: basisLabel}
+	title = "Laporan Bulanan ESS " + monthLabelID(key)
+
+	aggs := aggregate(start, curTo, prevStart, prevTo)
+	total, prevTotal := 0.0, 0.0
+	for _, a := range aggs {
+		total += a.Cost
+		prevTotal += a.PrevCost
+	}
+	// Kelengkapan dalam basis 1..nBasis; POC dihitung s.d. displayEnd agar
+	// kelebihan hari POC terlihat di strip (mis. POC 11 dari 10 hari).
+	utilDays, pocDays, solarDays := 0, 0, 0
+	for d := start; d <= curTo; {
+		if completeDay(d) {
+			utilDays++
+		}
+		if dayMeters[d][3] {
+			solarDays++
+		}
+		t, _ := time.Parse("2006-01-02", d)
+		d = t.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+	pocMonthTotal := 0
+	for _, p := range store.POCs {
+		if p.Date >= start && p.Date <= displayEnd {
+			pocDays++
+			pocMonthTotal += p.PCS
+		}
+	}
+	meterDays := map[int]int{}
+	for _, a := range aggs {
+		meterDays[a.Meter.ID] = a.Days
+	}
+	// Rasio + POC irisan hari lengkap yang sama.
+	rCost, rPcs, rDays, rFirst, rLast, solarMissing := ratioPer1000Basis(start, curTo)
+	pCost, pPcs, pDays, _, _, _ := ratioPer1000Basis(prevStart, prevTo)
+	var ratioVal, ratioPrevVal any
+	if rPcs > 0 {
+		ratioVal = round(rCost / (float64(rPcs) / 1000))
+	}
+	if pPcs > 0 {
+		ratioPrevVal = round(pCost / (float64(pPcs) / 1000))
+	}
+	totalDelta := deltaPct(total, prevTotal)
+	pocDelta := deltaPct(float64(rPcs), float64(pPcs))
+	var ratioDelta *float64
+	if ratioVal != nil && ratioPrevVal != nil {
+		ratioDelta = deltaPct(ratioVal.(float64), ratioPrevVal.(float64))
+	}
+	// Penggerak terbesar = selisih rupiah absolut terbesar vs basis setara.
+	type penggerak struct {
+		ID    int
+		Name  string
+		Delta float64
+	}
+	var driver *penggerak
+	for _, a := range aggs {
+		d := a.Cost - a.PrevCost
+		if driver == nil || math.Abs(d) > math.Abs(driver.Delta) {
+			driver = &penggerak{a.Meter.ID, meterLabelOf(a.Meter.ID), round(d)}
+		}
+	}
+	// Anomali LPG basis pembanding: 2 hari pertama jauh di bawah pola.
+	anomalyNote := ""
+	{
+		var first2, rest []float64
+		for _, r := range store.Readings {
+			if r.MeterID != 2 || r.Date < prevStart || r.Date > prevTo {
+				continue
+			}
+			kg := r.Usage
+			if r.UsageKg != nil {
+				kg = *r.UsageKg
+			}
+			if r.Date <= prev+"-02" {
+				first2 = append(first2, kg)
+			} else {
+				rest = append(rest, kg)
+			}
+		}
+		if len(first2) == 2 && len(rest) >= 5 {
+			avg := func(xs []float64) float64 {
+				s := 0.0
+				for _, x := range xs {
+					s += x
+				}
+				return s / float64(len(xs))
+			}
+			if avg(rest) > 0 && avg(first2) < 0.35*avg(rest) {
+				anomalyNote = fmt.Sprintf("Catatan: pemakaian LPG 1–2 %s tercatat jauh di bawah pola harian; perbandingan bulan ini ikut terpengaruh.", monthLabelID(prev))
+			}
+		}
+	}
+	// Narasi bacaan Dept Head: simpulan dulu, penggerak disebut.
+	narrative := ""
+	hasData := total > 0 || rPcs > 0 || pocMonthTotal > 0
+	switch {
+	case !hasData:
+		narrative = fmt.Sprintf("Belum ada data tercatat pada %s. Laporan terisi setelah input utility dan POC hari pertama.", monthLabelID(key))
+	case rDays < 3 || ratioVal == nil || ratioDelta == nil:
+		narrative = fmt.Sprintf("Data %s baru tercatat %d hari lengkap, belum cukup untuk dibandingkan dengan %s. Angka di bawah adalah total tercatat.",
+			monthLabelID(key), rDays, monthLabelID(prev))
+	default:
+		sign := "+"
+		if driver.Delta < 0 {
+			sign = "−"
+		}
+		drv := fmt.Sprintf("penggerak terbesar %s (%s%s)", driver.Name, sign, rpSingkatID(driver.Delta))
+		if totalDelta != nil && pocDelta != nil && *totalDelta > 0 && *ratioDelta < 0 {
+			narrative = fmt.Sprintf("Biaya per 1.000 pcs %s menjadi %s. Total biaya utility %s, tetapi POC %s sehingga biaya per pcs turun; %s.",
+				deltaKataID(ratioDelta), fmtRp(ratioVal.(float64)), deltaKataID(totalDelta), deltaKataID(pocDelta), drv)
+		} else {
+			narrative = fmt.Sprintf("Biaya per 1.000 pcs %s menjadi %s. Total biaya utility %s dan POC %s; %s.",
+				deltaKataID(ratioDelta), fmtRp(ratioVal.(float64)), deltaKataID(totalDelta), deltaKataID(pocDelta), drv)
+		}
+	}
+	if anomalyNote != "" && hasData {
+		narrative += " " + anomalyNote
+	}
+	// Strip kelengkapan.
+	strip := ""
+	if utilDays >= nBasis && pocDays >= nBasis && solarDays >= nBasis {
+		strip = fmt.Sprintf("Data lengkap: utility dan POC tercatat %d dari %d hari.", nBasis, nBasis)
+	} else {
+		strip = fmt.Sprintf("Utility tercatat %d dari %d hari · POC %d dari %d hari", utilDays, nBasis, pocDays, nBasis)
+		for _, a := range aggs {
+			if a.Days < nBasis {
+				strip += fmt.Sprintf(" · %s baru tercatat %d dari %d hari — totalnya total tercatat, bukan pemakaian penuh",
+					meterLabelOf(a.Meter.ID), a.Days, nBasis)
+			}
+		}
+		strip += "."
+	}
+	// Komposisi urut biaya terbesar + pangsa + delta setara.
+	sortedAggs := append([]meterAgg{}, aggs...)
+	sort.Slice(sortedAggs, func(i, j int) bool { return sortedAggs[i].Cost > sortedAggs[j].Cost })
+	perMeter := []map[string]any{}
+	for _, a := range sortedAggs {
+		usage := a.Usage
+		if a.Meter.ID == 2 && a.HasKg {
+			usage = a.UsageKg
+		} else if a.Meter.ID != 2 {
+			usage = a.Usage * multOf(a.Meter, nil)
+		}
+		share := 0.0
+		if total > 0 {
+			share = round(a.Cost / total * 100)
+		}
+		perMeter = append(perMeter, map[string]any{
+			"meter_id": a.Meter.ID, "name": meterLabelOf(a.Meter.ID),
+			"unit": satuanTampilGo(a.Meter.Unit), "usage": round(usage),
+			"usage_kg": round(a.UsageKg), "usage_mmbtu": round(a.UsageMmbtu),
+			"days": a.Days, "cost": round(a.Cost), "cost_known": a.CostKnown,
+			"share_pct": share, "prev_month_cost": round(a.PrevCost),
+			"prev_month_same_period_cost": round(a.PrevCost),
+			"prev_days": a.PrevDays, "delta_pct": deltaPct(a.Cost, a.PrevCost),
+			"delta_rp": round(a.Cost - a.PrevCost)})
+	}
+	// Tren + rincian harian bulan terpilih (1..displayEnd).
+	trend := []map[string]any{}
+	daily := []map[string]any{}
+	recordedDays := 0
+	recordedSum := 0.0
+	for d := start; d <= displayEnd; {
+		n := len(dayMeters[d])
+		var costAny any
+		status := "belum_diisi"
+		if n > 0 {
+			costAny = round(dayCost[d])
+			status = "tercatat"
+			recordedDays++
+			recordedSum += dayCost[d]
+		}
+		var pcsAny any
+		pcs := 0
+		for _, p := range store.POCs {
+			if p.Date == d {
+				pcs = p.PCS
+				pcsAny = p.PCS
+			}
+		}
+		var ratioDay any
+		if pcs > 0 && completeDay(d) {
+			ratioDay = round(dayCost[d] / (float64(pcs) / 1000))
+		}
+		metersDay := map[string]any{}
+		for _, m := range enrichedMeters() {
+			var found *Reading
+			for i := range store.Readings {
+				if store.Readings[i].MeterID == m.ID && store.Readings[i].Date == d {
+					found = &store.Readings[i]
+				}
+			}
+			if found == nil {
+				metersDay[strconv.Itoa(m.ID)] = nil
+				continue
+			}
+			usage := found.Usage
+			if m.ID == 2 && found.UsageKg != nil {
+				usage = *found.UsageKg
+			} else if m.ID != 2 {
+				usage = found.Usage * multOf(m, found)
+			}
+			metersDay[strconv.Itoa(m.ID)] = map[string]any{
+				"usage": round(usage), "unit": satuanTampilGo(m.Unit),
+				"cost": round(costVal(*found))}
+		}
+		trend = append(trend, map[string]any{"date": d, "cost": costAny,
+			"has_data": n > 0, "meters_recorded": n, "status": status,
+			"complete": completeDay(d), "poc": pcsAny, "cost_per_1000pcs": ratioDay})
+		daily = append(daily, map[string]any{"date": d, "cost": costAny,
+			"meters_recorded": n, "complete": completeDay(d),
+			"poc": pcsAny, "cost_per_1000pcs": ratioDay, "meters": metersDay})
+		t, _ := time.Parse("2006-01-02", d)
+		d = t.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+	// Sparepart bulan terpilih + anggaran + peringkat + stok.
+	sp, spCount, spUnknown, pendAmtMonth, pendCountMonth := 0.0, 0, 0, 0.0, 0
+	type spAgg struct {
+		Name string
+		Qty  float64
+		Unit string
+		Amt  float64
+	}
+	spBy := map[string]*spAgg{}
+	for _, is := range store.Issues {
+		if is.Date < start || is.Date > end {
+			continue
+		}
+		if is.Status == "APPROVED" {
+			sp += is.Amount
+			spCount++
+			if !is.AmountKnown {
+				spUnknown++
+			}
+			name := is.Material
+			unit := ""
+			for _, m := range store.Materials {
+				if m.ID == is.MaterialID {
+					if name == "" {
+						name = m.Name
+					}
+					unit = satuanTampilGo(m.Unit)
+				}
+			}
+			if name == "" {
+				name = fmt.Sprintf("Material %d", is.MaterialID)
+			}
+			a := spBy[name]
+			if a == nil {
+				a = &spAgg{Name: name, Unit: unit}
+				spBy[name] = a
+			}
+			a.Qty += is.Qty
+			a.Amt += is.Amount
+		}
+		if is.Status == "PENDING" {
+			pendAmtMonth += is.Amount
+			pendCountMonth++
+		}
+	}
+	topSp := []map[string]any{}
+	{
+		var list []*spAgg
+		for _, a := range spBy {
+			list = append(list, a)
+		}
+		sort.Slice(list, func(i, j int) bool { return list[i].Amt > list[j].Amt })
+		for i, a := range list {
+			if i >= 5 {
+				break
+			}
+			share := 0.0
+			if sp > 0 {
+				share = round(a.Amt / sp * 100)
+			}
+			topSp = append(topSp, map[string]any{"rank": i + 1, "name": namaTampilGo(a.Name),
+				"qty": round(a.Qty), "unit": a.Unit, "amount": round(a.Amt), "share_pct": share})
+		}
+	}
+	active, belumHarga, included := 0, 0, 0
+	stockValue := 0.0
+	for _, m := range store.Materials {
+		if m.Inactive {
+			continue
+		}
+		active++
+		if !priceValid(m) {
+			belumHarga++
+		}
+		if m.Stock > 0 && priceValid(m) {
+			stockValue += m.Stock * m.LastPrice
+			included++
+		}
+	}
+	// Catatan tarif berubah dalam periode.
+	tariffNotes := []string{}
+	for _, e := range store.Config.TariffHistory {
+		if e.EffectiveFrom >= start && e.EffectiveFrom <= displayEnd {
+			tariffNotes = append(tariffNotes, fmt.Sprintf("Tarif %s berubah menjadi %s mulai %s; hari sebelum tanggal itu memakai tarif sebelumnya.",
+				meterLabelOf(e.MeterID), fmtRp(e.Tariff), e.EffectiveFrom))
+		}
+	}
+	ratioLabel := fmt.Sprintf("%d hari lengkap (meter aliran + LPG + POC; Solar tidak menggugurkan)", rDays)
+	if rDays == 1 {
+		ratioLabel += " — belum mewakili bulan"
+	} else if rDays > 1 {
+		ratioLabel += fmt.Sprintf(", tanggal %s–%s", rFirst, rLast)
+	}
+	// Baris ekspor = urutan layar. Hari kosong = sel kosong (CSV/XLSX);
+	// PDF mengubahnya menjadi "belum diisi" di handler ekspor.
+	rows = [][]string{
+		{"Basis perbandingan", basisLabel},
+		{"Bacaan", narrative},
+		{"Kelengkapan", strip},
+		{"Biaya per 1.000 pcs", func() string {
+			if ratioVal == nil {
+				return "belum bisa dihitung"
+			}
+			return fmtRp(ratioVal.(float64))
+		}(), deltaKataID(ratioDelta), ratioLabel},
+		{"Total biaya utility tercatat", fmtRp(total), deltaKataID(totalDelta)},
+		{"POC basis irisan (pcs)", fmtNum(float64(rPcs)), deltaKataID(pocDelta)},
+		{},
+		{"Komposisi biaya per meter", "Pemakaian", "Satuan", "Biaya", "Pangsa", "Hari tercatat", "Biaya pembanding", "Perubahan (basis setara)"},
+	}
+	for _, m := range perMeter {
+		usageTxt := fmtNum(m["usage"].(float64))
+		if m["meter_id"].(int) == 2 {
+			usageTxt += fmt.Sprintf(" kg · %s Mmbtu", fmtNum(m["usage_mmbtu"].(float64)))
+		}
+		dTxt := ""
+		if d, ok := m["delta_pct"].(*float64); ok && d != nil {
+			dTxt = deltaKataID(d)
+		}
+		rows = append(rows, []string{m["name"].(string), usageTxt, m["unit"].(string),
+			fmtRp(m["cost"].(float64)), pct1ID(m["share_pct"].(float64)),
+			fmt.Sprintf("%d dari %d hari", m["days"].(int), nBasis),
+			fmtRp(m["prev_month_cost"].(float64)), dTxt})
+	}
+	for _, note := range tariffNotes {
+		rows = append(rows, []string{"Catatan tarif", note})
+	}
+	rows = append(rows, []string{}, []string{"Biaya utility per hari", "Tanggal", "Biaya utility", "POC (pcs)", "Rp/1.000 pcs"})
+	for _, t := range trend {
+		costTxt, pocTxt, ratioTxt := "", "", ""
+		if t["cost"] != nil {
+			costTxt = fmtRp(t["cost"].(float64))
+		}
+		if t["poc"] != nil {
+			pocTxt = fmtNum(float64(t["poc"].(int)))
+		}
+		if t["cost_per_1000pcs"] != nil {
+			ratioTxt = fmtRp(t["cost_per_1000pcs"].(float64))
+		}
+		rows = append(rows, []string{"", t["date"].(string), costTxt, pocTxt, ratioTxt})
+	}
+	budget := budgetView(key, sp, pendAmtMonth)
+	budgetTxt := "Anggaran bulanan belum diatur; angka di atas adalah total pemakaian disetujui."
+	if budget["monthly_budget"] != nil {
+		if budget["status"] == "melebihi" {
+			budgetTxt = fmt.Sprintf("Melewati anggaran sebesar %s dari %s.",
+				fmtRp(sp-budget["monthly_budget"].(float64)), fmtRp(budget["monthly_budget"].(float64)))
+		} else {
+			budgetTxt = fmt.Sprintf("Terpakai %s dari anggaran %s %s — sisa %s.",
+				pct1ID(budget["pct_used"].(float64)), monthLabelID(key),
+				fmtRp(budget["monthly_budget"].(float64)), fmtRp(budget["remaining"].(float64)))
+		}
+	}
+	rows = append(rows, []string{},
+		[]string{"Sparepart — pemakaian disetujui " + monthLabelID(key), fmtRp(sp), fmt.Sprintf("%d pemakaian", spCount)},
+		[]string{"Anggaran", budgetTxt})
+	for _, t := range topSp {
+		rows = append(rows, []string{fmt.Sprintf("%d. %s", t["rank"].(int), t["name"].(string)),
+			fmt.Sprintf("%s %s", fmtNum(t["qty"].(float64)), t["unit"].(string)),
+			fmtRp(t["amount"].(float64)), pct1ID(t["share_pct"].(float64)) + " dari total"})
+	}
+	rows = append(rows,
+		[]string{"Nilai stok", fmtRp(stockValue),
+			fmt.Sprintf("dari %d dari %d material aktif berharga valid; %d material harganya belum ditetapkan", included, active, belumHarga)},
+		[]string{"Pemakaian belum bernilai", fmt.Sprintf("%d pemakaian belum bernilai dan tidak masuk total di atas", spUnknown)})
+
+	summary["month"] = key
+	summary["month_label"] = monthLabelID(key)
+	summary["is_current_month"] = isCurrent
+	summary["display_from"] = start
+	summary["display_to"] = displayEnd
+	summary["basis_label"] = basisLabel
+	summary["narrative"] = narrative
+	summary["anomaly_note"] = anomalyNote
+	summary["completeness"] = map[string]any{
+		"basis_days": nBasis, "utility_days": utilDays, "poc_days": pocDays,
+		"solar_days": solarDays, "meter_days": meterDays, "strip": strip}
+	summary["total_utility_cost"] = round(total)
+	summary["total_utility_label"] = "Total biaya utility tercatat"
+	if utilDays >= nBasis && solarDays >= nBasis {
+		summary["total_utility_label"] = "Total biaya utility"
+	}
+	summary["prev_month_total_utility_cost"] = round(prevTotal)
+	summary["prev_month_same_period_total_utility_cost"] = round(prevTotal)
+	summary["current_range_total_utility_cost"] = round(total)
+	summary["compare_basis"] = basis
+	summary["comparison_label"] = basisLabel
+	summary["delta_pct"] = totalDelta
+	summary["poc_basis_pcs"] = rPcs
+	summary["poc_prev_basis_pcs"] = pPcs
+	summary["poc_delta_pct"] = pocDelta
+	summary["poc_total_pcs"] = pocMonthTotal
+	summary["cost_per_1000pcs"] = ratioVal
+	summary["cost_per_1000pcs_prev_comparable"] = ratioPrevVal
+	summary["cost_per_1000pcs_delta_pct"] = ratioDelta
+	summary["ratio_basis"] = map[string]any{"complete_days_only": true,
+		"solar_not_required": true, "days_used": rDays,
+		"solar_missing_days": solarMissing,
+		"utility_cost": rCost, "poc_pcs": rPcs, "from": rFirst, "to": rLast,
+		"label": ratioLabel, "prev_days_used": pDays}
+	if driver != nil {
+		summary["driver"] = map[string]any{"meter_id": driver.ID,
+			"name": driver.Name, "delta_rp": driver.Delta}
+	}
+	summary["meters"] = perMeter
+	summary["trend_daily"] = trend
+	summary["daily_detail"] = daily
+	summary["trend_recorded_days"] = recordedDays
+	summary["trend_recorded_sum"] = round(recordedSum)
+	summary["sparepart_approved_cost"] = round(sp)
+	summary["sparepart_approved_count"] = spCount
+	summary["sparepart_amount_unknown_approved_month"] = spUnknown
+	summary["sparepart_pending_month_count"] = pendCountMonth
+	summary["sparepart_pending_month_amount"] = round(pendAmtMonth)
+	summary["sparepart_top"] = topSp
+	summary["sparepart_budget"] = budget
+	summary["sparepart_budget_text"] = budgetTxt
+	summary["stock_value"] = round(stockValue)
+	summary["stock_value_basis"] = map[string]any{"included_materials": included,
+		"active_materials": active, "excluded_price_unset": belumHarga,
+		"label": "hanya material aktif berstok positif dengan harga satuan valid"}
+	summary["tariff_notes"] = tariffNotes
+	return title, rows, summary, ""
+}

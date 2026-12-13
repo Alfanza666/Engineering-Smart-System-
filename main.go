@@ -1286,8 +1286,16 @@ func deltaPct(cur, prev float64) *float64 {
 	return &d
 }
 
-// ratioPer1000: biaya/1.000 pcs hanya dari hari lengkap (5 meter + POC).
+// ratioPer1000: biaya/1.000 pcs dari hari irisan POC + meter aliran
+// (PDAM/WBP/LWBP) + LPG. Solar yang jarang terisi TIDAK menggugurkan hari
+// rasio (keputusan Observasi ORS §5.2, dicatat di changelog v1.11.0);
+// hari Solar kosong dalam basis dihitung terpisah agar total berlabel
+// batas bawah, bukan diam-diam dianggap lengkap.
 func ratioPer1000(from, to string) (cost float64, pcs, days int, first, last string) {
+	cost, pcs, days, first, last, _ = ratioPer1000Basis(from, to)
+	return
+}
+func ratioPer1000Basis(from, to string) (cost float64, pcs, days int, first, last string, solarMissing int) {
 	byDate := map[string]map[int]bool{}
 	costByDate := map[string]float64{}
 	for _, rd := range store.Readings {
@@ -1300,19 +1308,66 @@ func ratioPer1000(from, to string) (cost float64, pcs, days int, first, last str
 		}
 	}
 	for _, pc := range store.POCs {
-		if pc.Date >= from && pc.Date <= to && pc.PCS > 0 && len(byDate[pc.Date]) >= len(meters) {
-			cost += costByDate[pc.Date]
-			pcs += pc.PCS
-			days++
-			if first == "" || pc.Date < first {
-				first = pc.Date
-			}
-			if pc.Date > last {
-				last = pc.Date
-			}
+		if pc.Date < from || pc.Date > to || pc.PCS <= 0 {
+			continue
+		}
+		m := byDate[pc.Date]
+		if !(m[1] && m[2] && m[4] && m[5]) {
+			continue
+		}
+		cost += costByDate[pc.Date]
+		pcs += pc.PCS
+		days++
+		if !m[3] {
+			solarMissing++
+		}
+		if first == "" || pc.Date < first {
+			first = pc.Date
+		}
+		if pc.Date > last {
+			last = pc.Date
 		}
 	}
-	return round(cost), pcs, days, first, last
+	return round(cost), pcs, days, first, last, solarMissing
+}
+
+var bulanPanjangID = []string{"Januari", "Februari", "Maret", "April", "Mei", "Juni",
+	"Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+
+func monthLabelID(month string) string {
+	if len(month) != 7 {
+		return month
+	}
+	m, err := strconv.Atoi(month[5:7])
+	if err != nil || m < 1 || m > 12 {
+		return month
+	}
+	return bulanPanjangID[m-1] + " " + month[:4]
+}
+func pct1ID(v float64) string {
+	return strings.Replace(strconv.FormatFloat(math.Abs(v), 'f', 1, 64), ".", ",", 1) + "%"
+}
+func deltaKataID(d *float64) string {
+	if d == nil {
+		return ""
+	}
+	if *d > 0.049 {
+		return "naik " + pct1ID(*d)
+	}
+	if *d < -0.049 {
+		return "turun " + pct1ID(*d)
+	}
+	return "tetap (0,0%)"
+}
+func rpSingkatID(v float64) string {
+	a := math.Abs(v)
+	if a >= 1e6 {
+		return "Rp" + strings.Replace(strconv.FormatFloat(a/1e6, 'f', 2, 64), ".", ",", 1) + " jt"
+	}
+	if a >= 1e3 {
+		return "Rp" + fmtNum(math.Round(a/1e3)) + " rb"
+	}
+	return fmtRp(a)
 }
 
 var meterAliases = map[string]int{
@@ -1372,7 +1427,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.10.0">
+<meta name="ess-version" content="1.11.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -1782,7 +1837,7 @@ html[data-theme="dark"] .kpi{border:1px solid var(--line)}
 .kpi-sub.up{color:var(--trend-red)}
 .kpi .chev{display:none}
 .costcard{padding:16px}
-.costhead{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:14px}
+.costhead{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:14px;flex-wrap:nowrap}
 .costhead .grow{flex:1;min-width:0}
 .costhead h2{font-size:var(--t-title);line-height:1.3;white-space:nowrap}
 .costhead .sub{color:var(--muted);font-size:var(--t-label);line-height:1.45;margin:0;font-weight:400}
@@ -1796,12 +1851,6 @@ html[data-theme="dark"] .kpi{border:1px solid var(--line)}
 .cost-amt2{font-size:var(--t-num-cost);font-weight:600;letter-spacing:0;line-height:1.25;font-variant-numeric:tabular-nums;font-family:var(--font-display)}
 .cost-col .cs{font-size:var(--t-label);color:var(--muted);line-height:1.45;font-weight:400}
 .ring{width:72px;height:72px;flex:none;justify-self:center}
-.costfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:24px}
-.spark-wrap{min-width:0;display:flex;align-items:center;gap:8px}
-.spark-label{font-size:var(--t-label);line-height:1.35;color:var(--muted);font-weight:500;white-space:nowrap}
-.spark-wrap svg{display:block;width:120px;height:20px;flex:none}
-.costfoot .link{min-height:44px;gap:4px;font-size:var(--t-sm);color:var(--link);white-space:nowrap;flex:none}
-.costfoot .link svg{width:14px;height:14px;color:var(--muted)}
 .seg3{display:flex;gap:2px;background:var(--surface);border-radius:12px;padding:2px;flex:none;height:36px;align-items:center}
 .seg3 button{min-height:44px;margin:-6px 0;white-space:nowrap;padding:0 9px;border-radius:12px;font-weight:600;font-size:var(--t-label);color:var(--muted)}
 .seg3 button[aria-pressed="true"]{color:var(--primary-ink);background:var(--primary);background-clip:padding-box;border-top:6px solid transparent;border-bottom:6px solid transparent}
@@ -1997,8 +2046,6 @@ html[data-theme="dark"] .kpi{border-color:var(--line)}
 .segnav{overflow-x:auto}
 .subnav button{white-space:normal;text-align:center}
 .cost-amt,.cost-amt2{font-family:var(--font-body)}
-.spark-wrap{flex-wrap:wrap;min-width:0}
-.spark-label{white-space:normal}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-label);color:var(--muted);margin-top:var(--s-2)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
 .legenda .sw{width:10px;height:10px;border-radius:3px;flex:none}
@@ -2070,9 +2117,6 @@ html[data-theme="dark"] .kpi-ic.cat-solid{color:var(--primary-ink)}
 /* Donut: caption basis di bawah grid, maks 2 baris, bukan kolom sempit. */
 .ringcap{display:none}
 .costcap{font-size:var(--t-label);line-height:1.4;color:var(--muted);font-weight:500;text-align:center;margin:8px auto 0;max-width:34ch}
-.costfoot{flex-wrap:wrap}
-.spark-wrap{flex:1 1 180px}
-.spark-wrap svg{max-width:100%}
 /* Segmen periode: target >=44 dan tidak meluber pada teks 200%. */
 .utilhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .utilhead .ttl{display:flex;align-items:center;gap:10px;min-width:0}
@@ -2215,7 +2259,6 @@ html[data-theme="dark"] .hero{background:linear-gradient(90deg,var(--card) 42%,r
 .cost-amt2{font-size:1rem;font-weight:700}
 .ring{width:64px;height:64px}
 .costnote,.legenda{display:none}
-.costfoot{margin-top:6px}
 @media(max-width:560px){.costgrid{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr)}.cost-sparkcol{grid-column:1/-1}}
 /* Utility 4 sejajar ikon terisi berwarna */
 .uboxes{gap:8px}
@@ -2346,8 +2389,6 @@ button:active{transform:scale(.96)}
 .seg3{flex-wrap:nowrap;flex:none}.seg3 button{white-space:nowrap;padding:0 10px}
 .cardhead{flex-wrap:wrap;gap:8px}
 table.rep caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.cost-sparkcol .spark-label:first-child{display:none}
-.costfoot{justify-content:flex-end}
 /* Pemakaian Utility mobile: 4 sejajar rapat seperti mockup v4/referensi
    owner (bukan 2x2). Desktop tidak berubah. Semua teks membungkus
    (wrap), tidak ada ellipsis/terpotong; track minmax(0,1fr) +
@@ -2417,6 +2458,77 @@ button.sumtile .l,button.sumtile .v,button.sumtile .s{display:block}
 }
 .hero{background:linear-gradient(90deg,var(--card) 58%,transparent 96%),url('/assets/plant-hero.jpg') right center/cover no-repeat,var(--card)}
 html[data-theme="dark"] .hero{background:linear-gradient(90deg,var(--card) 60%,rgba(11,18,32,.62) 96%),url('/assets/plant-hero.jpg') right center/cover no-repeat,var(--card)}
+/* ===== v1.11.0 Kartu Biaya ramping + Laporan gaya ORS =====
+   diagram-design: deletion, densitas 4/10, satu aksen emas, bar kategori
+   hari (bukan garis interpolasi), label langsung tanpa legenda, hairline
+   bukan bayangan di dalam kartu, token ESS (bukan skin default skill). */
+.costcard{padding:14px 16px}
+.costhead{margin-bottom:10px;flex-wrap:nowrap}.costhead .kpi-ic{width:36px;height:36px;flex:none;margin:0}.costhead .grow{flex:1 1 auto;min-width:0}.cost-badge{font-size:.6875rem;padding:0 8px}
+.costgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.cost-col{min-width:0}
+.cost-col .cl{font-size:.75rem;color:var(--muted);font-weight:500;line-height:1.35;white-space:nowrap}
+.cost-amt{font-size:1.25rem;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost-amt.padat{font-size:1.0625rem}
+.cost-amt2{font-size:1rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost-amt2.padat{font-size:.875rem}
+.cost-col .cs{font-size:.75rem;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cost-trend-label{font-size:.75rem;font-weight:600;color:var(--ink);line-height:1.35;margin-top:10px;white-space:nowrap}
+.cost-bars{display:block;width:100%;height:36px;margin-top:2px}
+.cost-axis{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--muted);line-height:1.3}
+.cost-empty{font-size:.75rem;color:var(--muted);line-height:1.4;margin-top:6px}
+.ringwrap{display:grid;justify-items:start;gap:0}
+.ring{width:48px;height:48px;flex:none}
+.ring-label{width:48px;text-align:center;font-size:.625rem;color:var(--muted);line-height:1.25}
+.cost-second{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.cost-detail-link{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-14px 0 -18px;padding:8px 0;color:var(--link);font-size:.75rem;font-weight:600;background:none;border:0;cursor:pointer}
+.cost-detail-link svg{width:14px;height:14px;color:var(--muted)}
+/* Laporan: satu periode, narasi -> hero -> strip -> komposisi -> tren */
+.lap-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 6px}
+.lap-controls .field{flex:1 1 180px;max-width:280px;margin:0}
+.lap-basis{font-size:.8125rem;color:var(--muted);line-height:1.45;margin:0 0 12px}
+.lap-narasi{font-size:1rem;line-height:1.55;font-weight:600;color:var(--ink);margin:0 0 14px;max-width:72ch}
+.lap-hero{border-top:2px solid var(--gold);padding-top:12px;margin-bottom:12px}
+.lap-hero .l{font-size:.75rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lap-hero .v{font-size:2rem;font-weight:780;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.lap-hero .v.padat{font-size:1.625rem}
+.lap-delta{font-size:.875rem;font-weight:650;color:var(--ink);white-space:nowrap}
+.lap-hero .s{font-size:.8125rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.lap-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.lap-angka{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.lap-angka .l{font-size:.75rem;color:var(--muted);font-weight:550;line-height:1.35}
+.lap-angka .v{font-size:1.125rem;font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lap-angka .v.padat{font-size:1rem}
+.lap-angka .s{font-size:.75rem;color:var(--muted);line-height:1.4}
+.lap-strip{font-size:.8125rem;line-height:1.5;color:var(--ink);background:var(--surface);border-radius:12px;padding:10px 12px;margin:0 0 4px}
+.lap-strip b{font-weight:700}
+.komp-row{padding:10px 0;border-top:1px solid var(--line)}
+.komp-row:first-of-type{border-top:0}
+.komp-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.komp-name{font-size:.875rem;font-weight:650;color:var(--ink);min-width:0}
+.komp-usage{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.komp-cost{text-align:right;flex:none}
+.komp-cost .amt{font-size:.9375rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.komp-cost .share{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.komp-bar{height:5px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
+.komp-bar i{display:block;height:100%;border-radius:999px;background:var(--chart-bar)}
+.komp-sub{font-size:.75rem;color:var(--muted);line-height:1.45;margin-top:4px;font-variant-numeric:tabular-nums}
+.lap-spare-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:4px}
+.lap-spare-head .v{font-size:1.375rem;font-weight:780;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lap-note{font-size:.8125rem;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.lap-export{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lap-export .lap-export-label{font-size:.875rem;font-weight:650;color:var(--ink);margin-right:auto}
+@media(min-width:1024px){
+  .lap-duo{max-width:720px}
+  .lap-hero .v{font-size:2.375rem}
+  .komp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+  .lap-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+}
+@media(max-width:380px){
+  .costgrid{gap:12px}
+  .cost-amt{font-size:1.125rem}
+  .lap-hero .v{font-size:1.75rem}
+  .lap-angka .v{font-size:1rem}
+}
 </style>
 
 </head>
@@ -2497,7 +2609,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div class="hero">
           <div class="hero-top"><p class="crumb" id="crumbDate"></p></div>
           <h1 id="greetTitle">Selamat pagi</h1>
-          <p class="hero-sub" id="heroSub">Ini keadaan plant Banjarmasin hari ini.</p>
+          <p class="hero-sub" id="heroSub">Periksa yang belum tercatat hari ini.</p>
         </div>
         <div class="msg" id="homeMsg" role="status" aria-live="polite"></div>
         <div class="kpis" id="kpiRow" aria-label="Indikator utama"></div>
@@ -2522,7 +2634,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </section>
       </section>
       <section class="screen" data-screen="monitoring">
-        <div class="pagehead"><div><h1>Monitoring</h1><div class="sub">Utility, kalibrasi, dan sparepart dalam satu pandangan. Hanya dibaca — input lewat tombol Input.</div></div></div>
+        <div class="pagehead"><div><h1>Monitoring</h1><div class="sub">Hanya dibaca. Input lewat tombol Input.</div></div></div>
         <div class="segnav seg4" role="group" aria-label="Bagian monitoring" id="monTabs">
           <button type="button" data-mon="ringkasan" aria-pressed="true">Ringkasan</button>
           <button type="button" data-mon="utility" aria-pressed="false">Utility</button>
@@ -2531,7 +2643,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </div>
         <div id="monRingkasan">
         <div class="sumstrip" id="monRingSum"></div>
-        <div class="card"><div class="cardhead"><div><h2>Biaya utility 7 hari</h2><div class="sub">Diagram dulu, detail di tab Utility.</div></div>
+        <div class="card"><div class="cardhead"><div><h2>Biaya utility 7 hari</h2><div class="sub">Tujuh hari terakhir; hari kosong berarti belum diisi.</div></div>
         <button class="link" type="button" data-mon-go="utility">Detail utility</button></div>
         <div class="chart" id="monRingChart"></div><p class="caption" id="monRingCaption"></p></div>
         <div class="card"><div class="cardhead"><div><h2>Perlu dilihat</h2><div class="sub">Tiga kelompok teratas yang menunggu tindakan.</div></div>
@@ -2615,8 +2727,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       
       </section>
       <section class="screen" data-screen="poc">
-        <div class="pagehead"><div><h1>POC</h1><div class="sub">Hasil produksi hari ini.</div></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Hasil produksi</h2><div class="sub">Hasil produksi hari ini.</div></div></div>
+        <div class="pagehead"><div><h1>POC</h1><div class="sub">Pcs produksi per hari, penyebut biaya per 1.000 pcs.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Hasil produksi</h2></div></div>
           <div id="pocSummary"></div></div>
         <div class="card lockedcard" id="pocRoleNote" hidden><h2>Mode pantau</h2><p class="sub">Peran Anda tidak menginput POC. Ringkasan dan riwayat tetap bisa dilihat.</p></div>
         <div class="card">
@@ -2766,69 +2878,74 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div class="card"><div id="alertPageList"></div></div>
       </section>
       <section class="screen" data-screen="laporan">
-        <div class="pagehead"><div><h1>Laporan</h1><div class="sub">Per bagian: ringkasan, utility, POC, sparepart.</div></div></div>
+        <div class="pagehead"><div><h1>Laporan</h1><div class="sub">Satu bulan, satu bacaan: biaya, produksi, dan kelengkapan datanya.</div></div></div>
         <div class="printhead"><h1>Laporan ESS — Plant Banjarmasin</h1><p id="printMeta"></p></div>
-        <div class="segnav" role="group" aria-label="Bagian laporan" id="repTabs">
-          <button type="button" data-rep="ringkasan" aria-pressed="true">Ringkasan</button>
-          <button type="button" data-rep="utility" aria-pressed="false">Utility</button>
-          <button type="button" data-rep="poc" aria-pressed="false">POC</button>
-          <button type="button" data-rep="sparepart" aria-pressed="false">Sparepart</button>
+        <div class="lap-controls">
+          <div class="field"><label for="lapMonth">Bulan laporan</label><select id="lapMonth"></select></div>
         </div>
-        <div id="repPanel-ringkasan">
-        <section class="card" id="overviewCard" aria-label="Ringkasan manajemen" hidden>
-          <div class="cardhead"><div><h2>Ringkasan manajemen</h2><div class="sub">Biaya, produksi, sparepart, dan stok tercatat</div></div></div>
-          <div class="ovgrid" id="ovGrid"></div><div class="ovtable" id="ovMeters"></div><div class="ovgrid" id="ovGrid2"></div>
-          <h2 class="subhead">Biaya utility 14 hari</h2>
-          <div class="chart" id="ovChart"></div>
-          <p class="caption" id="ovCaption"></p>
+        <p class="lap-basis" id="lapBasis">Memuat laporan…</p>
+        <section class="card" aria-label="Bacaan laporan bulanan">
+          <p class="lap-narasi" id="lapNarasi">Memuat bacaan laporan…</p>
+          <div id="lapHero"></div>
+          <p class="lap-strip" id="lapStrip" hidden></p>
         </section>
-        <div class="card"><div class="cardhead"><div><h2>Ringkasan 7 hari</h2><div class="sub">Tujuh hari terakhir.</div></div></div>
-          <div id="reportSummary"></div></div>
-        
-        <div class="card"><h2>Unduh laporan</h2>
-          <div class="seg" role="group" aria-label="Periode laporan">
-            <button type="button" id="perDaily" aria-pressed="true">Harian</button>
-            <button type="button" id="perMonthly" aria-pressed="false">Bulanan</button>
+        <section class="card" aria-label="Komposisi biaya per meter">
+          <div class="cardhead"><div><h2>Komposisi biaya per meter</h2><div class="sub">Urut biaya terbesar pada periode laporan.</div></div></div>
+          <div id="lapKomposisi"></div>
+          <div id="lapTarif"></div>
+        </section>
+        <section class="card" aria-label="Biaya utility per hari">
+          <div class="cardhead"><div><h2 id="lapTrenTitle">Biaya utility per hari</h2><div class="sub">Ketuk hari untuk rincian meter dan POC.</div></div></div>
+          <div class="chart" id="lapTren"></div>
+          <p class="caption" id="lapTrenCaption"></p>
+          <div id="lapTrenDetail" aria-live="polite"></div>
+        </section>
+        <section class="card" aria-label="Sparepart pemakaian disetujui">
+          <div class="cardhead"><div><h2 id="lapSpareTitle">Sparepart — pemakaian disetujui</h2></div>
+          <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></div>
+          <div id="lapSpare"></div>
+        </section>
+        <section class="card" aria-label="Rincian laporan">
+          <div class="cardhead"><div><h2>Rincian</h2><div class="sub">Ikut bulan yang sedang ditampilkan.</div></div></div>
+          <div class="segnav" role="group" aria-label="Bagian rincian laporan" id="rincianTabs">
+            <button type="button" data-rincian="harian" aria-pressed="true">Harian</button>
+            <button type="button" data-rincian="poc" aria-pressed="false">POC</button>
+            <button type="button" data-rincian="sparepart" aria-pressed="false">Sparepart</button>
           </div>
-          <div class="grid2">
-            <div class="field" id="expDateWrap"><label for="expDate">Tanggal</label><input id="expDate" type="date"></div>
-            <div class="field" id="expMonthWrap" hidden><label for="expMonth">Bulan</label><input id="expMonth" type="month"></div>
+          <div id="rincian-harian">
+            <div id="lapHarian"></div>
+            <form id="reportForm" novalidate>
+              <h2 class="subhead">Laporan per tanggal</h2>
+              <div class="grid2"><div class="field"><label for="rdate">Tanggal laporan</label><input id="rdate" type="date"></div></div>
+              <div class="actions"><button class="btn block" type="submit" id="repBtn">Lihat laporan</button></div>
+              <div class="msg" id="rMsg" role="status" aria-live="polite"></div>
+              <div id="rOut"></div>
+            </form>
+            <div class="field mt12"><label for="expDate">Unduh laporan harian</label><input id="expDate" type="date"></div>
+            <div class="btnrow">
+              <button class="btn secondary small" type="button" id="expDailyCsv">CSV harian</button>
+              <button class="btn secondary small" type="button" id="expDailyXlsx">Excel harian</button>
+              <button class="btn secondary small" type="button" id="expDailyPdf">PDF harian</button>
+            </div>
           </div>
-          <div class="btnrow">
-            <button class="btn secondary small" type="button" id="expCsv">Unduh CSV</button>
-            <button class="btn small" type="button" id="expXlsx">Unduh Excel</button>
-            <button class="btn secondary small" type="button" id="expPdf">Unduh PDF</button>
+          <div id="rincian-poc" hidden>
+            <div id="repPocTable"></div>
+          </div>
+          <div id="rincian-sparepart" hidden>
+            <div class="sumstrip" id="repSpareSum"></div>
+            <div class="hist" id="repSpareList"></div>
+          </div>
+        </section>
+        <section class="card" aria-label="Unduh laporan">
+          <div class="lap-export">
+            <span class="lap-export-label" id="lapExportLabel">Unduh laporan</span>
+            <button class="btn secondary small" type="button" id="expCsv">CSV</button>
+            <button class="btn small" type="button" id="expXlsx">Excel</button>
+            <button class="btn secondary small" type="button" id="expPdf">PDF</button>
             <button class="btn secondary small" type="button" id="printBtn">Cetak</button>
           </div>
           <div class="msg" id="expMsg" role="status" aria-live="polite"></div>
-        </div>
-        </div>
-        <div id="repPanel-utility" hidden>
-        <div class="card">
-          <div class="cardhead"><div><h2 id="repTitle">Biaya per hari</h2></div></div>
-          <div id="reportTable"></div>
-          </div>
-        <div class="card">
-          <form id="reportForm" novalidate>
-            <h2>Laporan per tanggal</h2>
-            <div class="grid2"><div class="field"><label for="rdate">Tanggal laporan</label><input id="rdate" type="date"></div></div>
-            <div class="actions"><button class="btn block" type="submit" id="repBtn">Lihat laporan</button></div>
-            <div class="msg" id="rMsg" role="status" aria-live="polite"></div>
-            <div id="rOut"></div>
-          </form>
-        </div>
-      
-        </div>
-        <div id="repPanel-poc" hidden>
-          <div class="card"><div class="cardhead"><div><h2>Hasil produksi 14 hari</h2><div class="sub">POC tercatat dan rasio biaya utility</div></div></div>
-          <div id="repPocTable"></div></div>
-        </div>
-        <div id="repPanel-sparepart" hidden>
-          <div class="sumstrip" id="repSpareSum"></div>
-          <div class="card"><div class="cardhead"><div><h2>Pemakaian terakhir</h2><div class="sub">Permintaan pemakaian tercatat</div></div>
-          <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></div>
-          <div class="hist" id="repSpareList"></div></div>
-        </div>
+        </section>
       </section>
       <section class="screen" data-screen="kalibrasi">
         <div class="pagehead"><div><h1>Kalibrasi</h1><div class="sub">Jadwal dan daftar alat kalibrasi.</div></div></div>
@@ -2841,8 +2958,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </div>
       </section>
       <section class="screen" data-screen="pengguna">
-        <div class="pagehead"><div><h1>Pengguna</h1><div class="sub">Akun masuk memakai NIK.</div></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Daftar pengguna</h2><div class="sub">Akun masuk memakai NIK.</div></div>
+        <div class="pagehead"><div><h1>Pengguna</h1><div class="sub">Akun per peran; masuk memakai NIK.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Daftar pengguna</h2></div>
           <button class="btn secondary small" type="button" id="usersReload">Muat ulang</button></div>
           <div class="msg" id="usersMsg" role="status" aria-live="polite"></div>
           <div class="field search mt12"><label for="usersSearch">Cari pengguna</label><input id="usersSearch" type="search" placeholder="Nama, NIK, atau peran"></div><div class="hist" id="usersList"><p class="empty">Memuat daftar pengguna…</p></div></div>
@@ -2911,7 +3028,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="pengaturan">
         <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Angka awal, anggaran, dan tarif meter.</div></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2><div class="sub">Angka awal meter, anggaran sparepart, dan tarif meter. Perubahan beralasan dan tercatat.</div></div>
+        <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2><div class="sub">Perubahan beralasan dan tercatat; tarif berlaku prospektif.</div></div>
           <button class="btn secondary small" type="button" id="setReload">Muat ulang</button></div>
           <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
         <p class="sub mb12">Tanpa angka awal, pembacaan pertama dihitung sebagai titik awal dengan pemakaian nol.</p>
@@ -2954,7 +3071,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="audit">
         <div class="pagehead"><div><h1>Catatan perubahan</h1><div class="sub">Perubahan data dan pengelolaan akun.</div></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Catatan</h2><div class="sub">Perubahan data dan pengelolaan akun.</div></div>
+        <div class="card"><div class="cardhead"><div><h2>Catatan</h2><div class="sub">Terbaru di atas.</div></div>
           <button class="btn secondary small" type="button" id="auditReload">Muat ulang</button></div>
           <div class="field search"><label for="auditSearch">Cari catatan</label><input id="auditSearch" type="search" placeholder="Nama, tindakan, atau keterangan"></div>
           <div class="msg" id="auditMsg" role="status" aria-live="polite"></div>
@@ -2965,7 +3082,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.10.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.11.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -3401,13 +3518,13 @@ var NAV_PARENT={beranda:'beranda',monitoring:'monitoring','utility-input':'input
 var PARAM_SPEC={
   beranda:{periode:['hari','minggu','bulan']},
   monitoring:{tab:['ringkasan','utility','kalibrasi','sparepart']},
-  laporan:{tab:['ringkasan','utility','poc','sparepart'],periode:['harian','bulanan'],tanggal:'date',bulan:'month'},
+  laporan:{tab:['ringkasan','utility','poc','sparepart'],rincian:['harian','poc','sparepart'],tanggal:'date',bulan:'month'},
   sparepart:{filter:['semua','fast','slow','critical','habis','menipis','nonaktif'],q:'text'},
   'sparepart-riwayat':{status:['semua','menunggu','disetujui','ditolak']},
   kalibrasi:{filter:['semua','terlambat','jatuh-tempo']},
   'utility-input':{tanggal:'date'},poc:{tanggal:'date'}};
 var PARAM_DEFAULT={beranda:{periode:'hari'},monitoring:{tab:'ringkasan'},
-  laporan:{tab:'ringkasan',periode:'harian'},sparepart:{filter:'semua'},
+  laporan:{},sparepart:{filter:'semua'},
   'sparepart-riwayat':{status:'semua'},kalibrasi:{filter:'semua'}};
 var urlState={},scrollPos={};
 var ROUTE_ALIAS={'laporan-utility':'laporan?tab=utility','monitoring-utility':'monitoring'};
@@ -3481,15 +3598,11 @@ function applyUrlState(route,params){
   }
   if(route==='monitoring'){setMonTab((params&&params.tab)||'ringkasan',false)}
   if(route==='laporan'){
-    var rtab=params.tab||'ringkasan';
-    Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(x){
-      x.setAttribute('aria-pressed',String(x.getAttribute('data-rep')===rtab))});
-    ['ringkasan','utility','poc','sparepart'].forEach(function(k){
-      var el=$('repPanel-'+k);if(el)el.hidden=k!==rtab});
-    setPeriod(params.periode==='bulanan'?'monthly':'daily');
-    if(params.tanggal)$('expDate').value=params.tanggal;
-    if(params.bulan)$('expMonth').value=params.bulan;
-    renderRepSections();
+    var rtab=params.rincian||({utility:'harian',poc:'poc',sparepart:'sparepart'}[params.tab]||'harian');
+    setRincian(rtab,false);
+    if(params.tanggal&&$('expDate'))$('expDate').value=params.tanggal;
+    lapMonthSel=params.bulan||'';
+    if(ME)renderRoleHome();
   }
   if(route==='sparepart'){
     stockFilter=params.filter||'semua';
@@ -3594,7 +3707,7 @@ async function loadAll(){
   if(isSparepart()){try{DATA.stockIns=await api('/api/sparepart/stock-in')}catch(e){DATA.stockIns=[]}}
   try{DATA.settings=await api('/api/config');applySettings()}catch(e){DATA.settings=null}
   try{DATA.cal=await api('/api/calibration')}catch(e){DATA.cal=null}
-  DATA.overview=null;
+  DATA.overview=null;lapDirty=true;
   if(ME&&['management','spv','shiftleader','admin','administrator'].indexOf(ME.role)>-1){
     try{DATA.overview=await api('/api/overview')}catch(e){DATA.overview=null}}
   if(selectedMatId&&!DATA.materials.some(function(m){return m.id===selectedMatId}))selectedMatId=null;
@@ -3706,7 +3819,7 @@ function barChart(days,totals,el){
   function Y(v){return base-(v/max)*(base-top)}
   var kosong=days.length-withData.length;
   var rentang=rentangLabel(days[0],days[n-1]);
-  var aria='Grafik batang biaya utility '+n+' hari ('+rentang+'), tercatat '+withData.length+' dari '+n+' hari, tertinggi '+tgl(maxDay)+' '+rpShort(maxV)+', rata-rata hari tercatat '+rpShort(avg)+(kosong?', '+kosong+' hari belum diisi':'')+'. Emas adalah hari ini.';
+  var aria='Grafik batang biaya utility '+n+' hari ('+rentang+'), tercatat '+withData.length+' dari '+n+' hari, tertinggi '+tgl(maxDay)+' '+rpShort(maxV)+', rata-rata hari tercatat '+rpShort(avg)+(kosong?', '+kosong+' hari belum diisi':'')+(days.indexOf(today())>-1?'. Emas adalah hari ini.':'.');
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(aria)+'"><title>'+esc(aria)+'</title><desc>'+esc(aria)+'</desc>';
   [0,1/3,2/3,1].forEach(function(f){
     var v=max*f,y=Y(v);
@@ -3716,11 +3829,11 @@ function barChart(days,totals,el){
   if(avg>0){var avgY=Y(avg);
     s+='<line x1="'+left+'" y1="'+avgY.toFixed(1)+'" x2="'+(W-right)+'" y2="'+avgY.toFixed(1)+'" stroke="'+C.muted+'" stroke-width="1.5" stroke-dasharray="6 4"/>';
     var avgTxt='rata-rata hari tercatat '+rpShort(avg);
-    s+=labelMask(left+4,Math.max(12,avgY-6),avgTxt.length*6.2+6,'start');
-    s+='<text x="'+(left+4)+'" y="'+Math.max(12,avgY-6).toFixed(1)+'" text-anchor="start" font-size="11" font-weight="600" fill="'+C.muted+'">'+avgTxt+'</text>';}
+    s+=labelMask(W-right-4,Math.max(12,avgY-6),avgTxt.length*6.2+6,'end');
+    s+='<text x="'+(W-right-4)+'" y="'+Math.max(12,avgY-6).toFixed(1)+'" text-anchor="end" font-size="11" font-weight="600" fill="'+C.muted+'">'+avgTxt+'</text>';}
   days.forEach(function(k,i){
-    var v=totals[k],h=v==null?0:Math.max(2,(v/max)*(base-top)),x=left+i*slot+(slot-bw)/2,isToday=i===n-1,cx=left+i*slot+slot/2;
-    var tab=isToday?'0':'-1';
+    var v=totals[k],h=v==null?0:Math.max(2,(v/max)*(base-top)),x=left+i*slot+(slot-bw)/2,isToday=k===today(),cx=left+i*slot+slot/2;
+    var tab=(isToday||i===n-1)?'0':'-1';
     if(v==null){
       s+='<rect class="chart-pt" tabindex="'+tab+'" role="img" aria-label="'+esc(tgl(k)+', belum diisi')+'" data-tip="'+esc(tgl(k)+': belum diisi')+'" x="'+(left+i*slot).toFixed(1)+'" y="'+top+'" width="'+slot.toFixed(1)+'" height="'+(base-top)+'" fill="transparent"><title>'+tgl(k)+': belum diisi</title></rect>';
       s+='<text x="'+cx.toFixed(1)+'" y="'+(base-6)+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+C.muted+'">—</text>';
@@ -3728,15 +3841,17 @@ function barChart(days,totals,el){
       var r=Math.min(4,bw/2,h),y=base-h;
       s+='<path class="chart-pt" tabindex="'+tab+'" role="img" aria-label="'+esc(tgl(k)+', '+rp(v)+(isToday?', hari ini':''))+'" data-tip="'+esc(tgl(k)+': '+rp(v))+'" d="M'+x.toFixed(1)+' '+base+' L'+x.toFixed(1)+' '+(y+r).toFixed(1)+' Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+(x+r).toFixed(1)+' '+y.toFixed(1)+' L'+(x+bw-r).toFixed(1)+' '+y.toFixed(1)+' Q'+(x+bw).toFixed(1)+' '+y.toFixed(1)+' '+(x+bw).toFixed(1)+' '+(y+r).toFixed(1)+' L'+(x+bw).toFixed(1)+' '+base+' Z" fill="'+(isToday?C.gold:C.primary)+'"'+(isToday?' stroke="'+C.goldInk+'" stroke-width="1.5"':'')+'><title>'+tgl(k)+': '+rp(v)+'</title></path>';
     }
-    if(v>0&&(isToday||k===maxDay))s+='<text x="'+Math.min(Math.max(cx,30),W-30).toFixed(1)+'" y="'+Math.max(14,base-h-7).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+C.ink+'">'+rpShort(v)+'</text>';
-    var d=parseD(k),showLabel=n<=7||i%2===0||isToday;
+    if(v>0&&(isToday||k===maxDay)){var vx=Math.min(Math.max(cx,34),W-34),vy=Math.max(14,base-h-7);
+      s+=labelMask(vx,vy,rpShort(v).length*7+8,'middle');
+      s+='<text x="'+vx.toFixed(1)+'" y="'+vy.toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+C.ink+'">'+rpShort(v)+'</text>';}
+    var d=parseD(k),showLabel=n<=7||(n<=16?i%2===0:(i%5===0||i===n-1))||isToday;
     if(showLabel){
-      s+='<text x="'+cx.toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="11" font-weight="'+(isToday?'700':'500')+'" fill="'+(isToday?C.ink:C.muted)+'">'+(n>7?(+k.split('-')[2]):HARI3[d.getDay()]+' '+(+k.split('-')[2]))+'</text>';
+      s+='<text x="'+cx.toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="'+(n<=7?10:11)+'" font-weight="'+(isToday?'700':'500')+'" fill="'+(isToday?C.ink:C.muted)+'">'+(n>7?(+k.split('-')[2]):HARI3[d.getDay()]+' '+(+k.split('-')[2]))+'</text>';
       if(v==null)s+='<line x1="'+(cx-9).toFixed(1)+'" y1="'+(base+25)+'" x2="'+(cx+9).toFixed(1)+'" y2="'+(base+25)+'" stroke="'+C.muted+'" stroke-width="1.5" stroke-dasharray="3 3"/>';
     }
   });
   s+='<line x1="'+left+'" y1="'+base+'" x2="'+(W-right)+'" y2="'+base+'" stroke="'+C.line+'" stroke-width="1"/></svg>';
-  return{svg:s,caption:'Biaya utility harian, '+n+' hari ('+rentang+'). Tercatat '+withData.length+' dari '+n+' hari, rata-rata hari tercatat '+rpShort(avg)+(kosong?'. Tanda — adalah hari belum diisi':'')+'. Emas adalah hari ini.'};
+  return{svg:s,caption:'Biaya utility harian, '+n+' hari ('+rentang+'). Tercatat '+withData.length+' dari '+n+' hari, rata-rata hari tercatat '+rpShort(avg)+(kosong?'. Tanda — adalah hari belum diisi':'')+(days.indexOf(today())>-1?'. Emas adalah hari ini.':'.')};
 }
 var trendDays=7,freqDays=90;
 function trendChart(mid){
@@ -4059,8 +4174,9 @@ function renderKpis(nToday,allIds,pend){
 }
 function renderCost(pend){
   var ci=$('costIcon');if(ci&&!ci.innerHTML)ci.innerHTML=ICON2.chart;ci.className='kpi-ic lg cat-stok';
-  var td=today(),month=td.slice(0,7);
+  var td=today(),month=td.slice(0,7),todayDay=+td.slice(8,10);
   var bulanNama=BULAN_PANJANG[+month.split('-')[1]-1]+' '+month.split('-')[0];
+  var bulanSingkat=BULAN[+month.split('-')[1]-1];
   var apprMonth=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
   var actual=apprMonth.reduce(function(a,x){return a+x.amount},0);
   var pendMonth=pend.filter(function(x){return (x.date||'').slice(0,7)===month});
@@ -4070,79 +4186,101 @@ function renderCost(pend){
   var budgetAmt=budget&&(budget.monthly_budget!=null?budget.monthly_budget:budget.budget);
   var hasBudget=budgetAmt!=null&&budgetAmt>0;
   var total=actual+pendAmt;
-  var pct=hasBudget?Math.round(actual/budgetAmt*100):(total>0?Math.round(actual/total*100):0);
-  var ringPct=Math.min(pct,100);
-  var C2=2*Math.PI*31,off=C2*(1-ringPct/100);
   var lewat=hasBudget&&actual>budgetAmt;
   var pill=$('costPill');
   if(pill){
-    if(lewat){pill.hidden=false;pill.className='cost-badge pill bad';pill.textContent='Lewat anggaran'}
-    else if(hasBudget){pill.hidden=false;pill.className='cost-badge pill ok';pill.textContent='Dalam anggaran'}
-    else{pill.hidden=false;pill.className='cost-badge pill wait';pill.textContent='Anggaran belum diatur'}
+    pill.hidden=false;
+    if(lewat){pill.className='cost-badge pill bad';pill.textContent='Lewat anggaran'}
+    else if(hasBudget){pill.className='cost-badge pill ok';pill.textContent='Dalam anggaran'}
+    else{pill.className='cost-badge pill wait';pill.textContent='Anggaran belum diatur'}
   }
-  /* Sparkline 7 hari: hari tanpa pengeluaran disetujui = titik berongga +
-     segmen putus, bukan garis turun diam-diam; emas hanya titik hari ini. */
-  var days=last7Dates(),vals=days.map(function(dt){return DATA.issues.filter(function(x){return x.date===dt&&x.status==='APPROVED'}).reduce(function(a,x){return a+x.amount},0)});
-  var rentang=rentangLabel(days[0],days[6]);
-  var adaHari=vals.filter(function(v){return v>0}).length;
-  var tot7=vals.reduce(function(a,v){return a+v},0);
-  var maxI=vals.indexOf(Math.max.apply(null,vals));
-  var spark;
-  if(adaHari===0){
-    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
-      +'<div class="spark-label">Belum ada pengeluaran disetujui 7 hari ('+rentang+')</div>';
-  }else if(adaHari===1){
-    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
-      +'<div class="spark-label">1 hari ada pengeluaran: '+tgl(days[maxI])+' '+rp(vals[maxI])+'</div>';
+  /* State ring berlabel basis (spec kartu §3): persen tidak pernah tanpa
+     penyebut; anggaran belum diatur + antrean kosong = ring kosong "—",
+     bukan 100% palsu. */
+  var pct=null,ringText='—',ringLabel='anggaran',konteksKiri='bulan berjalan';
+  var secondLabel,secondValue,secondKonteks,ringAria;
+  var antreanKonteks=pendMonth.length?('Menunggu '+pendMonth.length+' · '+rpShort(pendAmt)):'tidak ada antrean';
+  if(hasBudget){
+    pct=Math.round(actual/budgetAmt*100);
+    ringText=pct+'%';ringLabel='terpakai';
+    konteksKiri='dari anggaran '+rpShort(budgetAmt);
+    if(lewat){secondLabel='Kelebihan anggaran';secondValue=rp(actual-budgetAmt)}
+    else{secondLabel='Sisa anggaran';secondValue=rp(budgetAmt-actual)}
+    secondKonteks=antreanKonteks;
+    ringAria=pct+' persen anggaran '+bulanNama+' terpakai, '+rp(actual)+' dari '+rp(budgetAmt);
+  }else if(pendAmt>0){
+    pct=total>0?Math.round(actual/total*100):0;
+    ringText=pct+'%';ringLabel='disetujui';
+    konteksKiri='dari total tercatat '+rpShort(total);
+    secondLabel='Menunggu';secondValue=pendMonth.length+' permintaan';secondKonteks=rp(pendAmt);
+    ringAria=pct+' persen disetujui dari total tercatat '+bulanNama+', '+rp(actual)+' dari '+rp(total)+'. Anggaran bulanan belum diatur.';
   }else{
-    var max=Math.max.apply(null,vals)||1;
-    var X=function(i){return 5+i*20.3},Y=function(v){return 24-(v/max)*19};
-    var seg='',titik='';
-    for(var i=0;i<7;i++){
-      if(i>0){
-        seg+='<line x1="'+X(i-1).toFixed(1)+'" y1="'+Y(vals[i-1]).toFixed(1)+'" x2="'+X(i).toFixed(1)+'" y2="'+Y(vals[i]).toFixed(1)
-          +'" stroke="'+C.primary+'" stroke-width="2" stroke-linecap="round"/>';
-      }
-      var hariIni=i===6,nol=vals[i]===0;
-      titik+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(vals[i]).toFixed(1)+'" r="'+(hariIni?4:2.5)+'" fill="'
-        +(nol?C.card:(hariIni?C.gold:C.primary))+'" stroke="'+(hariIni?C.goldInk:C.primary)+'" stroke-width="'+(hariIni?2:1.5)+'">'
-        +'<title>'+tgl(days[i])+': '+(vals[i]>0?rp(vals[i]):'Tidak ada pengeluaran disetujui')+'</title></circle>';
-    }
-    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
-      +'<div class="spark-label"><b>Total '+rp(tot7)+'</b> · tertinggi '+rp(vals[maxI])+' ('+tglShort(days[maxI])+') · '+adaHari+' hari ada pengeluaran</div>'
-      +'<svg viewBox="0 0 132 28" width="132" height="28" role="img" aria-label="Tren pengeluaran sparepart disetujui 7 hari ('+rentang+'), total '
-      +rp(tot7)+' dari '+adaHari+' hari ada pengeluaran, '+(7-adaHari)+' hari tanpa pengeluaran disetujui, tertinggi '
-      +tgl(days[maxI])+' '+rp(vals[maxI])+'"><line x1="2" y1="24" x2="130" y2="24" stroke="'+C.line+'" stroke-width="1"/>'+seg+titik+'</svg>'
-      +'<div class="spark-label">Titik berongga = tanpa pengeluaran. Cincin emas = hari ini.</div>';
+    secondLabel='Menunggu';secondValue='0 permintaan';secondKonteks='tidak ada antrean';
+    ringAria='Anggaran '+bulanNama+' belum diatur';
+  }
+  /* Tren bar harian bulan berjalan: basis sama persis angka utama,
+     jumlah bar = actual sampai rupiah. Hari nol = tanpa bar, tanpa
+     legenda; bar hari ini emas + label langsung di sumbu. */
+  var perDay={};
+  apprMonth.forEach(function(x){var d=+String(x.date).slice(8,10);perDay[d]=(perDay[d]||0)+x.amount});
+  var lastApprDay=Object.keys(perDay).reduce(function(a,k){return Math.max(a,+k)},0);
+  var endDay=Math.max(todayDay,lastApprDay);
+  var vals=[];for(var d=1;d<=endDay;d++)vals.push(perDay[d]||0);
+  var maxV=Math.max.apply(null,vals.concat([0]));
+  var trendHtml;
+  if(actual<=0||maxV<=0){
+    trendHtml='<div class="cost-trend-label">Tren harian · 1–'+endDay+' '+bulanSingkat+'</div>'
+      +'<div class="cost-empty">Belum ada pengeluaran bulan ini.</div>';
+  }else{
+    var W=200,H=36,base=34,slot=W/endDay,bw=Math.max(2,Math.min(14,slot-2));
+    var bars='';
+    vals.forEach(function(v,i){
+      if(v<=0)return;
+      var h=Math.max(2,(v/maxV)*30),x=i*slot+(slot-bw)/2,y=base-h;
+      var isToday=(i+1)===todayDay;
+      var r=Math.min(2,bw/2,h);
+      bars+='<path d="M'+x.toFixed(1)+' '+base+' L'+x.toFixed(1)+' '+(y+r).toFixed(1)
+        +' Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+(x+r).toFixed(1)+' '+y.toFixed(1)
+        +' L'+(x+bw-r).toFixed(1)+' '+y.toFixed(1)+' Q'+(x+bw).toFixed(1)+' '+y.toFixed(1)
+        +' '+(x+bw).toFixed(1)+' '+(y+r).toFixed(1)+' L'+(x+bw).toFixed(1)+' '+base+' Z" fill="'
+        +(isToday?'var(--gold)':'var(--chart-bar)')+'"'
+        +(isToday?' stroke="var(--gold-ink)" stroke-width="1.5"':'')
+        +'><title>'+(i+1)+' '+bulanSingkat+': '+rp(v)+'</title></path>';
+    });
+    var trendAria='Tren harian pengeluaran sparepart disetujui 1–'+endDay+' '+bulanNama
+      +', total '+rp(actual)+', hari ini '+rp(perDay[todayDay]||0);
+    trendHtml='<div class="cost-trend-label">Tren harian · 1–'+endDay+' '+bulanSingkat+'</div>'
+      +'<svg class="cost-bars" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(trendAria)+'">'
+      +'<title>'+esc(trendAria)+'</title>'
+      +'<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="var(--line)" stroke-width="1"/>'
+      +bars+'</svg>'
+      +'<div class="cost-axis"><span>1 '+bulanSingkat+'</span><span>'
+      +(endDay===todayDay?'hari ini':endDay+' '+bulanSingkat)+'</span></div>';
   }
   var amt=rp(actual);
-  var ringAria=hasBudget
-    ?pct+' persen, '+rp(actual)+' dari anggaran '+bulanNama+' '+rp(budgetAmt)+' terpakai'
-    :(total>0?pct+' persen, '+rp(actual)+' dari total permintaan '+bulanNama+' '+rp(total)
-      +' disetujui. Anggaran bulanan belum diatur; persen ini bukan pemakaian anggaran.'
-      :'Belum ada permintaan '+bulanNama);
-  var ringCap=hasBudget?'dari anggaran '+bulanNama+' '+rp(budgetAmt)
-     :(total>0?'dari permintaan bulan ini disetujui ('+bulanNama+')':'belum ada permintaan '+bulanNama);
+  var C2=2*Math.PI*31;
+  var arcPct=pct==null?0:Math.min(pct,100);
+  var off=C2*(1-arcPct/100);
   $('costBody').innerHTML='<div class="costgrid">'
     +'<div class="cost-col"><div class="cl">Pengeluaran disetujui</div>'
     +'<div class="cost-amt num'+(amt.length>11?' padat':'')+'">'+amt+'</div>'
-    +'<div class="cs">bulan berjalan</div></div>'
-    +'<div class="ringwrap"><svg class="ring" viewBox="0 0 72 72" role="img" aria-label="'+esc(ringAria)+'">'
+    +'<div class="cs">'+esc(konteksKiri)+'</div>'
+    +trendHtml+'</div>'
+    +'<div class="cost-col"><div class="ringwrap">'
+    +'<svg class="ring" viewBox="0 0 72 72" role="img" aria-label="'+esc(ringAria)+'">'
     +'<title>'+esc(ringAria)+'</title>'
-    +'<circle cx="36" cy="36" r="31" fill="none" stroke="'+C.line+'" stroke-width="5"/>'
-    +((hasBudget||total>0)?'<circle cx="36" cy="36" r="31" fill="none" stroke="'+(lewat?'var(--danger)':C.primary)
-      +'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+C2.toFixed(1)
+    +'<circle cx="36" cy="36" r="31" fill="none" stroke="var(--line)" stroke-width="6"/>'
+    +(pct!=null&&pct>0?'<circle cx="36" cy="36" r="31" fill="none" stroke="'+(lewat?'var(--danger)':'var(--chart-bar)')
+      +'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2.toFixed(1)
       +'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')
-    +'<text x="36" y="36" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="'+C.ink+'">'
-    +((hasBudget||total>0)?pct+'%':'—')+'</text></svg>'
-    +'<div class="cs">'+esc(hasBudget?'dari anggaran':'disetujui dari total tercatat')+'</div></div>'
-    +'<div class="cost-col"><div class="cl">Menunggu persetujuan</div>'
-    +'<div class="cost-amt2 num">'+pendMonth.length+' <small>permintaan</small></div>'
-    +'<div class="cs">'+(pendMonth.length?rp(pendAmt):'tidak ada antrean')+'</div></div>'
-    +'<div class="cost-col cost-sparkcol"><div class="cl">Tren pengeluaran</div>'
-    +'<div class="spark-wrap">'+spark+'</div></div></div>'
-    +'<div class="costfoot">'
-    +'<button class="link" type="button" data-go="sparepart-riwayat">Lihat detail'+ICON2.chevR+'</button></div>';
+    +'<text x="36" y="36" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ink)">'
+    +ringText+'</text></svg>'
+    +'<div class="ring-label">'+ringLabel+'</div></div>'
+    +'<div class="cost-second"><div class="cl">'+secondLabel+'</div>'
+    +'<div class="cost-amt2 num'+(secondValue.length>11?' padat':'')+'">'+secondValue+'</div>'
+    +'<div class="cs">'+esc(secondKonteks)+'</div>'
+    +'<button class="cost-detail-link" type="button" data-go="sparepart-riwayat">Lihat detail'+ICON2.chevR+'</button>'
+    +'</div></div></div>';
   Array.prototype.forEach.call($('costBody').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
 }
 function renderUtilBoxes(){
@@ -4188,64 +4326,198 @@ function renderUtilBoxes(){
   Array.prototype.forEach.call($('uboxList').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go('monitoring')})});
 }
 
-function renderRoleHome(){
-  var card=$('overviewCard');
-  var role=ME?ME.role:'';
-  var showOv=['management','spv','shiftleader','admin','administrator'].indexOf(role)>-1&&DATA.overview;
-  if(card)card.hidden=!showOv;
-  if(!showOv)return;
-  var o=DATA.overview;
-  var basisLabel=o.comparison_label||'periode yang sama bulan lalu';
-  function delta(cur,prev){if(!prev)return'Belum ada pembanding '+basisLabel;var d=(cur-prev)/prev*100;return (d>=0?'Naik ':'Turun ')+Math.abs(d).toLocaleString('id-ID',{maximumFractionDigits:1})+'% ('+basisLabel+')'}
-  var tiles=[
-    ['Biaya utility hari ini',rp(o.utility_today),o.meters_today+' dari '+o.meters_total+' meter terisi'],
-    ['Biaya utility bulan ini',rp(o.utility_month),delta(o.utility_current_range!=null?o.utility_current_range:o.utility_month,o.utility_prev_month)],
-    ['POC bulan ini',num(o.poc_month)+' pcs','Hari ini '+(o.poc_today?num(o.poc_today)+' pcs':'Belum diisi')],
-    ['Biaya per 1.000 pcs',o.cost_per_1000pcs==null?'—':rp(o.cost_per_1000pcs),(o.ratio_days_used||0)+' hari lengkap'],
-    ['Sparepart disetujui',rp(o.sparepart_approved_month),delta(o.sparepart_current_range!=null?o.sparepart_current_range:o.sparepart_approved_month,o.sparepart_prev_month)],
-    ['Nilai stok',rp(o.stock_value||0),num(o.materials_empty_stock)+' habis, '+num(o.materials_low_stock||0)+' menipis'],
-    ['Kalibrasi bulan ini',num(o.calibration_month||0)+' alat','jadwal tercatat'],
-    ['Status input',o.meters_today+'/'+o.meters_total+' meter',o.poc_today?'POC terisi':'POC belum diisi']];
-  $('ovGrid').innerHTML=tiles.map(function(t){
-    return'<div class="ovtile"><div class="l">'+esc(t[0])+'</div><div class="v num">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>'}).join('');
-  var ms=o.meters||[];
-  var bDays=(o.compare_basis&&o.compare_basis.days)||'';
-  var totMeter=ms.reduce(function(a,m){return a+(m.cost||0)},0);
-  var msUrut=ms.slice().sort(function(a,b){return (b.cost||0)-(a.cost||0)});
-  var hariBulan=new Date();var nHari=Math.min(hariBulan.getDate(),31);
-  $('ovMeters').innerHTML=ms.length?'<h3 class="subhead">Komposisi biaya per meter</h3><div class="repwrap"><table class="rep"><thead><tr><th>Meter</th><th class="n">Bulan ini</th><th class="n">Biaya</th><th class="n">Pangsa</th><th class="n">Bulan lalu (tgl 1–'+bDays+')</th></tr></thead><tbody>'
-    +msUrut.map(function(m){var pangsa=totMeter?((m.cost||0)/totMeter*100):0;
-      return'<tr><td>'+esc(m.id?meterLabel(m.id,m.name):namaTampil(m.name))+'</td><td class="n">'+num(m.usage)+' '+esc(unitLabel(m.unit))+'</td><td class="n">'+rp(m.cost)+'</td><td class="n">'+pangsa.toLocaleString('id-ID',{maximumFractionDigits:1})+'%</td><td class="n">'+rp(m.prev_month_cost)+'</td></tr>'}).join('')
-    +'</tbody></table></div>'
-    +'<p class="caption">Kelengkapan tercatat bulan ini: '+ms.map(function(m){return esc(m.id?meterLabel(m.id,m.name):namaTampil(m.name))+' '+(m.days!=null?m.days:'—')+'/'+nHari+' hari'}).join(' · ')
-    +'. Hari belum diisi bukan pemakaian nol; total adalah total tercatat. Perbandingan memakai periode yang sama, tanggal 1–'+bDays+'.</p>':'';
-  var g2=$('ovGrid2');
-  if(g2){
-    var bln=today().slice(0,7);
-    var apprB=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===bln});
-    var totSp=apprB.reduce(function(a,x){return a+(x.amount||0)},0);
-    var aggSp={};apprB.forEach(function(x){var k=x.material||x.material_id;aggSp[k]=(aggSp[k]||0)+(x.amount||0)});
-    var topSp=Object.keys(aggSp).map(function(k){return{nama:k,amt:aggSp[k]}}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
-    g2.innerHTML='<div class="ovtile" style="grid-column:1/-1"><div class="l">Sparepart disetujui bulan ini</div>'
-      +'<div class="v num">'+rp(totSp)+'</div><div class="s">'+apprB.length+' pemakaian disetujui</div>'
-      +(topSp.length?'<div class="hist mt8">'+topSp.map(function(t,i){
-        return'<div class="row"><div class="main"><strong>'+(i+1)+'. '+esc(namaTampil(String(t.nama)))+'</strong></div>'
-        +'<div class="rowside"><div class="amt num">'+rp(t.amt)+'</div><div class="meta num">'
-        +(totSp?(t.amt/totSp*100).toLocaleString('id-ID',{maximumFractionDigits:1}):'0')+'% dari total</div></div></div>'}).join('')+'</div>'
-        :'<p class="empty">Belum ada pemakaian disetujui bulan ini.</p>')
-      +'</div>';
+/* Laporan gaya ORS v1.11.0: satu payload bulanan server menjadi sumber
+   layar dan ekspor. Semua role melihat komposisi yang sama; data yang
+   ditampilkan sudah bisa diakses semua role sebelumnya lewat Laporan. */
+var lapMonthSel='',lapPayload=null,lapDirty=true,lapLoading='';
+function lapDeltaHtml(d){
+  if(d==null||!isFinite(d))return '<span class="lap-delta">belum ada pembanding</span>';
+  var pct=Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  if(d>0.049)return '<span class="lap-delta">▲ naik '+pct+'</span>';
+  if(d<-0.049)return '<span class="lap-delta">▼ turun '+pct+'</span>';
+  return '<span class="lap-delta">tetap (0,0%)</span>';
+}
+function lapDeltaText(d){
+  if(d==null||!isFinite(d))return 'belum ada pembanding';
+  var pct=Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  return d>0.049?'▲ naik '+pct:(d<-0.049?'▼ turun '+pct:'tetap (0,0%)');
+}
+async function renderRoleHome(){
+  if(!ME||!$('lapNarasi'))return;
+  var month=lapMonthSel||today().slice(0,7);
+  var inp=$('lapMonth');
+  if(inp){
+    if(!inp.options.length){
+      var base=parseD(today().slice(0,7)+'-01');
+      for(var i=0;i<24;i++){
+        var d=new Date(base.getFullYear(),base.getMonth()-i,1);
+        var v=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
+        var op=document.createElement('option');op.value=v;
+        op.textContent=BULAN_PANJANG[d.getMonth()]+' '+d.getFullYear();
+        inp.appendChild(op);
+      }
+    }
+    if(inp.value!==month)inp.value=month;
   }
-  var last14=(o.days30||[]).slice(-14);
-  var days=last14.map(function(d){return d.date});
-  var totals={};last14.forEach(function(d){totals[d.date]=d.utility_cost});
+  if(lapPayload&&lapPayload.month===month&&!lapDirty){renderLapPayload();return}
+  if(lapLoading===month)return;
+  lapLoading=month;
+  try{
+    var j=await api('/api/report/monthly?month='+encodeURIComponent(month));
+    lapPayload=j;lapDirty=false;
+    if((lapMonthSel||today().slice(0,7))===month)renderLapPayload();
+  }catch(e){
+    if($('lapNarasi'))$('lapNarasi').textContent='Laporan belum bisa dimuat. '+humanErr(e);
+  }finally{lapLoading=''}
+}
+function renderLapPayload(){
+  var o=lapPayload;if(!o||!$('lapNarasi'))return;
+  $('lapBasis').textContent=o.basis_label||'';
+  $('lapNarasi').textContent=o.narrative||'';
+  var rb=o.ratio_basis||{},comp=o.completeness||{};
+  var ratio=o.cost_per_1000pcs;
+  var perPcs=ratio==null?'':'Rp'+(ratio/1000).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' per pcs · ';
+  var basisTxt=rb.days_used?('basis '+rb.days_used+' hari lengkap'+(rb.from&&rb.to?', '+rentangLabel(rb.from,rb.to):'')):'belum ada hari lengkap';
+  var solarTxt=rb.solar_missing_days>0?(' Solar belum tercatat pada '+rb.solar_missing_days+' dari '+rb.days_used+' hari basis ini; total adalah batas bawah.'):'';
+  var heroSub=ratio==null
+    ?('POC '+(o.month_label||'')+' belum diisi atau belum ada hari lengkap, biaya per 1.000 pcs belum bisa dihitung.')
+    :(perPcs+basisTxt+'.'+solarTxt);
+  var heroVal=ratio==null?'—':rp(ratio);
+  var totalVal=rp(o.total_utility_cost||0),pocVal=num(o.poc_basis_pcs||0)+' pcs';
+  $('lapHero').innerHTML='<div class="lap-hero"><div class="l">Biaya per 1.000 pcs</div>'
+    +'<div class="v num'+(heroVal.length>11?' padat':'')+'">'+heroVal+' '+lapDeltaHtml(o.cost_per_1000pcs_delta_pct)+'</div>'
+    +'<div class="s">'+esc(heroSub)+'</div></div>'
+    +'<div class="lap-duo">'
+    +'<div class="lap-angka"><div class="l">'+esc(o.total_utility_label||'Total biaya utility tercatat')+'</div>'
+    +'<div class="v num'+(totalVal.length>13?' padat':'')+'">'+totalVal+'</div>'
+    +'<div class="s">'+lapDeltaText(o.delta_pct)+' · utility tercatat '+(comp.utility_days||0)+' dari '+(comp.basis_days||0)+' hari</div></div>'
+    +'<div class="lap-angka"><div class="l">POC basis irisan</div>'
+    +'<div class="v num">'+pocVal+'</div>'
+    +'<div class="s">'+lapDeltaText(o.poc_delta_pct)+' · POC tercatat '+(comp.poc_days||0)+' dari '+(comp.basis_days||0)+' hari</div></div>'
+    +'</div>';
+  var strip=$('lapStrip');
+  if(strip){strip.hidden=!comp.strip;strip.textContent=comp.strip||''}
+  var ms=o.meters||[];
+  $('lapKomposisi').innerHTML=ms.length?'<div class="komp-grid">'+ms.map(function(m){
+    var sub=[];
+    if(m.meter_id===2)sub.push(num(m.usage_mmbtu)+' Mmbtu');
+    sub.push(lapDeltaText(m.delta_pct)+' ('+(m.delta_rp>=0?'+':'−')+rpShort(Math.abs(m.delta_rp||0))+')');
+    if(m.days<(comp.basis_days||0))sub.push('tercatat '+m.days+' dari '+(comp.basis_days||0)+' hari');
+    return '<div class="komp-row"><div class="komp-top"><div><div class="komp-name">'+esc(m.name)+'</div>'
+      +'<div class="komp-usage num">'+num(m.usage)+' '+esc(m.unit)+'</div></div>'
+      +'<div class="komp-cost"><div class="amt num">'+rp(m.cost)+'</div>'
+      +'<div class="share num">'+Number(m.share_pct||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</div></div></div>'
+      +'<div class="komp-bar" aria-hidden="true"><i style="width:'+Math.min(100,Math.max(0,m.share_pct||0))+'%"></i></div>'
+      +'<div class="komp-sub">'+esc(sub.join(' · '))+'</div></div>';
+  }).join('')+'</div>':'<p class="empty">Belum ada biaya utility tercatat bulan ini.</p>';
+  $('lapTarif').innerHTML=(o.tariff_notes||[]).map(function(n){
+    return '<p class="lap-note">'+esc(n)+'</p>'}).join('');
+  $('lapTrenTitle').textContent='Biaya utility per hari — '+(o.month_label||'');
+  var trend=o.trend_daily||[];
+  var days=trend.map(function(d){return d.date});
+  var totals={};trend.forEach(function(d){totals[d.date]=d.cost});
   var withData=days.filter(function(k){return totals[k]!=null});
-  if(withData.length>=2){
-    var ch=barChart(days,totals,$('ovChart'));
-    $('ovChart').innerHTML=ch.svg;
-    $('ovCaption').textContent=ch.caption;
-  }else if(withData.length===1){var d1=withData[0];
-    $('ovChart').innerHTML='<p class="empty">Biaya utility: 1 hari tercatat '+tgl(d1)+' — '+rp(totals[d1])+', dari '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';$('ovCaption').textContent=''}
-  else{$('ovChart').innerHTML='<p class="empty">Belum ada data biaya utility '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';$('ovCaption').textContent=''}
+  if(withData.length>=1&&days.length>=2){
+    var ch=barChart(days,totals,$('lapTren'));
+    $('lapTren').innerHTML=ch.svg;
+    var avg=o.trend_recorded_days?o.trend_recorded_sum/o.trend_recorded_days:0;
+    $('lapTrenCaption').textContent='Tercatat '+(o.trend_recorded_days||0)+' dari '+days.length
+      +' hari. Rata-rata hari tercatat '+rp(avg)+'.'
+      +(days.length-withData.length?' Tanda — adalah hari belum diisi.':'')
+      +(days.indexOf(today())>-1?' Emas adalah hari ini.':'');
+    bindLapTrenDetail();
+  }else{
+    $('lapTren').innerHTML='<p class="empty">Belum ada data biaya utility '+(o.month_label||'')+'.</p>';
+    $('lapTrenCaption').textContent='';
+  }
+  $('lapSpareTitle').textContent='Sparepart — pemakaian disetujui '+(o.month_label||'');
+  var top=o.sparepart_top||[],sv=o.stock_value_basis||{};
+  $('lapSpare').innerHTML='<div class="lap-spare-head"><span class="v num">'+rp(o.sparepart_approved_cost||0)+'</span>'
+    +'<span class="lap-note" style="margin:0">'+(o.sparepart_approved_count||0)+' pemakaian</span></div>'
+    +'<p class="lap-note">'+esc(o.sparepart_budget_text||'')+'</p>'
+    +(top.length?'<div class="hist mt8">'+top.map(function(t){
+      return '<div class="row"><div class="main"><strong>'+t.rank+'. '+esc(t.name)+'</strong>'
+        +'<div class="meta num">'+num(t.qty)+' '+esc(t.unit||'')+'</div></div>'
+        +'<div class="rowside"><div class="amt num">'+rp(t.amount)+'</div>'
+        +'<div class="meta num">'+Number(t.share_pct||0).toLocaleString('id-ID',{maximumFractionDigits:0})+'% dari total</div></div></div>'}).join('')+'</div>'
+      :'<p class="empty">Belum ada pemakaian disetujui bulan ini.</p>')
+    +'<p class="lap-note">Nilai stok '+rp(o.stock_value||0)+' dari '+(sv.included_materials||0)+' dari '
+    +(sv.active_materials||0)+' material aktif berharga valid; '+(sv.excluded_price_unset||0)
+    +' material harganya belum ditetapkan.</p>'
+    +(o.sparepart_amount_unknown_approved_month?'<p class="lap-note">'+o.sparepart_amount_unknown_approved_month
+      +' pemakaian belum bernilai dan tidak masuk total di atas.</p>':'');
+  $('lapExportLabel').textContent='Unduh laporan '+(o.month_label||'');
+  setPrintMeta();
+  renderLapRincian();
+}
+function bindLapTrenDetail(){
+  var el=$('lapTren');if(!el)return;
+  Array.prototype.forEach.call(el.querySelectorAll('.chart-pt'),function(pt){
+    function show(){
+      var tip=pt.getAttribute('data-tip')||'';
+      var date=(lapPayload.daily_detail||[]).filter(function(d){return tip.indexOf(tgl(d.date))===0})[0];
+      var out=$('lapTrenDetail');if(!out)return;
+      if(!date){out.innerHTML='';return}
+      if(date.cost==null){out.innerHTML='<p class="lap-note"><b>'+tgl(date.date)+'</b> — belum diisi.</p>';return}
+      var parts=Object.keys(date.meters||{}).map(function(id){
+        var m=date.meters[id];
+        return meterLabel(+id)+' '+(m?(num(m.usage)+' '+m.unit+' · '+rp(m.cost)):'belum diisi');
+      });
+      out.innerHTML='<p class="lap-note"><b>'+tgl(date.date)+'</b> — '+rp(date.cost)
+        +(date.poc!=null?' · POC '+num(date.poc)+' pcs':' · POC belum diisi')
+        +(date.cost_per_1000pcs!=null?' · '+rp(date.cost_per_1000pcs)+'/1.000 pcs':'')
+        +'<br>'+esc(parts.join(' · '))+'</p>';
+    }
+    pt.addEventListener('click',show);
+    pt.addEventListener('focus',show);
+  });
+}
+function renderLapRincian(){
+  var o=lapPayload;if(!o)return;
+  var daily=o.daily_detail||[];
+  var harian=$('lapHarian');
+  if(harian){
+    harian.innerHTML=daily.length?'<div class="hist">'+daily.map(function(d){
+      return '<div class="row"><div class="main"><strong>'+tglShort(d.date)+'</strong>'
+        +'<div class="meta">'+(d.cost==null?'Belum diisi':(d.meters_recorded+' dari 5 meter tercatat'))
+        +(d.poc!=null?' · POC '+num(d.poc)+' pcs':' · POC belum diisi')+'</div></div>'
+        +'<div class="rowside"><div class="amt num">'+(d.cost==null?'—':rp(d.cost))+'</div>'
+        +'<div class="meta num">'+(d.cost_per_1000pcs!=null?rp(d.cost_per_1000pcs)+'/1.000 pcs':'—')+'</div></div></div>';
+    }).join('')+'</div>':'<p class="empty">Belum ada rincian harian bulan ini.</p>';
+  }
+  var pocEl=$('repPocTable');
+  if(pocEl){
+    pocEl.innerHTML='<h3 class="subhead">POC '+(o.month_label||'')+'</h3>'
+      +'<div class="repwrap"><table class="rep"><thead><tr><th>Tanggal</th><th class="n">POC, pcs</th><th class="n">Biaya utility</th><th class="n">Rp/1.000 pcs</th></tr></thead><tbody>'
+      +daily.map(function(d){
+        return '<tr><td>'+tglShort(d.date)+'</td><td class="n">'+(d.poc==null?'Belum diisi':num(d.poc))
+          +'</td><td class="n">'+(d.cost==null?'Belum diisi':rp(d.cost))
+          +'</td><td class="n">'+(d.cost_per_1000pcs==null?'—':rp(d.cost_per_1000pcs))+'</td></tr>'}).join('')
+      +'</tbody></table></div><p class="caption">Rasio harian hanya pada hari POC dan meter aliran + LPG lengkap; Solar yang belum tercatat tidak menggugurkan hari, total hari itu adalah batas bawah.</p>';
+  }
+  var month=o.month;
+  var appr=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
+  var pendM=DATA.issues.filter(function(x){return x.status==='PENDING'&&(x.date||'').slice(0,7)===month});
+  sumTiles($('repSpareSum'),[['Disetujui '+(o.month_label||''),rp(o.sparepart_approved_cost||0),(o.sparepart_approved_count||0)+' pemakaian'],
+    ['Menunggu bulan ini',num(pendM.length),rp(pendM.reduce(function(a,x){return a+x.amount},0))],
+    ['Stok habis',num(stockStats().empty),'dari '+num(stockStats().total)+' material aktif'],
+    ['Nilai stok',rp(o.stock_value||0),stockValueSub(stockStats())]]);
+  var list=$('repSpareList');
+  if(list){
+    var rows=DATA.issues.filter(function(x){return (x.date||'').slice(0,7)===month})
+      .sort(function(a,b){return a.date===b.date?b.id-a.id:(a.date<b.date?1:-1)}).slice(0,10);
+    list.innerHTML=rows.length?rows.map(issueRowHtml).join('')
+      :'<p class="empty">Belum ada pemakaian tercatat '+(o.month_label||'')+'.</p>';
+    bindIssueButtons(list);
+  }
+}
+function setRincian(tab,push){
+  if(['harian','poc','sparepart'].indexOf(tab)<0)tab='harian';
+  Array.prototype.forEach.call(document.querySelectorAll('#rincianTabs button'),function(x){
+    x.setAttribute('aria-pressed',String(x.getAttribute('data-rincian')===tab))});
+  ['harian','poc','sparepart'].forEach(function(k){
+    var el=$('rincian-'+k);if(el)el.hidden=k!==tab});
+  if(push)setUrlState('laporan',{rincian:tab==='harian'?null:tab},true);
 }
 function renderBeranda(){
   var td=today(),h=witaParts().hour;
@@ -4257,7 +4529,32 @@ function renderBeranda(){
   var allIds=DATA.meters.map(function(m){return m.id});
   var nToday=allIds.filter(function(id){return metersToday[id]}).length;
   var pend=pendingList();
-  var hs=$('heroSub');if(hs)hs.textContent='Ini keadaan plant Banjarmasin hari ini.';
+  var hs=$('heroSub');
+  if(hs){
+    var pocToday=DATA.poc.some(function(x){return x.date===td});
+    var belumMeter=[1,2,4,5].filter(function(id){return !metersToday[id]}).length;
+    var habisStok=DATA.materials.filter(function(m){return !m.inactive&&isHabis(m)}).length;
+    var roleHero=ME?ME.role:'';
+    if(roleHero==='sparepart'){
+      hs.textContent=pend.length?(pend.length+' permintaan pemakaian menunggu persetujuan Anda.')
+        :(habisStok?('Tidak ada antrean persetujuan. '+habisStok+' material stok habis perlu barang masuk.')
+          :'Tidak ada antrean persetujuan dan tidak ada stok habis.');
+    }else if(roleHero==='management'){
+      var ov=DATA.overview;
+      hs.textContent=(ov&&ov.cost_per_1000pcs!=null)
+        ?('Biaya per 1.000 pcs bulan ini '+rp(ov.cost_per_1000pcs)+' ('+(ov.ratio_days_used||0)+' hari lengkap). Penggerak dan kelengkapannya di Laporan.')
+        :(belumMeter?('Utility hari ini baru '+nToday+' dari '+allIds.length+' meter tercatat. Bacaan bulan ini ada di Laporan.')
+          :'Utility hari ini lengkap. Bacaan bulan ini ada di Laporan.');
+    }else if(belumMeter>0){
+      hs.textContent=belumMeter+' meter utility belum diisi hari ini. Mulai dari tombol Input.';
+    }else if(!pocToday){
+      hs.textContent='Utility hari ini lengkap. POC hari ini belum diisi.';
+    }else if(pend.length){
+      hs.textContent='Utility dan POC hari ini tercatat. '+pend.length+' permintaan pemakaian menunggu persetujuan.';
+    }else{
+      hs.textContent='Utility dan POC hari ini tercatat, tidak ada antrean persetujuan.';
+    }
+  }
   renderKpis(nToday,allIds,pend);
   renderRoleHome();
   renderCost(pend);
@@ -4313,35 +4610,15 @@ function renderPocSummary(){
   var costT=rowsT.reduce(function(a,x){return a+effCost(x)},0);
   var el=$('pocSummary');if(!el)return;
   if(!pT){el.innerHTML='<p class="empty">POC hari ini belum diisi.</p>';return}
-  var lengkap=rowsT.length>=DATA.meters.length&&DATA.meters.length>0;
+  var lengkap=[1,2,4,5].every(function(id){return rowsT.some(function(x){return x.meter_id===id})});
   var per=pT.pcs>0&&lengkap?costT/(pT.pcs/1000):null;
   var d=pY&&pY.pcs?((pT.pcs-pY.pcs)/pY.pcs*100):null;
   el.innerHTML='<dl class="kv"><dt>Hasil produksi hari ini</dt><dd>'+num(pT.pcs)+' pcs</dd>'
     +'<dt>'+(pY&&pY.date===shiftDay(td,-1)?'Dibanding kemarin':'Dibanding '+tglShort(pY?pY.date:td))+'</dt><dd>'+(d==null?'Belum ada pembanding':(d>=0?'Naik ':'Turun ')+Math.abs(d).toLocaleString('id-ID',{maximumFractionDigits:1})+'%')+'</dd>'
-    +'<dt>Biaya per 1.000 pcs</dt><dd>'+(per==null?('— (baru '+rowsT.length+' dari '+DATA.meters.length+' meter tercatat hari ini)'):rp(per))+'</dd></dl>';
+    +'<dt>Biaya per 1.000 pcs</dt><dd>'+(per==null?('— (meter aliran + LPG belum lengkap hari ini; Solar tidak menggugurkan)'):rp(per))+'</dd></dl>';
 }
-var REPORT7=[],histLimit={u:6,p:20,s:20};
-function renderReport7(){
-  var days=last7Dates();
-  REPORT7=days.map(function(dt){
-    var rows=DATA.utility.filter(function(x){return x.date===dt});
-    var cost=rows.length?rows.reduce(function(a,x){return a+effCost(x)},0):null;
-    var poc=DATA.poc.filter(function(x){return x.date===dt})[0];
-    return{date:dt,cost:cost,pcs:poc?poc.pcs:null};
-  });
-  var tercatat=REPORT7.filter(function(r){return r.cost!=null}).length;
-  var totCost=REPORT7.reduce(function(a,r){return a+(r.cost||0)},0);
-  var totPcs=REPORT7.reduce(function(a,r){return a+(r.pcs||0)},0);
-  var totIssue=pendingList().reduce(function(a,x){return a+x.amount},0);
-  $('repTitle').textContent='Biaya per hari, 7 hari ('+rentangLabel(days[0],days[6])+')';
-  $('reportSummary').innerHTML='<dl class="kv"><dt>Total biaya utility 7 hari</dt><dd>'+rp(totCost)+' ('+tercatat+' dari 7 hari tercatat)</dd>'
-    +'<dt>Total POC 7 hari</dt><dd>'+num(totPcs)+' pcs</dd>'
-    +'<dt>Pemakaian menunggu</dt><dd>'+(totIssue?rp(totIssue):'Tidak ada')+'</dd></dl>';
-  $('reportTable').innerHTML='<div class="repwrap"><table class="rep"><thead><tr><th>Tanggal</th><th class="n">Biaya utility</th><th class="n">POC, pcs</th></tr></thead><tbody>'
-    +REPORT7.map(function(r){return'<tr><td>'+tglShort(r.date)+'</td><td class="n">'+(r.cost==null?'Belum diisi':rp(r.cost))+'</td><td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td></tr>'}).join('')
-    +'<tr class="total"><td>Total '+tercatat+' hari</td><td class="n">'+rp(totCost)+'</td><td class="n">'+num(totPcs)+'</td></tr>'
-    +'</tbody></table></div>';
-}
+var histLimit={u:6,p:20,s:20};
+function renderReport7(){ if(lapPayload)renderLapRincian(); }
 function issueStatusLabel(r){
   var label={PENDING:'Menunggu persetujuan',APPROVED:'Disetujui',REJECTED:'Ditolak'}[r.status];
   if(label){
@@ -5337,44 +5614,44 @@ $('importForm').addEventListener('submit',async function(ev){ev.preventDefault()
   }catch(e){
     if(e&&e.code==='PRATINJAU_KEDALUWARSA'){impPreviewData=null;showMsg('impMsg',humanErr(e),'warn');impDoPreview();return}
     showMsg('impMsg',humanErr(e),'err')}});
-/* --- Export laporan --- */
-var expPeriod='daily';
-function setPeriod(p){expPeriod=p;
-  $('perDaily').setAttribute('aria-pressed',String(p==='daily'));
-  $('perMonthly').setAttribute('aria-pressed',String(p==='monthly'));
-  $('expDateWrap').hidden=p!=='daily';$('expMonthWrap').hidden=p!=='monthly';hideMsg('expMsg')}
-$('perDaily').addEventListener('click',function(){setPeriod('daily');setUrlState('laporan',{periode:'harian'},true)});
-$('perMonthly').addEventListener('click',function(){setPeriod('monthly');setUrlState('laporan',{periode:'bulanan'},true)});
-async function exportReport(format,btn){
+/* --- Export laporan: bulanan = bulan yang sedang ditampilkan --- */
+async function exportReport(format,btn,period){
   hideMsg('expMsg');
-  var date=$('expDate').value,month=$('expMonth').value;
-  if(expPeriod==='daily'&&!date){showMsg('expMsg','Tanggal laporan wajib dipilih.','warn');return}
-  if(expPeriod==='monthly'&&!month){showMsg('expMsg','Bulan laporan wajib dipilih.','warn');return}
+  var date=$('expDate')?$('expDate').value:'';
+  var month=lapMonthSel||today().slice(0,7);
+  if(period==='daily'&&!date){showMsg('expMsg','Tanggal laporan wajib dipilih.','warn');return}
   var label={csv:'CSV',xlsx:'Excel',pdf:'PDF'}[format];
-  try{await busy('exp'+format,btn,'Menyiapkan…',async function(){
-    var qs='period='+expPeriod+'&format='+format+(expPeriod==='daily'?'&date='+date:'&month='+month);
+  try{await busy('exp'+format+period,btn,'Menyiapkan…',async function(){
+    var qs='period='+period+'&format='+format+(period==='daily'?'&date='+date:'&month='+month);
     var r=await fetch('/api/export/report?'+qs,{headers:{'Authorization':'Bearer '+T}});
     if(r.status===401)sessionExpired();
     if(!r.ok){var j=null;try{j=await r.json()}catch(e){}
       var er=new Error((j&&j.error)||('Laporan tidak bisa dibuat ('+r.status+')'));er.status=r.status;throw er}
-    var name=(expPeriod==='daily'?'laporan-harian-'+date:'laporan-bulanan-'+month)+'.'+format;
+    var name=(period==='daily'?'laporan-harian-'+date:'laporan-bulanan-'+month)+'.'+format;
     var cd=r.headers.get('content-disposition')||'',m=cd.match(/filename="?([^";]+)"?/);
     if(m)name=m[1];
     downloadBlob(await r.blob(),name);
     showMsg('expMsg','Laporan '+label+' terunduh: '+name+'.','ok');
   })}catch(e){showMsg('expMsg',featureMissing(e,'Unduh laporan '+label),'err')}
 }
-$('expCsv').addEventListener('click',function(){exportReport('csv',this)});
-$('expXlsx').addEventListener('click',function(){exportReport('xlsx',this)});
-$('expPdf').addEventListener('click',function(){exportReport('pdf',this)});
-function setPrintMeta(){$('printMeta').textContent='Dicetak '+tgl(today())+', '+(ME?roleName(ME.role):'')}
+$('expCsv').addEventListener('click',function(){exportReport('csv',this,'monthly')});
+$('expXlsx').addEventListener('click',function(){exportReport('xlsx',this,'monthly')});
+$('expPdf').addEventListener('click',function(){exportReport('pdf',this,'monthly')});
+$('expDailyCsv').addEventListener('click',function(){exportReport('csv',this,'daily')});
+$('expDailyXlsx').addEventListener('click',function(){exportReport('xlsx',this,'daily')});
+$('expDailyPdf').addEventListener('click',function(){exportReport('pdf',this,'daily')});
+function setPrintMeta(){
+  var el=$('printMeta');if(!el)return;
+  var txt='Dicetak '+tgl(today())+', '+(ME?roleName(ME.role):'');
+  if(lapPayload)txt+=' · '+(lapPayload.basis_label||'')+' '+((lapPayload.completeness||{}).strip||'');
+  el.textContent=txt;
+}
 $('printBtn').addEventListener('click',function(){setPrintMeta();window.print()});
 window.addEventListener('beforeprint',setPrintMeta);
 
 enhanceDateTime();
 ['udate','pdate','rdate','expDate','siDate','issueDate'].forEach(function(id){if($(id)){$(id).value=today();$(id).max=today()}});
 stampUTime();
-$('expMonth').value=today().slice(0,7);$('expMonth').max=today().slice(0,7);
 restoreDraft();pocValidate();buildNav();
 if(T&&ME){ME.must_change=false;
   {setLoggedIn(true);go((location.hash||'#beranda').slice(1),false);
@@ -5406,8 +5683,6 @@ Array.prototype.forEach.call(document.querySelectorAll('#calFilter button'),func
     setUrlState('kalibrasi',{filter:calFilter},true);renderCalibration()})});
 if($('expDate'))$('expDate').addEventListener('change',function(){
   setUrlState('laporan',{tanggal:$('expDate').value||null},true)});
-if($('expMonth'))$('expMonth').addEventListener('change',function(){
-  setUrlState('laporan',{bulan:$('expMonth').value||null},true)});
 if($('pdate'))$('pdate').addEventListener('change',function(){
   setUrlState('poc',{tanggal:$('pdate').value===today()?null:$('pdate').value},true)});
 var popKind='',popTrigger=null;
@@ -5517,7 +5792,7 @@ function openProfile(trigger){
     +'<p class="hint">Otomatis mengikuti tema perangkat. Pilihan tersimpan di perangkat ini.</p></div>'
     +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
     +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
-    +'<p class="sub mt8">ESS v1.10.0</p>','profile',trigger||$('navProfile')))return;
+    +'<p class="sub mt8">ESS v1.11.0</p>','profile',trigger||$('navProfile')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
@@ -5770,39 +6045,7 @@ function renderAlertPage(){
   Array.prototype.forEach.call(el.querySelectorAll('[data-go]'),function(b){
     b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
 }
-function renderRepSections(){
-  var pocEl=$('repPocTable');
-  if(pocEl){
-    var days=[];for(var i=13;i>=0;i--)days.push(shiftDay(today(),-i));
-    var rows=days.map(function(dt){
-      var poc=DATA.poc.filter(function(x){return x.date===dt})[0];
-      var urows=DATA.utility.filter(function(x){return x.date===dt});
-      var cost=urows.length?urows.reduce(function(a,x){return a+effCost(x)},0):null;
-      var nMeter={};urows.forEach(function(x){nMeter[x.meter_id]=1});
-      var ratio=poc&&poc.pcs>0&&Object.keys(nMeter).length>=5?cost/(poc.pcs/1000):null;
-      return{date:dt,pcs:poc?poc.pcs:null,cost:cost,ratio:ratio};
-    });
-    var rentangPoc=rentangLabel(days[0],days[days.length-1]);
-    pocEl.innerHTML='<h3>POC 14 hari ('+rentangPoc+')</h3><div class="repwrap"><table class="rep"><caption class="sr-only">POC 14 hari ('+rentangPoc+')</caption><thead><tr><th>Tanggal</th><th class="n">POC, pcs</th><th class="n">Biaya utility</th><th class="n">Rp/1.000 pcs</th></tr></thead><tbody>'
-      +rows.map(function(r){return'<tr><td>'+tglShort(r.date)+'</td><td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td><td class="n">'+(r.cost==null?'Belum diisi':rp(r.cost))+'</td><td class="n">'+(r.ratio==null?'—':rp(r.ratio))+'</td></tr>'}).join('')
-      +'</tbody></table></div><p class="caption">Rasio hanya dihitung pada hari POC dan kelima meter lengkap, sebabnya itu sebagian baris bertanda —.</p>';
-  }
-  var month=today().slice(0,7);
-  var appr=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
-  var pend=pendingList();
-  sumTiles($('repSpareSum'),[['Disetujui bulan ini',rp(appr.reduce(function(a,x){return a+x.amount},0)),appr.length+' pemakaian'],
-    ['Menunggu',num(pend.length),rp(pend.reduce(function(a,x){return a+x.amount},0))],
-    ['Stok habis',num(stockStats().empty),'dari '+num(stockStats().total)+' material aktif'],
-    ['Nilai stok',rp(stockStats().value),stockValueSub(stockStats())]]);
-  var list=$('repSpareList');
-  if(list){
-    var recent=DATA.issues.slice().sort(function(a,b){
-      return a.date===b.date?b.id-a.id:(a.date<b.date?1:-1)}).slice(0,10);
-    list.innerHTML=recent.length?recent.map(issueRowHtml).join('')
-      :'<p class="empty">Belum ada pemakaian tercatat.</p>';
-    bindIssueButtons(list);
-  }
-}
+function renderRepSections(){ if(lapPayload)renderLapRincian(); else renderRoleHome(); }
 
 /* Impor stok tim sparepart: pratinjau server -> Siap/Duplikat/Ditolak -> konfirmasi token */
 var stockCsvText='',stockPreviewToken='';
@@ -5965,14 +6208,13 @@ Array.prototype.forEach.call(document.querySelectorAll('#freqRange button'),func
   b.addEventListener('click',function(){freqDays=+b.getAttribute('data-days');
     Array.prototype.forEach.call(document.querySelectorAll('#freqRange button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
     renderFreq()})});
-Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(b){
-  b.addEventListener('click',function(){
-    Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
-    ['ringkasan','utility','poc','sparepart'].forEach(function(k){
-      var el=$('repPanel-'+k);if(el)el.hidden=k!==b.getAttribute('data-rep')});
-    setUrlState('laporan',{tab:b.getAttribute('data-rep')},true);
-    renderRepSections();
-  })});
+Array.prototype.forEach.call(document.querySelectorAll('#rincianTabs button'),function(b){
+  b.addEventListener('click',function(){setRincian(b.getAttribute('data-rincian'),true)})});
+if($('lapMonth'))$('lapMonth').addEventListener('change',function(){
+  lapMonthSel=$('lapMonth').value||today().slice(0,7);lapDirty=true;
+  setUrlState('laporan',{bulan:lapMonthSel===today().slice(0,7)?null:lapMonthSel},true);
+  renderRoleHome();
+});
 
 
 
@@ -7162,142 +7404,521 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 		summary["sparepart_approved_cost"] = round(sp)
 		return title, rows, summary, ""
 	}
-	// monthly, key YYYY-MM — Fase 2 M2 basis setara tanggal yang sama.
+	// monthly, key YYYY-MM — Laporan gaya ORS v1.11.0: satu periode mengikat
+	// narasi, angka utama, komposisi, kelengkapan, tren, sparepart, ekspor.
+	// Bulan berjalan: basis efektif 1..hari lengkap terakhir tercatat
+	// (meter aliran + LPG) vs tanggal sama bulan lalu. Bulan lampau: bulan
+	// penuh vs bulan penuh sebelumnya. Solar tidak menggugurkan hari rasio.
 	start, end, prev := monthRange(key)
 	if start == "" {
 		return "", nil, nil, "bulan tidak valid, gunakan format YYYY-MM"
 	}
-	basis := basisBulan(key)
-	ps, pe, _ := monthRange(prev)
-	title = "Laporan Bulanan ESS " + key
-	rows = [][]string{{"Meter", "Satuan", "Total pemakaian", "Total (kg)", "Total (MMBtu)", "Hari tercatat", "Biaya",
-		fmt.Sprintf("Biaya bulan lalu (tgl 1–%d)", basis.Days), "Perubahan % (basis setara)"}}
-	rows = append(rows, []string{"Basis perbandingan", basis.Label, "", "", "", "", "", "", ""})
-	curRange := map[int]float64{}
-	curRangeTotal := 0.0
-	for _, a := range aggregate(basis.CurrentFrom, basis.CurrentTo, "", "") {
-		curRange[a.Meter.ID] = a.Cost
-		curRangeTotal += a.Cost
+	today := todayWITA()
+	isCurrent := key == today[:7]
+	isPast := key < today[:7]
+	displayEnd := end
+	if isCurrent && today < end {
+		displayEnd = today
 	}
-	fullPrevTotal := 0.0
-	for _, a := range aggregate(ps, pe, "", "") {
-		fullPrevTotal += a.Cost
+	if key > today[:7] {
+		displayEnd = start
 	}
-	total, prevTotal, unknown := 0.0, 0.0, false
-	perMeter := []map[string]any{}
-	for _, a := range aggregate(start, end, basis.PreviousFrom, basis.PreviousTo) {
-		kg, mmbtu := "", ""
-		if a.HasKg {
-			kg = fmtNum(a.UsageKg)
+	dayMeters := map[string]map[int]bool{}
+	dayCost := map[string]float64{}
+	for _, r := range store.Readings {
+		if dayMeters[r.Date] == nil {
+			dayMeters[r.Date] = map[int]bool{}
 		}
-		if a.Meter.ID == 2 {
-			mmbtu = fmtNum(a.UsageMmbtu)
+		dayMeters[r.Date][r.MeterID] = true
+		dayCost[r.Date] += costVal(r)
+	}
+	completeDay := func(d string) bool {
+		m := dayMeters[d]
+		return m[1] && m[2] && m[4] && m[5]
+	}
+	effDay := 0
+	if isPast {
+		effDay = lastDayOf(key)
+	} else {
+		for d := start; d <= displayEnd; {
+			if completeDay(d) {
+				effDay, _ = strconv.Atoi(d[8:10])
+			}
+			t, _ := time.Parse("2006-01-02", d)
+			d = t.AddDate(0, 0, 1).Format("2006-01-02")
 		}
-		cost := fmtRp(a.Cost)
-		if !a.CostKnown {
-			cost = "belum bisa dihitung penuh"
-			unknown = true
+	}
+	curTo := displayEnd
+	if effDay > 0 {
+		curTo = fmt.Sprintf("%s-%02d", key, effDay)
+	}
+	prevStart, prevEndFull, _ := monthRange(prev)
+	prevTo := prevEndFull
+	if !isPast {
+		pd := effDay
+		if pd == 0 {
+			pd, _ = strconv.Atoi(displayEnd[8:10])
 		}
-		deltaVal := deltaPct(curRange[a.Meter.ID], a.PrevCost)
-		delta := ""
-		if deltaVal != nil {
-			delta = fmtNum(*deltaVal) + "%"
+		if pd > lastDayOf(prev) {
+			pd = lastDayOf(prev)
 		}
-		rows = append(rows, []string{meterLabelOf(a.Meter.ID), satuanTampilGo(a.Meter.Unit), fmtNum(a.Usage * multOf(a.Meter, nil)), kg, mmbtu,
-			strconv.Itoa(a.Days), cost, fmtRp(a.PrevCost), delta})
+		prevTo = fmt.Sprintf("%s-%02d", prev, pd)
+	}
+	nBasis := effDay
+	if nBasis == 0 {
+		nBasis, _ = strconv.Atoi(displayEnd[8:10])
+	}
+	basisLabel := ""
+	if isPast {
+		basisLabel = fmt.Sprintf("Dibandingkan %s (bulan penuh) vs %s (bulan penuh).",
+			monthLabelID(key), monthLabelID(prev))
+	} else {
+		basisLabel = fmt.Sprintf("Dibandingkan periode yang sama, tanggal 1–%d vs tanggal 1–%d %s.",
+			nBasis, nBasis, monthLabelID(prev))
+	}
+	basis := compareBasis{CurrentFrom: start, CurrentTo: curTo,
+		PreviousFrom: prevStart, PreviousTo: prevTo, Days: nBasis,
+		Partial: isCurrent, Label: basisLabel}
+	title = "Laporan Bulanan ESS " + monthLabelID(key)
+
+	aggs := aggregate(start, curTo, prevStart, prevTo)
+	total, prevTotal := 0.0, 0.0
+	for _, a := range aggs {
 		total += a.Cost
 		prevTotal += a.PrevCost
-		perMeter = append(perMeter, map[string]any{"meter_id": a.Meter.ID, "name": meterLabelOf(a.Meter.ID),
-			"usage": round(a.Usage * multOf(a.Meter, nil)), "usage_kg": round(a.UsageKg), "usage_mmbtu": round(a.UsageMmbtu), "days": a.Days,
-			"cost": round(a.Cost), "cost_known": a.CostKnown, "prev_month_cost": round(a.PrevCost),
-			"prev_month_same_period_cost": round(a.PrevCost), "prev_days": a.PrevDays, "delta_pct": deltaVal})
 	}
-	totalDelta := deltaPct(curRangeTotal, prevTotal)
-	totalDeltaStr := ""
-	if totalDelta != nil {
-		totalDeltaStr = fmtNum(*totalDelta) + "%"
-	}
-	rows = append(rows, []string{"Total biaya utility", "", "", "", "", "", fmtRp(total), fmtRp(prevTotal), totalDeltaStr})
-	// Tren harian: hari kosong belum diisi (null), bukan Rp0; berhenti hari ini.
-	rows = append(rows, []string{"Tren biaya harian", "Tanggal", "Biaya utility", "", "", "", "", "", ""})
-	trend := []map[string]any{}
-	trendEnd := end
-	if key == todayWITA()[:7] && todayWITA() < trendEnd {
-		trendEnd = todayWITA()
-	}
-	for d := start; d <= trendEnd; {
-		c, n := 0.0, 0
-		seen := map[int]bool{}
-		for _, r := range store.Readings {
-			if r.Date == d {
-				c += costVal(r)
-				if !seen[r.MeterID] {
-					seen[r.MeterID] = true
-					n++
-				}
-			}
+	// Kelengkapan dalam basis 1..nBasis; POC dihitung s.d. displayEnd agar
+	// kelebihan hari POC terlihat di strip (mis. POC 11 dari 10 hari).
+	utilDays, pocDays, solarDays := 0, 0, 0
+	for d := start; d <= curTo; {
+		if completeDay(d) {
+			utilDays++
 		}
-		if n == 0 {
-			rows = append(rows, []string{"", d, "Belum diisi", "", "", "", "", "", ""})
-			trend = append(trend, map[string]any{"date": d, "cost": nil, "has_data": false,
-				"meters_recorded": 0, "status": "belum_diisi"})
-		} else {
-			rows = append(rows, []string{"", d, fmtRp(c), "", "", "", "", "", ""})
-			trend = append(trend, map[string]any{"date": d, "cost": round(c), "has_data": true,
-				"meters_recorded": n, "status": "tercatat"})
+		if dayMeters[d][3] {
+			solarDays++
 		}
 		t, _ := time.Parse("2006-01-02", d)
 		d = t.AddDate(0, 0, 1).Format("2006-01-02")
 	}
-	pocTotal, pocDays := 0, 0
+	pocMonthTotal := 0
 	for _, p := range store.POCs {
-		if p.Date >= start && p.Date <= end {
-			pocTotal += p.PCS
+		if p.Date >= start && p.Date <= displayEnd {
 			pocDays++
+			pocMonthTotal += p.PCS
 		}
 	}
-	sp := 0.0
-	for _, is := range store.Issues {
-		if is.Date >= start && is.Date <= end && is.Status == "APPROVED" {
-			sp += is.Amount
-		}
+	meterDays := map[int]int{}
+	for _, a := range aggs {
+		meterDays[a.Meter.ID] = a.Days
 	}
-	rows = append(rows, []string{"POC total", "pcs", fmtNum(float64(pocTotal)), "", "", strconv.Itoa(pocDays), "", "", ""})
-	rows = append(rows, []string{"Pemakaian disetujui", "", "", "", "", "", fmtRp(sp), "", ""})
-	// Biaya/1.000 pcs basis hari lengkap yang sama, pembanding setara.
-	rCost, rPcs, rDays, rFirst, rLast := ratioPer1000(start, end)
+	// Rasio + POC irisan hari lengkap yang sama.
+	rCost, rPcs, rDays, rFirst, rLast, solarMissing := ratioPer1000Basis(start, curTo)
+	pCost, pPcs, pDays, _, _, _ := ratioPer1000Basis(prevStart, prevTo)
 	var ratioVal, ratioPrevVal any
 	if rPcs > 0 {
 		ratioVal = round(rCost / (float64(rPcs) / 1000))
 	}
-	pCost, pPcs, pDays, _, _ := ratioPer1000(basis.PreviousFrom, basis.PreviousTo)
 	if pPcs > 0 {
 		ratioPrevVal = round(pCost / (float64(pPcs) / 1000))
 	}
-	ratioLabel := fmt.Sprintf("%d hari lengkap (5 meter + POC)", rDays)
+	totalDelta := deltaPct(total, prevTotal)
+	pocDelta := deltaPct(float64(rPcs), float64(pPcs))
+	var ratioDelta *float64
+	if ratioVal != nil && ratioPrevVal != nil {
+		ratioDelta = deltaPct(ratioVal.(float64), ratioPrevVal.(float64))
+	}
+	// Penggerak terbesar = selisih rupiah absolut terbesar vs basis setara.
+	type penggerak struct {
+		ID    int
+		Name  string
+		Delta float64
+	}
+	var driver *penggerak
+	for _, a := range aggs {
+		d := a.Cost - a.PrevCost
+		if driver == nil || math.Abs(d) > math.Abs(driver.Delta) {
+			driver = &penggerak{a.Meter.ID, meterLabelOf(a.Meter.ID), round(d)}
+		}
+	}
+	// Anomali LPG basis pembanding: 2 hari pertama jauh di bawah pola.
+	anomalyNote := ""
+	{
+		var first2, rest []float64
+		for _, r := range store.Readings {
+			if r.MeterID != 2 || r.Date < prevStart || r.Date > prevTo {
+				continue
+			}
+			kg := r.Usage
+			if r.UsageKg != nil {
+				kg = *r.UsageKg
+			}
+			if r.Date <= prev+"-02" {
+				first2 = append(first2, kg)
+			} else {
+				rest = append(rest, kg)
+			}
+		}
+		if len(first2) == 2 && len(rest) >= 5 {
+			avg := func(xs []float64) float64 {
+				s := 0.0
+				for _, x := range xs {
+					s += x
+				}
+				return s / float64(len(xs))
+			}
+			if avg(rest) > 0 && avg(first2) < 0.35*avg(rest) {
+				anomalyNote = fmt.Sprintf("Catatan: pemakaian LPG 1–2 %s tercatat jauh di bawah pola harian; perbandingan bulan ini ikut terpengaruh.", monthLabelID(prev))
+			}
+		}
+	}
+	// Narasi bacaan Dept Head: simpulan dulu, penggerak disebut.
+	narrative := ""
+	hasData := total > 0 || rPcs > 0 || pocMonthTotal > 0
+	switch {
+	case !hasData:
+		narrative = fmt.Sprintf("Belum ada data tercatat pada %s. Laporan terisi setelah input utility dan POC hari pertama.", monthLabelID(key))
+	case ratioVal != nil && ratioDelta == nil && rDays >= 3:
+		narrative = fmt.Sprintf("Belum ada pembanding %s, jadi perubahan %s belum bisa dihitung. Angka di bawah adalah total tercatat %d hari lengkap.",
+			monthLabelID(prev), monthLabelID(key), rDays)
+	case rDays < 3 || ratioVal == nil || ratioDelta == nil:
+		narrative = fmt.Sprintf("Data %s baru tercatat %d hari lengkap, belum cukup untuk dibandingkan dengan %s. Angka di bawah adalah total tercatat.",
+			monthLabelID(key), rDays, monthLabelID(prev))
+	default:
+		sign := "+"
+		if driver.Delta < 0 {
+			sign = "−"
+		}
+		drv := fmt.Sprintf("penggerak terbesar %s (%s%s)", driver.Name, sign, rpSingkatID(driver.Delta))
+		if totalDelta != nil && pocDelta != nil && *totalDelta > 0 && *ratioDelta < 0 {
+			narrative = fmt.Sprintf("Biaya per 1.000 pcs %s menjadi %s. Total biaya utility %s, tetapi POC %s sehingga biaya per pcs turun; %s.",
+				deltaKataID(ratioDelta), fmtRp(ratioVal.(float64)), deltaKataID(totalDelta), deltaKataID(pocDelta), drv)
+		} else {
+			narrative = fmt.Sprintf("Biaya per 1.000 pcs %s menjadi %s. Total biaya utility %s dan POC %s; %s.",
+				deltaKataID(ratioDelta), fmtRp(ratioVal.(float64)), deltaKataID(totalDelta), deltaKataID(pocDelta), drv)
+		}
+	}
+	if anomalyNote != "" && hasData {
+		narrative += " " + anomalyNote
+	}
+	// Strip kelengkapan.
+	strip := ""
+	if utilDays >= nBasis && pocDays >= nBasis && solarDays >= nBasis {
+		strip = fmt.Sprintf("Data lengkap: utility dan POC tercatat %d dari %d hari.", nBasis, nBasis)
+	} else {
+		strip = fmt.Sprintf("Utility tercatat %d dari %d hari · POC %d dari %d hari", utilDays, nBasis, pocDays, nBasis)
+		for _, a := range aggs {
+			if a.Days < nBasis {
+				strip += fmt.Sprintf(" · %s baru tercatat %d dari %d hari — totalnya total tercatat, bukan pemakaian penuh",
+					meterLabelOf(a.Meter.ID), a.Days, nBasis)
+			}
+		}
+		strip += "."
+	}
+	// Komposisi urut biaya terbesar + pangsa + delta setara.
+	sortedAggs := append([]meterAgg{}, aggs...)
+	sort.Slice(sortedAggs, func(i, j int) bool { return sortedAggs[i].Cost > sortedAggs[j].Cost })
+	perMeter := []map[string]any{}
+	for _, a := range sortedAggs {
+		usage := a.Usage
+		if a.Meter.ID == 2 && a.HasKg {
+			usage = a.UsageKg
+		} else if a.Meter.ID != 2 {
+			usage = a.Usage * multOf(a.Meter, nil)
+		}
+		share := 0.0
+		if total > 0 {
+			share = round(a.Cost / total * 100)
+		}
+		perMeter = append(perMeter, map[string]any{
+			"meter_id": a.Meter.ID, "name": meterLabelOf(a.Meter.ID),
+			"unit": satuanTampilGo(a.Meter.Unit), "usage": round(usage),
+			"usage_kg": round(a.UsageKg), "usage_mmbtu": round(a.UsageMmbtu),
+			"days": a.Days, "cost": round(a.Cost), "cost_known": a.CostKnown,
+			"share_pct": share, "prev_month_cost": round(a.PrevCost),
+			"prev_month_same_period_cost": round(a.PrevCost),
+			"prev_days": a.PrevDays, "delta_pct": deltaPct(a.Cost, a.PrevCost),
+			"delta_rp": round(a.Cost - a.PrevCost)})
+	}
+	// Tren + rincian harian bulan terpilih (1..displayEnd).
+	trend := []map[string]any{}
+	daily := []map[string]any{}
+	recordedDays := 0
+	recordedSum := 0.0
+	for d := start; d <= displayEnd; {
+		n := len(dayMeters[d])
+		var costAny any
+		status := "belum_diisi"
+		if n > 0 {
+			costAny = round(dayCost[d])
+			status = "tercatat"
+			recordedDays++
+			recordedSum += dayCost[d]
+		}
+		var pcsAny any
+		pcs := 0
+		for _, p := range store.POCs {
+			if p.Date == d {
+				pcs = p.PCS
+				pcsAny = p.PCS
+			}
+		}
+		var ratioDay any
+		if pcs > 0 && completeDay(d) {
+			ratioDay = round(dayCost[d] / (float64(pcs) / 1000))
+		}
+		metersDay := map[string]any{}
+		for _, m := range enrichedMeters() {
+			var found *Reading
+			for i := range store.Readings {
+				if store.Readings[i].MeterID == m.ID && store.Readings[i].Date == d {
+					found = &store.Readings[i]
+				}
+			}
+			if found == nil {
+				metersDay[strconv.Itoa(m.ID)] = nil
+				continue
+			}
+			usage := found.Usage
+			if m.ID == 2 && found.UsageKg != nil {
+				usage = *found.UsageKg
+			} else if m.ID != 2 {
+				usage = found.Usage * multOf(m, found)
+			}
+			metersDay[strconv.Itoa(m.ID)] = map[string]any{
+				"usage": round(usage), "unit": satuanTampilGo(m.Unit),
+				"cost": round(costVal(*found))}
+		}
+		trend = append(trend, map[string]any{"date": d, "cost": costAny,
+			"has_data": n > 0, "meters_recorded": n, "status": status,
+			"complete": completeDay(d), "poc": pcsAny, "cost_per_1000pcs": ratioDay})
+		daily = append(daily, map[string]any{"date": d, "cost": costAny,
+			"meters_recorded": n, "complete": completeDay(d),
+			"poc": pcsAny, "cost_per_1000pcs": ratioDay, "meters": metersDay})
+		t, _ := time.Parse("2006-01-02", d)
+		d = t.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+	// Sparepart bulan terpilih + anggaran + peringkat + stok.
+	sp, spCount, spUnknown, pendAmtMonth, pendCountMonth := 0.0, 0, 0, 0.0, 0
+	type spAgg struct {
+		Name string
+		Qty  float64
+		Unit string
+		Amt  float64
+	}
+	spBy := map[string]*spAgg{}
+	for _, is := range store.Issues {
+		if is.Date < start || is.Date > end {
+			continue
+		}
+		if is.Status == "APPROVED" {
+			sp += is.Amount
+			spCount++
+			if !is.AmountKnown {
+				spUnknown++
+			}
+			name := is.Material
+			unit := ""
+			for _, m := range store.Materials {
+				if m.ID == is.MaterialID {
+					if name == "" {
+						name = m.Name
+					}
+					unit = satuanTampilGo(m.Unit)
+				}
+			}
+			if name == "" {
+				name = fmt.Sprintf("Material %d", is.MaterialID)
+			}
+			a := spBy[name]
+			if a == nil {
+				a = &spAgg{Name: name, Unit: unit}
+				spBy[name] = a
+			}
+			a.Qty += is.Qty
+			a.Amt += is.Amount
+		}
+		if is.Status == "PENDING" {
+			pendAmtMonth += is.Amount
+			pendCountMonth++
+		}
+	}
+	topSp := []map[string]any{}
+	{
+		var list []*spAgg
+		for _, a := range spBy {
+			list = append(list, a)
+		}
+		sort.Slice(list, func(i, j int) bool { return list[i].Amt > list[j].Amt })
+		for i, a := range list {
+			if i >= 5 {
+				break
+			}
+			share := 0.0
+			if sp > 0 {
+				share = round(a.Amt / sp * 100)
+			}
+			topSp = append(topSp, map[string]any{"rank": i + 1, "name": namaTampilGo(a.Name),
+				"qty": round(a.Qty), "unit": a.Unit, "amount": round(a.Amt), "share_pct": share})
+		}
+	}
+	active, belumHarga, included := 0, 0, 0
+	stockValue := 0.0
+	for _, m := range store.Materials {
+		if m.Inactive {
+			continue
+		}
+		active++
+		if !priceValid(m) {
+			belumHarga++
+		}
+		if m.Stock > 0 && priceValid(m) {
+			stockValue += m.Stock * m.LastPrice
+			included++
+		}
+	}
+	// Catatan tarif berubah dalam periode.
+	tariffNotes := []string{}
+	for _, e := range store.Config.TariffHistory {
+		if e.EffectiveFrom >= start && e.EffectiveFrom <= displayEnd {
+			tariffNotes = append(tariffNotes, fmt.Sprintf("Tarif %s berubah menjadi %s mulai %s; hari sebelum tanggal itu memakai tarif sebelumnya.",
+				meterLabelOf(e.MeterID), fmtRp(e.Tariff), e.EffectiveFrom))
+		}
+	}
+	ratioLabel := fmt.Sprintf("%d hari lengkap (meter aliran + LPG + POC; Solar tidak menggugurkan)", rDays)
 	if rDays == 1 {
 		ratioLabel += " — belum mewakili bulan"
 	} else if rDays > 1 {
 		ratioLabel += fmt.Sprintf(", tanggal %s–%s", rFirst, rLast)
 	}
+	// Baris ekspor = urutan layar. Hari kosong = sel kosong (CSV/XLSX);
+	// PDF mengubahnya menjadi "belum diisi" di handler ekspor.
+	rows = [][]string{
+		{"Basis perbandingan", basisLabel},
+		{"Bacaan", narrative},
+		{"Kelengkapan", strip},
+		{"Biaya per 1.000 pcs", func() string {
+			if ratioVal == nil {
+				return "belum bisa dihitung"
+			}
+			return fmtRp(ratioVal.(float64))
+		}(), deltaKataID(ratioDelta), ratioLabel},
+		{"Total biaya utility tercatat", fmtRp(total), deltaKataID(totalDelta)},
+		{"POC basis irisan (pcs)", fmtNum(float64(rPcs)), deltaKataID(pocDelta)},
+		{},
+		{"Komposisi biaya per meter", "Pemakaian", "Satuan", "Biaya", "Pangsa", "Hari tercatat", "Biaya pembanding", "Perubahan (basis setara)"},
+	}
+	for _, m := range perMeter {
+		usageTxt := fmtNum(m["usage"].(float64))
+		if m["meter_id"].(int) == 2 {
+			usageTxt += fmt.Sprintf(" kg · %s Mmbtu", fmtNum(m["usage_mmbtu"].(float64)))
+		}
+		dTxt := ""
+		if d, ok := m["delta_pct"].(*float64); ok && d != nil {
+			dTxt = deltaKataID(d)
+		}
+		rows = append(rows, []string{m["name"].(string), usageTxt, m["unit"].(string),
+			fmtRp(m["cost"].(float64)), pct1ID(m["share_pct"].(float64)),
+			fmt.Sprintf("%d dari %d hari", m["days"].(int), nBasis),
+			fmtRp(m["prev_month_cost"].(float64)), dTxt})
+	}
+	for _, note := range tariffNotes {
+		rows = append(rows, []string{"Catatan tarif", note})
+	}
+	rows = append(rows, []string{}, []string{"Biaya utility per hari", "Tanggal", "Biaya utility", "POC (pcs)", "Rp/1.000 pcs"})
+	for _, t := range trend {
+		costTxt, pocTxt, ratioTxt := "", "", ""
+		if t["cost"] != nil {
+			costTxt = fmtRp(t["cost"].(float64))
+		}
+		if t["poc"] != nil {
+			pocTxt = fmtNum(float64(t["poc"].(int)))
+		}
+		if t["cost_per_1000pcs"] != nil {
+			ratioTxt = fmtRp(t["cost_per_1000pcs"].(float64))
+		}
+		rows = append(rows, []string{"", t["date"].(string), costTxt, pocTxt, ratioTxt})
+	}
+	budget := budgetView(key, sp, pendAmtMonth)
+	budgetTxt := "Anggaran bulanan belum diatur; angka di atas adalah total pemakaian disetujui."
+	if budget["monthly_budget"] != nil {
+		if budget["status"] == "melebihi" {
+			budgetTxt = fmt.Sprintf("Melewati anggaran sebesar %s dari %s.",
+				fmtRp(sp-budget["monthly_budget"].(float64)), fmtRp(budget["monthly_budget"].(float64)))
+		} else {
+			budgetTxt = fmt.Sprintf("Terpakai %s dari anggaran %s %s — sisa %s.",
+				pct1ID(budget["pct_used"].(float64)), monthLabelID(key),
+				fmtRp(budget["monthly_budget"].(float64)), fmtRp(budget["remaining"].(float64)))
+		}
+	}
+	rows = append(rows, []string{},
+		[]string{"Sparepart — pemakaian disetujui " + monthLabelID(key), fmtRp(sp), fmt.Sprintf("%d pemakaian", spCount)},
+		[]string{"Anggaran", budgetTxt})
+	for _, t := range topSp {
+		rows = append(rows, []string{fmt.Sprintf("%d. %s", t["rank"].(int), t["name"].(string)),
+			fmt.Sprintf("%s %s", fmtNum(t["qty"].(float64)), t["unit"].(string)),
+			fmtRp(t["amount"].(float64)), fmtNum(math.Round(t["share_pct"].(float64))) + "% dari total"})
+	}
+	rows = append(rows,
+		[]string{"Nilai stok", fmtRp(stockValue),
+			fmt.Sprintf("dari %d dari %d material aktif berharga valid; %d material harganya belum ditetapkan", included, active, belumHarga)},
+		[]string{"Pemakaian belum bernilai", fmt.Sprintf("%d pemakaian belum bernilai dan tidak masuk total di atas", spUnknown)})
+
+	summary["month"] = key
+	summary["month_label"] = monthLabelID(key)
+	summary["is_current_month"] = isCurrent
+	summary["display_from"] = start
+	summary["display_to"] = displayEnd
+	summary["basis_label"] = basisLabel
+	summary["narrative"] = narrative
+	summary["anomaly_note"] = anomalyNote
+	summary["completeness"] = map[string]any{
+		"basis_days": nBasis, "utility_days": utilDays, "poc_days": pocDays,
+		"solar_days": solarDays, "meter_days": meterDays, "strip": strip}
 	summary["total_utility_cost"] = round(total)
+	summary["total_utility_label"] = "Total biaya utility tercatat"
+	if utilDays >= nBasis && solarDays >= nBasis {
+		summary["total_utility_label"] = "Total biaya utility"
+	}
 	summary["prev_month_total_utility_cost"] = round(prevTotal)
 	summary["prev_month_same_period_total_utility_cost"] = round(prevTotal)
-	summary["prev_month_full_total_utility_cost"] = round(fullPrevTotal)
-	summary["current_range_total_utility_cost"] = round(curRangeTotal)
+	summary["current_range_total_utility_cost"] = round(total)
 	summary["compare_basis"] = basis
-	summary["comparison_label"] = basis.Label
+	summary["comparison_label"] = basisLabel
 	summary["delta_pct"] = totalDelta
+	summary["poc_basis_pcs"] = rPcs
+	summary["poc_prev_basis_pcs"] = pPcs
+	summary["poc_delta_pct"] = pocDelta
+	summary["poc_total_pcs"] = pocMonthTotal
 	summary["cost_per_1000pcs"] = ratioVal
 	summary["cost_per_1000pcs_prev_comparable"] = ratioPrevVal
-	summary["ratio_basis"] = map[string]any{"complete_days_only": true, "days_used": rDays,
-		"utility_cost": rCost, "poc_pcs": rPcs, "from": rFirst, "to": rLast, "label": ratioLabel,
-		"prev_days_used": pDays}
-	_ = unknown
+	summary["cost_per_1000pcs_delta_pct"] = ratioDelta
+	summary["ratio_basis"] = map[string]any{"complete_days_only": true,
+		"solar_not_required": true, "days_used": rDays,
+		"solar_missing_days": solarMissing,
+		"utility_cost": rCost, "poc_pcs": rPcs, "from": rFirst, "to": rLast,
+		"label": ratioLabel, "prev_days_used": pDays}
+	if driver != nil {
+		summary["driver"] = map[string]any{"meter_id": driver.ID,
+			"name": driver.Name, "delta_rp": driver.Delta}
+	}
 	summary["meters"] = perMeter
 	summary["trend_daily"] = trend
-	summary["poc_total_pcs"] = pocTotal
+	summary["daily_detail"] = daily
+	summary["trend_recorded_days"] = recordedDays
+	summary["trend_recorded_sum"] = round(recordedSum)
 	summary["sparepart_approved_cost"] = round(sp)
+	summary["sparepart_approved_count"] = spCount
+	summary["sparepart_amount_unknown_approved_month"] = spUnknown
+	summary["sparepart_pending_month_count"] = pendCountMonth
+	summary["sparepart_pending_month_amount"] = round(pendAmtMonth)
+	summary["sparepart_top"] = topSp
+	summary["sparepart_budget"] = budget
+	summary["sparepart_budget_text"] = budgetTxt
+	summary["stock_value"] = round(stockValue)
+	summary["stock_value_basis"] = map[string]any{"included_materials": included,
+		"active_materials": active, "excluded_price_unset": belumHarga,
+		"label": "hanya material aktif berstok positif dengan harga satuan valid"}
+	summary["tariff_notes"] = tariffNotes
 	return title, rows, summary, ""
 }
 func xmlEsc(s string) string {
@@ -8083,7 +8704,7 @@ func registerBackend(mux *http.ServeMux) {
 		if pPcs > 0 {
 			costPer1000Prev = round(pCost / (float64(pPcs) / 1000))
 		}
-		ratioLabel := fmt.Sprintf("%d hari lengkap (5 meter + POC)", rDays)
+		ratioLabel := fmt.Sprintf("%d hari lengkap (meter aliran + LPG + POC; Solar tidak menggugurkan)", rDays)
 		if rDays == 1 {
 			ratioLabel += " — belum mewakili bulan"
 		} else if rDays > 1 {
@@ -8434,7 +9055,10 @@ func registerBackend(mux *http.ServeMux) {
 			errJSON(w, 400, e)
 			return
 		}
-		fname := "laporan-" + period + "-" + key
+		fname := "laporan-bulanan-" + key
+		if period == "daily" {
+			fname = "laporan-harian-" + key
+		}
 		switch format {
 		case "csv":
 			var buf bytes.Buffer
@@ -8451,6 +9075,13 @@ func registerBackend(mux *http.ServeMux) {
 			w.Header().Set("Content-Disposition", "attachment; filename="+fname+".xlsx")
 			w.Write(xlsxBytes(title, rows))
 		case "pdf":
+			if period == "monthly" {
+				for i := range rows {
+					if len(rows[i]) >= 3 && rows[i][0] == "" && len(rows[i][1]) == 10 && rows[i][2] == "" {
+						rows[i][2] = "belum diisi"
+					}
+				}
+			}
 			w.Header().Set("Content-Type", "application/pdf")
 			w.Header().Set("Content-Disposition", "attachment; filename="+fname+".pdf")
 			w.Write(pdfBytes(title, rows))
@@ -8766,7 +9397,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.10.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.11.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -9965,7 +10596,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.10.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.11.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -10969,7 +11600,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.10.0 listening on", port)
+	fmt.Println("ESS Go v1.11.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
