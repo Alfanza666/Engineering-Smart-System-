@@ -912,7 +912,7 @@ func calcEx(meterID int, date string, value float64, reset *meterResetInput) (Re
 	}
 	for _, r := range store.Readings {
 		if r.MeterID == meterID && r.Date == date {
-			return Reading{}, fmt.Sprintf("%s tanggal %s sudah terisi (%s %s), jadi isian ini ditolak supaya tidak dobel. Salah angka? Koreksi di Riwayat Utility.", m.Name, date, fmtNum(r.Value), m.Unit)
+			return Reading{}, fmt.Sprintf("DUPLIKAT: %s tanggal %s sudah tercatat (angka %s %s). Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.", m.Name, date, fmtNum(r.Value), m.Unit)
 		}
 	}
 	if meterID == 2 || meterID == 3 {
@@ -1365,7 +1365,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.8.1">
+<meta name="ess-version" content="1.7.1">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -1416,18 +1416,18 @@ const htmlPage = `<!doctype html>
   --clay-sm:0 1px 2px rgba(16,24,40,.05);
   --clay-in:inset 0 0 0 1px var(--line);
   --clay-primary:none;
-  --chip-listrik:#FEF3C7; --chip-listrik-ink:#92400E;
-  --chip-air:#E0F2FE; --chip-air-ink:#075985;
-  --chip-gas:#FFEDD5; --chip-gas-ink:#9A3412;
-  --chip-solar:#E4F2E9; --chip-solar-ink:#0F6B3A;
+  --chip-listrik:#E3E9FA; --chip-listrik-ink:#00268C;
+  --chip-air:#E3E9FA; --chip-air-ink:#00268C;
+  --chip-gas:#E3E9FA; --chip-gas-ink:#00268C;
+  --chip-solar:#E3E9FA; --chip-solar-ink:#00268C;
   --chip-util:#E3E9FA; --chip-util-ink:#00268C;
-  --chip-tunggu:#FBF0D3; --chip-tunggu-ink:#92400E;
-  --chip-stok:#EDE9FE; --chip-stok-ink:#5B21B6;
-  --chip-poc:#DCF2E3; --chip-poc-ink:#0F6B3A;
-  --chip-warn:#FDEBC8; --chip-warn-ink:#92400E;
-  --chip-kritis:#FBECEA; --chip-kritis-ink:#B42318;
-  --chip-ok:#DDF0E4; --chip-ok-ink:#0F6B3A;
-  --chip-netral:#EEF2F7; --chip-netral-ink:#43536B;
+  --chip-tunggu:#E3E9FA; --chip-tunggu-ink:#00268C;
+  --chip-stok:#E3E9FA; --chip-stok-ink:#00268C;
+  --chip-poc:#E3E9FA; --chip-poc-ink:#00268C;
+  --chip-warn:#E3E9FA; --chip-warn-ink:#00268C;
+  --chip-kritis:#E3E9FA; --chip-kritis-ink:#00268C;
+  --chip-ok:#E3E9FA; --chip-ok-ink:#00268C;
+  --chip-netral:#E3E9FA; --chip-netral-ink:#00268C;
   color-scheme:light;
   --font-body:Inter,system-ui,-apple-system,Roboto,sans-serif;
   --font-display:"Space Grotesk",Inter,system-ui,sans-serif;
@@ -1446,18 +1446,18 @@ html[data-theme="dark"]{
   --clay:0 1px 2px rgba(0,0,0,.4);
   --clay-sm:0 1px 2px rgba(0,0,0,.35);
   --field-border:#5B6E8C;
-  --chip-listrik:#3A2F14; --chip-listrik-ink:#F2CE84;
-  --chip-air:#12314A; --chip-air-ink:#7DD3FC;
-  --chip-gas:#3D2417; --chip-gas-ink:#FDBA74;
-  --chip-solar:#123527; --chip-solar-ink:#8FE3B8;
+  --chip-listrik:#1D2C52; --chip-listrik-ink:#B9CBF7;
+  --chip-air:#1D2C52; --chip-air-ink:#B9CBF7;
+  --chip-gas:#1D2C52; --chip-gas-ink:#B9CBF7;
+  --chip-solar:#1D2C52; --chip-solar-ink:#B9CBF7;
   --chip-util:#1D2C52; --chip-util-ink:#B9CBF7;
-  --chip-tunggu:#332A12; --chip-tunggu-ink:#F2CE84;
-  --chip-stok:#2E2150; --chip-stok-ink:#C4B5FD;
-  --chip-poc:#10301F; --chip-poc-ink:#86EFAC;
-  --chip-warn:#3D3013; --chip-warn-ink:#F2CE84;
-  --chip-kritis:#3D1A17; --chip-kritis-ink:#FFB4AB;
-  --chip-ok:#0F2E20; --chip-ok-ink:#8FE3B8;
-  --chip-netral:#22304A; --chip-netral-ink:#C3D2E6;
+  --chip-tunggu:#1D2C52; --chip-tunggu-ink:#B9CBF7;
+  --chip-stok:#1D2C52; --chip-stok-ink:#B9CBF7;
+  --chip-poc:#1D2C52; --chip-poc-ink:#B9CBF7;
+  --chip-warn:#1D2C52; --chip-warn-ink:#B9CBF7;
+  --chip-kritis:#1D2C52; --chip-kritis-ink:#B9CBF7;
+  --chip-ok:#1D2C52; --chip-ok-ink:#B9CBF7;
+  --chip-netral:#1D2C52; --chip-netral-ink:#B9CBF7;
   color-scheme:dark;
 }
 html[data-theme="dark"] .login-logo{content:url(/assets/icons/logo-dark-360.png)}
@@ -1709,7 +1709,7 @@ dialog .sub{color:var(--muted);font-size:var(--t-sm);margin:0 0 var(--s-4)}
 .adminlinks span{color:var(--muted);font-size:var(--t-sm)}
 /* .ubox-sub didefinisikan di blok kotak utility Astra */
 .budgetbar{margin-top:var(--s-2)}
-table.rep td.wrap{white-space:normal;overflow-wrap:break-word}
+table.rep td.wrap{white-space:normal;overflow-wrap:anywhere}
 .printhead{display:none}
 .btn{white-space:nowrap}
 .row.userrow{flex-wrap:wrap}
@@ -2052,11 +2052,11 @@ html[data-theme="dark"] .kpi-ic.cat-solid{color:var(--primary-ink)}
 .alertrow b{font-size:var(--t-body);line-height:1.3}
 .alertrow .meta{font-size:var(--t-label);line-height:1.35}
 .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.kpi{padding:8px;row-gap:2px;border-radius:16px}
+.kpi{padding:8px;row-gap:2px;border-radius:16px;overflow-wrap:anywhere}
 .kpi .kpi-ic{width:28px;height:28px;border-radius:9px;margin-bottom:2px}
 .kpi .kpi-ic svg{width:16px;height:16px}
 .kpi-label{font-size:var(--t-label);line-height:1.25}
-.kpi-num{font-size:var(--t-num);line-height:1.2;white-space:nowrap}
+.kpi-num{font-size:var(--t-num);line-height:1.2;overflow-wrap:anywhere}
 .kpi-sub{font-size:var(--t-label);line-height:1.3;overflow-wrap:anywhere}
 @media(max-width:359px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1024px){.kpi{padding:12px}.kpi .kpi-ic{width:36px;height:36px}.kpi .kpi-ic svg{width:20px;height:20px}}
@@ -2072,7 +2072,7 @@ html[data-theme="dark"] .kpi-ic.cat-solid{color:var(--primary-ink)}
 .seg3{max-width:100%;flex-wrap:wrap;height:auto}
 .seg3 button{min-width:44px;padding:0 8px}
 .utilhead h2{overflow-wrap:anywhere}
-.cost-col .cl,.cost-col .cs{overflow-wrap:break-word}
+.cost-amt,.cost-amt2,.cost-col .cl,.cost-col .cs{overflow-wrap:anywhere}
 @media(max-width:430px){.utilhead .ttl .kpi-ic{display:none}.seg3 button{font-size:var(--t-label)}}
 /* Bilah aksi Input Utility tidak menimpa bantuan/field: ruang bawah form
    >= tinggi bilah + nav, dan bilah berhenti sebelum akhir form. */
@@ -2090,7 +2090,7 @@ html[data-theme="dark"] .kpi-ic.cat-solid{color:var(--primary-ink)}
 /* Teks root 200%: nav bawah membungkus, tidak bertumpuk/terpotong. */
 .bottomnav{height:auto;min-height:calc(64px + env(safe-area-inset-bottom))}
 .bottomnav button{min-height:56px;min-width:0}
-.bottomnav button span{line-height:1.15;text-align:center}
+.bottomnav button span{white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center}
 .bottomnav button.center .circ{flex:none}
 .bottomnav button.active{color:var(--heading)}
 .bottomnav button.center.active{color:var(--heading)}
@@ -2102,15 +2102,15 @@ html[data-theme="dark"] .kpi-ic.cat-solid{color:var(--primary-ink)}
 .subnav button{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;font-size:var(--t-sm);white-space:nowrap}
 .subnav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 -2px 0 var(--focus)}
 .segnav{margin-bottom:10px}
-.segnav button{white-space:nowrap}
+.segnav button{white-space:normal;overflow-wrap:anywhere}
 .sumtile{padding:9px 11px}
 .sumtile .v{font-size:var(--t-num)}
 /* Laporan ringkasan: tile kartu ber hierarki, bukan grid teks polos. */
 .ovgrid{gap:8px}
 .ovtile{background:var(--field);border:1px solid var(--line);border-radius:var(--r-tile);padding:10px 12px}
 .ovtile .l{font-size:var(--t-label);line-height:1.3}
-.ovtile .v{font-size:14px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
-.ovtile .s{font-size:var(--t-label);line-height:1.35}
+.ovtile .v{font-size:var(--t-num);line-height:1.25;overflow-wrap:anywhere}
+.ovtile .s{font-size:var(--t-label);line-height:1.35;overflow-wrap:anywhere}
 @media(max-width:430px){.ovgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Kalibrasi: nama data induk sebaris kecil, bukan baris derau tiap alat. */
 .meta .induk{color:var(--muted)}
@@ -2125,216 +2125,12 @@ input,select,textarea{max-width:100%}
 .segnav,.subnav{overflow-x:auto;max-width:100%;scrollbar-width:none}
 .segnav::-webkit-scrollbar,.subnav::-webkit-scrollbar{display:none}
 table.rep{min-width:0}
-.ovtile,.sumtile{min-width:0}
+.ovtile,.sumtile{min-width:0;overflow-wrap:anywhere}
 .segnav button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .shell>*{min-width:0}
 .screen.active{grid-template-columns:minmax(0,1fr)}
 body{overflow-x:visible}
 .topbar{position:sticky;top:0;z-index:20}
-
-/* ===== Redesign IA+visual v1.8.0 (ruling gerbang K1-K15) =====
-   Token Sari Roti: biru dasar/aksi, kuning perhatian+hari ini, merah bahaya.
-   Kartu berbobot: L1 hero, L2 standar, L3 ringkas, L4 baris. Ritme 8/24/32. */
-:root{--attention:#B45309;--attention-fill:#E9B44C;--attention-soft:#FBF0D3;
-  --danger-brand:#E30613;--t-hero-num:2.125rem;--t-page2:1.375rem}
-html[data-theme="dark"]{--attention:#F2CE84;--attention-soft:#3A2F14;--danger-brand:#FF8A80}
-.screen.active{gap:24px}
-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-.utilboxes{background:transparent;border:0;box-shadow:none;padding:0}
-.utilhead{flex-direction:column;align-items:stretch;gap:8px}
-.utilhead .seg3{width:100%}
-.utilhead .seg3 button{flex:1}
-.screen[data-screen="beranda"].active{gap:16px}
-.card{border-radius:16px}
-.herocard{border-radius:20px;padding:20px;border-left:3px solid var(--primary);
-  box-shadow:0 8px 24px rgba(0,38,140,.08)}
-html[data-theme="dark"] .herocard{box-shadow:none}
-.hero-label{font-size:var(--t-sm);color:var(--muted);font-weight:600;margin:0}
-.hero-num{font-size:var(--t-hero-num);font-weight:700;line-height:1.1;letter-spacing:-.02em;
-  font-variant-numeric:tabular-nums;margin:4px 0 2px;overflow-wrap:anywhere}
-.hero-num small{font-size:var(--t-num);color:var(--muted);font-weight:600;letter-spacing:0}
-.hero-sub{font-size:var(--t-sm);color:var(--muted);margin:0;line-height:1.5}
-.hero-act{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
-.hero-act .btn{flex:1 1 auto}
-.attnline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;
-  background:var(--attention-soft);color:var(--ink);border-radius:12px;padding:8px 12px;
-  font-size:var(--t-sm);font-weight:600;transition:transform 120ms}
-.attnline:active{transform:scale(.99)}
-.attnline .attn-ic{flex:none;display:grid;color:var(--attention)}
-.attnline .attn-ic svg{width:20px;height:20px}
-.attnline .attn-txt{flex:1;min-width:0;line-height:1.35}
-.attnline .chev{flex:none;display:grid;color:var(--muted)}
-.attnline .chev svg{width:20px;height:20px}
-.attnline.calm{background:var(--success-soft)}
-.attnline.calm .attn-ic{color:var(--success-ink)}
-.sumline{font-size:var(--t-sm);color:var(--muted);margin:0;line-height:1.55;font-variant-numeric:tabular-nums}
-.sumline b{color:var(--ink)}
-.ctxlink{font-size:var(--t-sm);color:var(--muted);margin:12px 0 0}
-.ctxlink .link{min-height:44px;padding:0 2px;color:var(--link)}
-.modnav{display:grid;gap:0;background:var(--card);border-radius:16px;padding:4px 16px;
-  box-shadow:var(--shadow-card)}
-html[data-theme="dark"] .modnav{border:1px solid var(--line)}
-.modnav .modrow{border-top:1px solid var(--line);border-radius:0;padding:10px 0;min-height:56px}
-.modnav .modrow:first-child{border-top:0}
-.modrow .moddesc{display:block;font-size:var(--t-sm);color:var(--muted);font-weight:400;line-height:1.4}
-.modrow .chev{flex:none;display:grid;color:var(--muted)}
-.modrow .chev svg{width:20px;height:20px}
-.modrow .modbadge{flex:none;background:var(--danger-brand);color:#fff;font-size:var(--t-label);
-  font-weight:700;border-radius:999px;padding:1px 8px}
-.modrow.logout{color:var(--danger-ink)}
-.sheet{max-height:88dvh;border-radius:20px 20px 0 0;overscroll-behavior:contain}
-.sheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;
-  background:var(--line);margin:0 auto 10px}
-.sheetwrap{background:rgba(11,18,32,.48)}
-.quickbtn .chev{flex:none;display:grid;color:var(--muted)}
-.quickbtn .chev svg{width:20px;height:20px}
-.alertrow .chev svg{width:20px;height:20px}
-.alertrow.danger{background:var(--danger-soft);border-radius:12px;padding-left:10px;padding-right:10px}
-.alertgroup{font-size:var(--t-title);font-weight:600;margin:0 0 4px}
-.iconbtn .dot{background:var(--danger-brand);color:#fff}
-.avatar span{background:var(--accent-soft);color:var(--accent-ink);border:1.5px solid var(--attention-fill)}
-.avatar:focus-visible{outline:none}
-.avatar:focus-visible span{outline:2px solid var(--focus);outline-offset:2px}
-.login-band{height:6px;border-radius:3px;background:var(--primary);margin-bottom:16px;position:relative}
-.login-band::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:3px;
-  border-radius:2px;background:var(--attention-fill)}
-.login-ctx{font-weight:600;color:var(--ink)}
-/* filter pil: target ketuk tiap pil >=48px (K12), semantik aria-pressed */
-.segnav{display:flex;gap:4px;background:var(--surface);border-radius:999px;padding:4px;overflow-x:auto;scrollbar-width:none}
-.segnav::-webkit-scrollbar{display:none}
-.segnav button{flex:1 0 auto;min-height:48px;padding:0 16px;border-radius:999px;font-weight:600;
-  font-size:var(--t-body);color:var(--muted);white-space:nowrap;transition:background-color 150ms,color 150ms}
-.segnav button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
-.seg3{height:auto;padding:4px;border-radius:999px}
-.seg3 button{min-height:48px;margin:0;padding:0 14px;border-radius:999px;font-size:var(--t-sm)}
-.seg3 button[aria-pressed="true"]{border:0}
-/* tabel laporan >=431px; <=430px daftar-kartu (spec v1.8.1 §1.2) */
-.meterrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.meterrow:first-child{border-top:0}
-.meterrow .m2{font-size:var(--t-sm);color:var(--muted)}
-.meterrow .mv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;flex:none}
-.chartdetail{min-height:48px;display:grid;align-content:center;padding:8px 12px;margin-top:8px;
-  background:var(--field);border-radius:12px;font-size:var(--t-body)}
-.chartdetail b{font-variant-numeric:tabular-nums}
-.chartdetail .cd-sub{font-size:var(--t-sm);color:var(--muted)}
-.chart svg:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
-.chart .slot{cursor:pointer}
-/* stok: baris ringkas L4 */
-#stockTable .row{contain-intrinsic-size:auto 64px;padding:10px 2px}
-#stockTable .amt{font-size:var(--t-num)}
-.ovgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media(max-width:420px){.ovgrid{grid-template-columns:1fr 1fr 1fr;gap:6px}}
-/* donut ramping hanya Laporan Sparepart (K1) */
-.costgrid{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}
-.ring{width:88px;height:88px}
-.cost-amt{font-size:1.25rem}
-.ringcap{display:block;font-size:var(--t-sm);text-align:left;margin:10px 0 0}
-.bottomnav button.flat{min-height:56px}
-@media(min-width:1024px){
-  .screen.active{max-width:880px}
-  .herocard{padding:24px}
-  .modnav{grid-template-columns:1fr 1fr;column-gap:24px}
-  .modnav .modrow:nth-child(2){border-top:0}
-}
-@media print{.attnline,.modnav,#expOpen{display:none!important}}
-
-/* ===== Perbaikan v1.8.1 (spec-perbaikan-v181): token/komponen dulu =====
-   Angka = satu unit tak terpisah (nowrap+tabular); yang dikorbankan format
-   ringkas/layout daftar-kartu, tidak pernah keutuhan token. Chip pastel =
-   identitas modul, warna jenuh = status. Kartu 3 bobot: hero berbayang
-   lembut, bagian berborder, baris daftar berpemisah. */
-:root{--r-card:16px}
-.card{border:1px solid var(--line);box-shadow:none;border-radius:16px}
-html[data-theme="dark"] .card{border:1px solid var(--line)}
-.herocard{border-left:3px solid var(--attention-fill);box-shadow:0 8px 24px rgba(0,38,140,.07)}
-html[data-theme="dark"] .herocard{box-shadow:none}
-.screen.active{gap:20px}
-.hero-num{font-size:clamp(24px,7.5vw,32px);white-space:nowrap;overflow-wrap:normal;word-break:normal}
-.kpi-num,.cost-amt,.cost-amt2,.ovtile .v,.sumtile .v,.row .amt,.mcard-big,.ubox-big,.meterrow .mv,.kv dd{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
-.kpi,.ovtile,.sumtile{overflow-wrap:normal}
-table.rep td,table.rep th{white-space:nowrap;overflow-wrap:normal;word-break:normal;padding:10px 8px}
-table.rep th{text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:12.5px;font-weight:600}
-table.rep td.wrap{white-space:normal;overflow-wrap:break-word}
-.repwrap{overflow-x:auto}
-.daylist{display:none}
-.dayrow{display:grid;grid-template-columns:minmax(72px,auto) 1fr;gap:2px 12px;padding:10px 2px;border-top:1px solid var(--line);min-height:56px;align-content:center}
-.dayrow:first-child{border-top:0}
-.dayrow .d1{font-weight:600;font-size:14px;white-space:nowrap}
-.dayrow .d2{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dayrow .v1{text-align:right;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dayrow .v2{text-align:right;color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dayrow.emptyrow{grid-template-columns:1fr;color:var(--muted);font-size:14px}
-.dotwarn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--attention-fill);margin-right:8px;flex:none}
-.daytotal{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--field);border-radius:12px;padding:12px;margin-top:8px;font-weight:600}
-.daytotal .num{font-weight:700;font-size:15px;white-space:nowrap}
-.daycap{font-size:12.5px;color:var(--muted);margin:0 0 4px}
-.chartlegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:0 0 8px;align-items:center}
-.chartlegend .dash{display:inline-block;width:16px;border-top:2px dashed var(--muted);vertical-align:middle;margin-right:6px}
-.chartlegend .goldsw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--attention-fill);vertical-align:middle;margin-right:6px}
-.chartlegend .reddash{display:inline-block;width:16px;border-top:2px dashed var(--danger);vertical-align:middle;margin-right:6px}
-.stockhead{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600;color:var(--muted);padding:8px 2px 4px}
-.row .amt.zero{color:var(--muted);font-weight:400}
-.row .amt .unit{font-size:12.5px;color:var(--muted);font-weight:500}
-.lowdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--attention-fill);margin-left:6px;vertical-align:middle}
-.morewrap{display:grid;gap:6px;justify-items:center;padding:12px 0 4px}
-.morewrap .meta{color:var(--muted);font-size:12.5px}
-.calgroup{font-size:13px;font-weight:600;margin:16px 0 4px;color:var(--ink)}
-.calgroup:first-child{margin-top:4px}
-.calgroup.late{color:var(--danger-ink)}
-.calrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 2px;border-top:1px solid var(--line);min-height:60px}
-.calrow.late{border-left:3px solid var(--danger-brand);padding-left:9px}
-.calrow .kpi-ic{width:36px;height:36px;border-radius:12px;margin:0}
-.calrow .kpi-ic svg{width:18px;height:18px}
-.calrow strong{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calrow .meta{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calrow .due{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;font-size:13.5px}
-.calrow .rel{display:block;text-align:right;color:var(--muted);font-size:12.5px;font-weight:400;white-space:nowrap}
-.calrow.late .rel{color:var(--danger-ink);font-weight:600}
-.bottomnav button span{white-space:nowrap;overflow-wrap:normal;word-break:normal}
-@media(max-width:430px){.bottomnav{grid-template-columns:.95fr 1.3fr .9fr .95fr .9fr;padding:0}
-  .reptable{display:none}.daylist{display:block}
-  .ovgrid{grid-template-columns:1fr 1fr}.ovtile:last-child{grid-column:span 2}
-  .costgrid{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "ring ring";gap:12px}
-  .costgrid .cost-col:first-child{grid-area:a}.costgrid .cost-col:last-child{grid-area:b}
-  .costgrid .ringwrap{grid-area:ring}
-  .cost-amt,.cost-amt2{font-size:18px}}
-.attnline .attn-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn:disabled{background:var(--surface);color:var(--muted);box-shadow:none;opacity:1;cursor:not-allowed}
-.btn{transition:background-color 150ms cubic-bezier(.23,1,.32,1),transform 150ms cubic-bezier(.23,1,.32,1)}
-.btn:not(:disabled):active{transform:scale(.96)}
-.totalbox{background:var(--field);color:var(--muted)}
-.totalbox.has{background:var(--success-soft);color:var(--success-ink)}
-.consumption{background:var(--field)}
-.modrow{min-height:64px}
-.modrow .kpi-ic,.quickbtn .kpi-ic,.pagehead-ttl .kpi-ic{width:40px;height:40px;border-radius:12px;margin:0}
-.modrow .kpi-ic svg,.quickbtn .kpi-ic svg,.pagehead-ttl .kpi-ic svg{width:20px;height:20px}
-.kpi-ic svg{stroke-width:1.8}
-.ubox{min-height:0;padding:14px;border-radius:16px;background:var(--card);box-shadow:none}
-.ubox .kpi-ic{width:40px;height:40px;border-radius:12px;margin:0}
-.ubox .kpi-ic svg{width:20px;height:20px}
-.ubox-name{font-size:13px;font-weight:600;white-space:normal}
-.ubox-big{font-size:22px;font-weight:700;min-height:0}
-.ubox-big.padat{font-size:18px}
-.ubox-big.miss{color:var(--muted);font-size:18px}
-.ubox-sub{min-height:0}
-.mcard{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px 2px}
-.mcard .kpi-ic{width:40px;height:40px;border-radius:12px;margin:0}
-.mcard .kpi-ic svg{width:20px;height:20px}
-.mcard-main{min-width:0;display:block}
-.mcard-big{font-size:20px}
-.mcard-big.miss{color:var(--muted);font-size:18px}
-.meterrow .mv small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
-.sumline b{white-space:nowrap}
-.segnav{scrollbar-width:none}
-@media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:not(:disabled):active{transform:none}}
-
-/* v1.8.1 lanjutan: baris tidak luber 320px, token kode tidak pecah */
-.row{flex-wrap:wrap}.row .main{flex:1 1 140px}
-.row .rowside{flex:0 1 auto;min-width:0;max-width:100%}
-.rowside .meta{white-space:normal;overflow-wrap:break-word;text-align:right}
-.row .main,.row .main strong,.row .meta,.alertrow b,.alertrow .meta,.queue .grow,.queue b,.queue span{overflow-wrap:break-word}
-.pill{white-space:nowrap}
-.kv dd{white-space:normal;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -2374,10 +2170,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   <div class="login-wrap">
     <img class="logo-img login-logo" src="/assets/icons/logo-login-360.png" alt="ESS — Engineering Smart System" width="360" height="182" fetchpriority="high" decoding="async">
     <section class="login-card" aria-labelledby="loginTitle">
-      <div class="login-band" aria-hidden="true"></div>
-      <h2 id="loginTitle">Engineering Smart System</h2>
-      <p class="sub login-ctx">PT Nippon Indosari Corpindo Tbk · Plant Banjarmasin</p>
-      <p class="sub">Monitoring utility, sparepart, dan kalibrasi plant. Masuk dengan NIK.</p>
+      <h2 id="loginTitle">Masuk</h2>
+      <p class="sub">Masuk dengan NIK karyawan.</p>
       <form id="loginForm" novalidate>
         <div class="field"><label for="username">NIK</label>
           <input id="username" type="text" inputmode="numeric" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="NIK"></div>
@@ -2404,11 +2198,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   <div class="flex1">
     <main>
       <div class="topbar">
+        <button class="iconbtn" id="menuBtn" type="button" aria-label="Semua modul" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
         <img class="mark-img" data-src="/assets/icons/icon-192.png" alt="ESS" width="192" height="192">
         <div class="brand"><b>ESS</b><span>Plant Banjarmasin</span></div>
         <div class="hdr-actions">
           <button class="iconbtn" id="searchBtn" type="button" aria-label="Pencarian" aria-haspopup="dialog" aria-expanded="false" aria-controls="popPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-          <button class="iconbtn" id="bellBtn" type="button" aria-label="Perlu perhatian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .738-1.674C19.41 13.967 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.967-2.738 7.326"/></svg><span class="dot" id="bellDot" hidden>0</span></button>
+          <button class="iconbtn" id="bellBtn" type="button" aria-label="Perlu perhatian" aria-haspopup="dialog" aria-expanded="false" aria-controls="popPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .738-1.674C19.41 13.967 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.967-2.738 7.326"/></svg><span class="dot" id="bellDot" hidden>0</span></button>
           <button class="avatar" id="profileBtn" type="button" aria-label="Buka profil pengguna" aria-haspopup="dialog" aria-expanded="false" aria-controls="popPanel"><span id="avatarInit">ES</span></button>
         </div>
       </div>
@@ -2419,10 +2214,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <h1 id="greetTitle">Selamat pagi</h1>
         </div>
         <div class="msg" id="homeMsg" role="status" aria-live="polite"></div>
-                  <button type="button" class="attnline" id="attnLine" data-go="peringatan"></button>
-        <section class="card herocard" id="heroCard" aria-label="Fokus hari ini"></section>
-        <div id="homeExtra"></div>
-        <div class="grid" id="homeGrid">
+                  <section class="card alertcard" id="alertCard" aria-label="Perlu perhatian">
+            <div class="alerthead"><h2>Perlu perhatian</h2><span class="cnt" id="alertCount" hidden></span><button class="link" type="button" data-go="peringatan">Lihat semua perhatian<span id="alertChev"></span></button></div>
+            <div id="alertList"></div>
+          </section>
+        <div class="kpis" id="kpiRow" aria-label="Indikator utama"></div>
+        <div class="grid">
           <section class="card utilboxes" aria-label="Pemakaian utility">
             <div class="utilhead"><div class="ttl"><span id="utilHeadIcon"></span><h2>Pemakaian utility</h2></div>
             <div class="seg3" role="group" aria-label="Periode utility" id="utilPeriod">
@@ -2432,11 +2229,20 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             </div></div>
             <div class="uboxes" id="uboxList"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
           </section>
-          </div>
+          <section class="card costcard" aria-label="Biaya sparepart">
+            <div class="costhead"><span class="kpi-ic lg cat-solid" id="costIcon"></span><div class="grow"><h2>Biaya sparepart</h2><div class="sub" id="costMonth"></div></div><span class="cost-badge" id="costPill" hidden></span></div>
+            <div id="costBody"></div>
+          </section>
+        </div>
       </section>
-      <section class="screen" data-screen="monitoring-utility">
-        <div class="pagehead"><div><h1>Monitoring Utility</h1><div class="sub">Meter dan tren hari ini. Halaman ini hanya dibaca.</div></div></div>
-        <p class="sumline" id="monUtilSum" role="status"></p>
+      <section class="screen" data-screen="monitoring">
+        <div class="pagehead"><div><h1>Monitoring</h1><div class="sub">Pemantauan utility dan sparepart hari ini.</div></div></div>
+        <div class="segnav" role="group" aria-label="Jenis monitoring" id="monTabs">
+          <button type="button" data-mon="utility" aria-pressed="true">Utility</button>
+          <button type="button" data-mon="sparepart" aria-pressed="false">Sparepart</button>
+        </div>
+        <div id="monUtility">
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="monitoring" aria-current="page">Monitoring</button><button type="button" data-go="utility-input">Input Utility</button><button type="button" data-go="utility-riwayat">Riwayat Pemakaian</button></nav>
         <div class="alert" id="limitAlert" role="alert" hidden></div>
         <div class="card">
           <div class="cardhead"><div><h2>Meter hari ini</h2><div class="sub">Ketuk meter untuk melihat tren.</div></div></div>
@@ -2446,19 +2252,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <h2 id="trendTitle">Tren 7 hari</h2>
           <div class="chart" id="trendBox"></div>
         </div>
-        <button class="btn secondary small" type="button" data-go="utility-riwayat">Lihat Riwayat Utility</button>
-      </section>
-      <section class="screen" data-screen="monitoring-sparepart">
-        <div class="pagehead"><div><h1>Monitoring Sparepart</h1><div class="sub">Stok habis dan menipis, Gudang 4000. Halaman ini hanya dibaca.</div></div></div>
-        <p class="sumline" id="monSpareSum" role="status"></p>
-        <div class="card"><div class="cardhead"><div><h2>Stok perlu perhatian</h2><div class="sub">Stok dalam pcs, Gudang 4000</div></div>
-        <button class="link" type="button" data-go="sparepart?filter=habis">Lihat semua stok habis</button></div>
+        
+        </div>
+        <div id="monSparepart" hidden>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Lihat riwayat pemakaian</button></nav>
+        <div class="sumstrip" id="monSpareSum"></div>
+        <div class="card"><div class="cardhead"><div><h2>Stok perlu perhatian</h2><div class="sub">Stok habis dan menipis, Gudang 4000</div></div>
+        <button class="link" type="button" data-go="sparepart">Lihat stok</button></div>
         <div class="hist" id="monSpareList"></div></div>
+        </div>
       </section>
       <section class="screen" data-screen="utility-input">
         <div class="pagehead"><div><h1>Input Utility</h1><div class="sub">Angka meter dan pemakaian hari ini.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="monitoring">Monitoring</button><button type="button" data-go="utility-input" aria-current="page">Input Utility</button><button type="button" data-go="utility-riwayat">Riwayat Pemakaian</button></nav>
         <div class="msg warn" id="uDupMsg" role="status" aria-live="polite"></div>
-        <div class="card lockedcard" id="utilityLocked" hidden><h2>Khusus peran input</h2><p class="sub">Input utility khusus Operator, Shift Leader, SPV, dan Administrator.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="monitoring-utility">Lihat Monitoring Utility</button><button class="btn secondary small" type="button" data-go="utility-riwayat">Lihat Riwayat Utility</button></div></div>
+        <div class="card lockedcard" id="utilityLocked" hidden><h2>Khusus peran input</h2><p class="sub">Input utility khusus Operator, Shift Leader, SPV, dan Administrator.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="monitoring">Lihat Monitoring</button><button class="btn secondary small" type="button" data-go="utility-riwayat">Lihat Riwayat Utility</button></div></div>
         <form id="utilityForm" novalidate>
             <div class="card mb12">
               <div class="ctxgrid">
@@ -2478,11 +2286,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
               <button class="btn" type="submit" id="saveUBtn">Simpan pembacaan</button>
             </div>
             <button class="btn secondary small mt8" type="button" id="previewBtn">Pratinjau hitungan</button>
-            <p class="ctxlink">Salah angka yang sudah terisi? <button class="link" type="button" data-go="utility-riwayat">Koreksi di Riwayat Utility</button></p>
           </form>
       </section>
       <section class="screen" data-screen="utility-riwayat">
         <div class="pagehead"><div><h1>Riwayat Utility</h1><div class="sub">Pembacaan tercatat. Koreksi dari sini bila angka salah.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="monitoring">Monitoring</button><button type="button" data-go="utility-input">Input Utility</button><button type="button" data-go="utility-riwayat" aria-current="page">Riwayat Pemakaian</button></nav>
         <div class="card" id="uHistoryCard"><h2>Riwayat pembacaan</h2>
           <div class="field search"><label for="uSearch">Cari riwayat</label><input id="uSearch" type="search" placeholder="Nama meter atau tanggal"></div>
           <div class="hist" id="uHistory"></div>
@@ -2490,9 +2298,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       
       </section>
       <section class="screen" data-screen="poc">
-        <div class="pagehead"><div><h1>Input POC</h1><div class="sub">Hasil produksi hari ini, pcs.</div></div></div>
-        <p class="sumline" id="pocContext" role="status" hidden></p>
-        <div class="card lockedcard" id="pocRoleNote" hidden><h2>Khusus peran input</h2><p class="sub">Input POC khusus Operator, Shift Leader, SPV, dan Administrator.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="poc-riwayat">Lihat Riwayat POC</button><button class="btn secondary small" type="button" data-go="laporan-poc">Lihat Laporan POC</button></div></div>
+        <div class="pagehead"><div><h1>POC</h1><div class="sub">Hasil produksi hari ini.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Hasil produksi</h2><div class="sub">Hasil produksi hari ini.</div></div></div>
+          <div id="pocSummary"></div></div>
+        <div class="card lockedcard" id="pocRoleNote" hidden><h2>Mode pantau</h2><p class="sub">Peran Anda tidak menginput POC. Ringkasan dan riwayat tetap bisa dilihat.</p></div>
         <div class="card">
           <form id="pocForm" novalidate>
             <div class="grid2">
@@ -2508,29 +2317,27 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div class="msg" id="pMsg" role="status" aria-live="polite"></div>
           </form>
         </div>
-        <p class="ctxlink">Salah angka yang sudah terisi? <button class="link" type="button" data-go="poc-riwayat">Koreksi di Riwayat POC</button></p>
-      </section>
-      <section class="screen" data-screen="poc-riwayat">
-        <div class="pagehead"><div><h1>Riwayat POC</h1><div class="sub">Hasil produksi tercatat. Koreksi dari sini bila angka salah.</div></div></div>
-        <div class="card"><h2>Riwayat hasil produksi</h2><div class="hist" id="pHistory"></div>
+        <div class="card"><h2>Riwayat</h2><div class="hist" id="pHistory"></div>
           <button class="btn secondary small morebtn" type="button" id="pMore" hidden>Tampilkan lebih banyak</button></div>
       </section>
       <section class="screen" data-screen="sparepart">
         <div class="pagehead"><div><h1>Stok Sparepart</h1><div class="sub">Stok Gudang 4000.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart" aria-current="page">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
         <div class="segnav" role="group" aria-label="Saringan stok" id="stockFilterSeg"><button type="button" data-sf="semua" aria-pressed="true">Semua</button><button type="button" data-sf="habis" aria-pressed="false">Stok habis</button><button type="button" data-sf="menipis" aria-pressed="false">Stok menipis</button></div>
-        <p class="sumline" id="stockSum" role="status"></p>
-        <div class="card"><div class="cardhead"><div><h2>Stok material</h2><div class="sub" id="stockCount"></div></div></div>
+        <div class="sumstrip" id="stockSum"></div>
+        <div class="card"><h2>Stok material</h2>
           <div class="field search"><label for="stockSearch">Cari stok</label><input id="stockSearch" type="search" placeholder="Contoh: G5102326 atau gerinda"></div>
           <div class="hist" id="stockTable"></div></div>
       
       </section>
       <section class="screen" data-screen="sparepart-input">
-        <div class="pagehead"><div><h1>Barang Masuk</h1><div class="sub">Tambah stok Gudang 4000. Khusus Admin Sparepart.</div></div></div>
+        <div class="pagehead"><div><h1>Input Stok</h1><div class="sub">Barang masuk dan penyesuaian stok.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input" aria-current="page">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
         <div class="card lockedcard" id="stockInLocked" hidden><h2>Khusus Admin Sparepart</h2>
-        <p class="sub">Barang masuk dicatat oleh Admin Sparepart. Stok dan riwayat pemakaian tetap bisa Anda lihat.</p>
+        <p class="sub">Barang masuk dan penyesuaian stok dicatat oleh Admin Sparepart. Stok dan riwayat pemakaian tetap bisa Anda lihat.</p>
         <div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button><button class="btn secondary small" type="button" data-go="sparepart-riwayat">Lihat Riwayat Pemakaian</button></div></div>
         <div class="card" id="stockInCard" hidden>
-          <div class="cardhead"><div><h2>Catat barang masuk</h2><div class="sub">Khusus Admin Sparepart.</div></div></div>
+          <div class="cardhead"><div><h2>Barang masuk</h2><div class="sub">Khusus Admin Sparepart. Menambah stok Gudang 4000.</div></div></div>
           <form id="stockInForm" novalidate>
             <div class="grid2">
               <div class="field full"><label for="siMatSearch">Kode / Nama Material <span class="req">*</span></label>
@@ -2541,7 +2348,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <div class="lockwrap"><input id="siMatUnit" type="text" readonly value="—" aria-label="Satuan dari master material, tidak bisa diubah">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
               <div class="field"><label for="siQty">Jumlah masuk</label>
-                <input id="siQty" type="text" inputmode="decimal" autocomplete="off" placeholder="Contoh: 10"></div>
+                <input id="siQty" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
               <div class="field"><label for="siPrice">Harga satuan, Rp</label>
                 <input id="siPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="Contoh: 75.000"><p class="hint">Kosongkan bila harga tidak berubah. Harga ini menjadi harga satuan material.</p></div>
               <div class="field"><label for="siDate">Tanggal masuk</label><input id="siDate" type="date"></div>
@@ -2552,17 +2359,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div class="actions"><button class="btn block" type="submit" id="stockInBtn">Simpan barang masuk</button></div>
             <div class="msg" id="siMsg" role="status" aria-live="polite"></div>
           </form>
-          <p class="ctxlink"><button class="link" type="button" data-go="riwayat-barang-masuk">Lihat Riwayat Barang Masuk</button></p>
-        </div>
-        
-      </section>
-      <section class="screen" data-screen="sparepart-penyesuaian">
-        <div class="pagehead"><div><h1>Penyesuaian Stok</h1><div class="sub">Samakan stok dengan hasil opname. Khusus Admin Sparepart.</div></div></div>
-        <div class="card lockedcard" id="adjLocked" hidden><h2>Khusus Admin Sparepart</h2>
-        <p class="sub">Penyesuaian stok dicatat oleh Admin Sparepart. Stok tetap bisa Anda lihat.</p>
-        <div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button></div></div>
-        <div class="card" id="adjCard" hidden>
-          <div class="cardhead"><div><h2>Penyesuaian stok</h2><div class="sub">Samakan stok dengan hasil hitung fisik (opname).</div></div></div>
+          <h2 class="subhead">Penyesuaian stok</h2>
+          <p class="sub mb12">Samakan stok dengan hasil hitung fisik.</p>
           <form id="stockAdjForm" novalidate>
             <div class="grid2">
               <div class="field full"><label for="adjMatSearch">Kode / Nama Material <span class="req">*</span></label>
@@ -2570,7 +2368,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <div class="combo-list" id="adjMatList" hidden></div></div>
                 <p class="hint" id="adjMatInfo">Ketik minimal 2 huruf, lalu pilih material.</p></div>
               <div class="field"><label for="adjStock">Stok hasil opname</label>
-                <input id="adjStock" type="text" inputmode="decimal" autocomplete="off" placeholder="Contoh: 10"></div>
+                <input id="adjStock" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
               <div class="field"><label for="adjUnit">Satuan</label>
                 <div class="lockwrap"><input id="adjUnit" type="text" readonly value="—" aria-label="Satuan dari master material, tidak bisa diubah">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
@@ -2580,16 +2378,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div class="actions"><button class="btn block" type="submit" id="stockAdjBtn">Simpan penyesuaian stok</button></div>
             <div class="msg" id="adjMsg" role="status" aria-live="polite"></div>
           </form>
-          
+          <h2 class="subhead">Riwayat barang masuk</h2>
+          <div class="hist" id="stockInHistory"><p class="empty">Memuat…</p></div>
         </div>
-      </section>
-      <section class="screen" data-screen="riwayat-barang-masuk">
-        <div class="pagehead"><div><h1>Riwayat Barang Masuk</h1><div class="sub">Barang masuk tercatat, Gudang 4000.</div></div></div>
-        <div class="card lockedcard" id="stockInHistLocked" hidden><h2>Khusus Admin Sparepart</h2><p class="sub">Riwayat barang masuk hanya tampil untuk Admin Sparepart.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button></div></div>
-        <div class="card" id="stockInHistCard"><h2>Barang masuk tercatat</h2><div class="hist" id="stockInHistory"><p class="empty">Memuat…</p></div></div>
+        
       </section>
       <section class="screen" data-screen="sparepart-pakai">
         <div class="pagehead"><div><h1>Pemakaian Sparepart</h1><div class="sub">Permintaan pemakaian Gudang 4000.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai" aria-current="page">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
         <div class="card lockedcard" id="issueLocked" hidden><h2>Khusus peran peminta</h2><p class="sub">Pemakaian sparepart diminta oleh Operator, Shift Leader, SPV, atau Admin Sparepart.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart-riwayat">Lihat Riwayat Pemakaian</button><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button></div></div>
         <div class="card" id="issueCard">
           <div class="cardhead"><div><h2>Pemakaian baru</h2></div></div>
@@ -2601,7 +2397,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <div class="combo-list" id="matList" hidden></div></div>
                 <p class="hint" id="matInfo">Ketik minimal 2 huruf, lalu pilih material.</p><div class="stockwarn" id="matStockWarn" role="alert" hidden></div></div>
               <div class="field"><label for="qty">Jumlah <span class="req">*</span></label>
-                <input id="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="Contoh: 10"></div>
+                <input id="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
               <div class="field"><label for="matUnit">Satuan</label>
                 <div class="lockwrap"><input id="matUnit" type="text" readonly value="—" aria-label="Satuan dari master material, tidak bisa diubah">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
@@ -2613,10 +2409,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <input id="job" type="text" maxlength="80" placeholder="Contoh: WO-2026-12"></div>
               <div class="field full"><label for="issueNote">Keterangan</label>
                 <input id="issueNote" type="text" maxlength="300" placeholder="Boleh dikosongkan"></div>
-              <div class="field full" id="overrideWrap" hidden><label for="issueOverride">Alasan persetujuan khusus (hanya bila stok kurang)</label>
+              <div class="field full"><label for="issueOverride">Alasan persetujuan khusus (hanya bila stok kurang)</label>
                 <input id="issueOverride" type="text" maxlength="300" placeholder="Wajib bila jumlah melebihi stok tersedia, minimal 10 karakter"></div>
             </div>
-            <p class="ctxlink">Permintaan yang sudah terkirim ada di <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button>.</p>
             <p class="hint" id="issueBtnReason" aria-live="polite"></p><div class="actions"><button class="btn block" type="submit" id="issueBtn">Kirim permintaan</button></div>
             <div class="msg" id="sMsg" role="status" aria-live="polite"></div>
           </form>
@@ -2625,33 +2420,39 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-riwayat">
         <div class="pagehead"><div><h1>Riwayat Pemakaian</h1><div class="sub">Permintaan pemakaian dan persetujuannya.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat" aria-current="page">Riwayat Pemakaian</button></nav>
         <div class="segnav" role="group" aria-label="Status pemakaian" id="issueStatusSeg"><button type="button" data-ist="semua" aria-pressed="true">Semua</button><button type="button" data-ist="menunggu" aria-pressed="false">Menunggu</button><button type="button" data-ist="disetujui" aria-pressed="false">Disetujui</button><button type="button" data-ist="ditolak" aria-pressed="false">Ditolak</button></div>
-        <div class="card"><div class="cardhead"><div><h2>Riwayat pemakaian</h2><div class="sub" id="sCount"></div></div></div>
+        <div class="card"><h2>Riwayat pemakaian</h2>
           <div class="field search"><label for="sSearch">Cari riwayat</label><input id="sSearch" type="search" placeholder="Material, alasan, atau referensi"></div>
           <div class="hist" id="sHistory"></div>
           <button class="btn secondary small morebtn" type="button" id="sMore" hidden>Tampilkan lebih banyak</button></div>
         
       </section>
       <section class="screen" data-screen="peringatan">
-        <div class="pagehead"><div><h1>Perlu perhatian</h1><div class="sub" id="alertPageSub">Yang menunggu tindakan, urut paling mendesak.</div></div></div>
-        <div id="alertPageList"></div>
+        <div class="pagehead"><div><h1>Perlu perhatian</h1><div class="sub">Yang menunggu tindakan, urut paling mendesak.</div></div></div>
+        <div class="card"><div id="alertPageList"></div></div>
       </section>
       <section class="screen" data-screen="laporan">
-        <div class="pagehead"><div><h1>Laporan</h1><div class="sub" id="repContext">Ringkasan dan unduh.</div></div></div>
+        <div class="pagehead"><div><h1>Laporan</h1><div class="sub">Per bagian: ringkasan, utility, POC, sparepart.</div></div></div>
         <div class="printhead"><h1>Laporan ESS — Plant Banjarmasin</h1><p id="printMeta"></p></div>
-        <section class="card herocard" id="repHero" aria-label="Angka utama laporan"></section>
-        <nav class="modnav" aria-label="Laporan per bagian" id="repNav"></nav>
+        <div class="segnav" role="group" aria-label="Bagian laporan" id="repTabs">
+          <button type="button" data-rep="ringkasan" aria-pressed="true">Ringkasan</button>
+          <button type="button" data-rep="utility" aria-pressed="false">Utility</button>
+          <button type="button" data-rep="poc" aria-pressed="false">POC</button>
+          <button type="button" data-rep="sparepart" aria-pressed="false">Sparepart</button>
+        </div>
+        <div id="repPanel-ringkasan">
         <section class="card" id="overviewCard" aria-label="Ringkasan manajemen" hidden>
-          <div class="ovgrid" id="ovGrid"></div><p class="sumline" id="ovStrip"></p><div class="ovtable" id="ovMeters"></div>
+          <div class="cardhead"><div><h2>Ringkasan manajemen</h2><div class="sub">Biaya, produksi, sparepart, dan stok tercatat</div></div></div>
+          <div class="ovgrid" id="ovGrid"></div><div class="ovtable" id="ovMeters"></div><div class="ovgrid" id="ovGrid2"></div>
           <h2 class="subhead">Biaya utility 14 hari</h2>
-          <div class="chart" id="ovChart"></div><div class="chartdetail" id="ovDetail" aria-live="polite"></div>
+          <div class="chart" id="ovChart"></div>
           <p class="caption" id="ovCaption"></p>
         </section>
-        <div class="card" id="report7Card"><div class="cardhead"><div><h2>Ringkasan 7 hari</h2><div class="sub">Tujuh hari terakhir.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Ringkasan 7 hari</h2><div class="sub">Tujuh hari terakhir.</div></div></div>
           <div id="reportSummary"></div></div>
         
-        <button class="btn secondary block" type="button" id="expOpen">Unduh laporan</button>
-        <div class="card" id="expCard" hidden><h2>Unduh laporan</h2>
+        <div class="card"><h2>Unduh laporan</h2>
           <div class="seg" role="group" aria-label="Periode laporan">
             <button type="button" id="perDaily" aria-pressed="true">Harian</button>
             <button type="button" id="perMonthly" aria-pressed="false">Bulanan</button>
@@ -2668,15 +2469,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </div>
           <div class="msg" id="expMsg" role="status" aria-live="polite"></div>
         </div>
-      </section>
-      <section class="screen" data-screen="laporan-utility">
-        <div class="pagehead"><div><h1>Laporan Utility</h1><div class="sub">Biaya utility per hari. Ketuk batang untuk melihat hari itu.</div></div></div>
-        <section class="card herocard" id="repUtilHero" aria-label="Angka utama laporan utility"></section>
+        </div>
+        <div id="repPanel-utility" hidden>
         <div class="card">
-          <div class="cardhead"><div><h2>Biaya utility 14 hari</h2></div></div>
-          <div class="chart" id="repUtilChart"></div><div class="chartdetail" id="repUtilDetail" aria-live="polite"></div>
-          <p class="caption" id="repUtilCaption"></p>
-          <h2 class="subhead" id="repTitle">Biaya per hari</h2>
+          <div class="cardhead"><div><h2 id="repTitle">Biaya per hari</h2></div></div>
           <div id="reportTable"></div>
           </div>
         <div class="card">
@@ -2688,34 +2484,27 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div id="rOut"></div>
           </form>
         </div>
-      </section>
-      <section class="screen" data-screen="laporan-poc">
-        <div class="pagehead"><div><h1>Laporan POC</h1><div class="sub">Hasil produksi dan rasio biaya utility.</div></div></div>
-        <section class="card herocard" id="repPocHero" aria-label="Angka utama laporan POC"></section>
-        <div class="card"><div class="cardhead"><div><h2>Hasil produksi hari ini</h2></div></div>
-          <div id="pocSummary"></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Hasil produksi 14 hari</h2><div class="sub">POC tercatat dan rasio biaya utility</div></div></div>
+      
+        </div>
+        <div id="repPanel-poc" hidden>
+          <div class="card"><div class="cardhead"><div><h2>Hasil produksi 14 hari</h2><div class="sub">POC tercatat dan rasio biaya utility</div></div></div>
           <div id="repPocTable"></div></div>
-      </section>
-      <section class="screen" data-screen="laporan-sparepart">
-        <div class="pagehead"><div><h1>Laporan Sparepart</h1><div class="sub">Disetujui, menunggu, dan keadaan stok.</div></div></div>
-        <section class="card costcard" aria-label="Biaya sparepart">
-            <div class="costhead"><span class="kpi-ic lg cat-solid" id="costIcon"></span><div class="grow"><h2>Biaya sparepart</h2><div class="sub" id="costMonth"></div></div><span class="cost-badge" id="costPill" hidden></span></div>
-            <div id="costBody"></div>
-        </section>
-        <p class="sumline" id="repSpareSum" role="status"></p>
-        <div class="card"><div class="cardhead"><div><h2>Pemakaian terakhir</h2><div class="sub">Permintaan pemakaian tercatat</div></div>
-        <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></div>
-        <div class="hist" id="repSpareList"></div></div>
+        </div>
+        <div id="repPanel-sparepart" hidden>
+          <div class="sumstrip" id="repSpareSum"></div>
+          <div class="card"><div class="cardhead"><div><h2>Pemakaian terakhir</h2><div class="sub">Permintaan pemakaian tercatat</div></div>
+          <button class="link" type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></div>
+          <div class="hist" id="repSpareList"></div></div>
+        </div>
       </section>
       <section class="screen" data-screen="kalibrasi">
-        <div class="pagehead"><div><h1>Kalibrasi</h1><div class="sub">Alat urut jatuh tempo terdekat.</div></div></div>
-        <div class="segnav" role="group" aria-label="Saringan kalibrasi" id="calFilter"><button type="button" data-calf="semua" aria-pressed="true">Semua</button><button type="button" data-calf="terlambat" aria-pressed="false">Lewat tempo</button><button type="button" data-calf="jatuh-tempo" aria-pressed="false">30 hari</button></div>
-        <p class="sumline" id="calSub" role="status"></p>
-        <div class="card"><div class="cardhead"><div><h2>Alat kalibrasi</h2></div>
+        <div class="pagehead"><div><h1>Kalibrasi</h1><div class="sub">Jadwal dan daftar alat kalibrasi.</div></div></div>
+        <div class="segnav" role="group" aria-label="Saringan kalibrasi" id="calFilter"><button type="button" data-calf="semua" aria-pressed="true">Semua</button><button type="button" data-calf="terlambat" aria-pressed="false">Terlambat</button><button type="button" data-calf="jatuh-tempo" aria-pressed="false">Jatuh tempo</button></div>
+        <div class="card"><div class="cardhead"><div><h2>Jadwal</h2><div class="sub" id="calSub"></div></div>
           <button class="btn secondary small" type="button" id="calReload">Muat ulang</button></div>
           <div class="msg" id="calMsg" role="status" aria-live="polite"></div>
-          <div class="hist" id="calSched"></div>
+          <h2 class="subhead" id="calSchedHead" hidden>Jadwal</h2><div class="hist" id="calSched"></div>
+          <h2 class="subhead" id="calToolsHead">Daftar alat</h2><div class="hist" id="calTools"></div>
         </div>
       </section>
       <section class="screen" data-screen="pengguna">
@@ -2724,9 +2513,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <button class="btn secondary small" type="button" id="usersReload">Muat ulang</button></div>
           <div class="msg" id="usersMsg" role="status" aria-live="polite"></div>
           <div class="field search mt12"><label for="usersSearch">Cari pengguna</label><input id="usersSearch" type="search" placeholder="Nama, NIK, atau peran"></div><div class="hist" id="usersList"><p class="empty">Memuat daftar pengguna…</p></div></div>
-        </section>
-      <section class="screen" data-screen="pengguna-baru">
-        <div class="pagehead"><div><h1>Buat Akun</h1><div class="sub">Akun baru masuk dengan NIK.</div></div></div>
         <div class="card" id="createUserCard"><h2>Buat akun</h2><p class="sub mb12">Pengguna masuk dengan NIK dan kata sandi awal.</p>
           <form id="userForm" novalidate>
             <div class="grid2">
@@ -2740,15 +2526,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <option value="sparepart">Admin Sparepart</option>
                 <option value="management">Manajemen / Dept Head</option>
                 <option value="administrator">Administrator</option></select></div>
-              <div class="field"><label for="nuPass">Kata sandi awal</label><input id="nuPass" type="password" autocomplete="new-password" placeholder="Kata sandi awal"><p class="hint">Minimal 10 karakter. Sampaikan ke pengguna; ia bisa menggantinya sendiri lewat Profil.</p></div>
+              <div class="field"><label for="nuPass">Kata sandi awal</label><input id="nuPass" type="password" autocomplete="new-password" placeholder="Kata sandi awal"><p class="hint">Minimal 10 karakter. Wajib diganti saat pertama masuk.</p></div>
               <div class="field"><label for="nuPass2">Ulangi kata sandi</label><input id="nuPass2" type="password" autocomplete="new-password" placeholder="Ketik ulang kata sandi"></div>
             </div>
             <div class="actions"><button class="btn block" type="submit" id="nuBtn">Buat akun</button></div>
             <div class="msg" id="nuMsg" role="status" aria-live="polite"></div>
           </form></div>
-        </section>
-      <section class="screen" data-screen="pengguna-impor">
-        <div class="pagehead"><div><h1>Impor Daftar NIK</h1><div class="sub">Unggah daftar NIK dari berkas.</div></div></div>
         <div class="card"><h2>Impor daftar NIK</h2>
           <p class="sub mb12">Unduh template, isi daftarnya, lalu unggah. NIK yang sudah ada dilewati.</p>
           <form id="nikImportForm" novalidate>
@@ -2761,7 +2544,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </form></div>
       </section>
       <section class="screen" data-screen="import">
-        <div class="pagehead"><div><h1>Impor Data</h1><div class="sub">Pratinjau dulu, data masuk sesudah konfirmasi.</div></div></div>
+        <div class="pagehead"><div><h1>Impor data</h1><div class="sub">Pratinjau dulu, data masuk sesudah konfirmasi.</div></div></div>
         <div class="card"><div class="cardhead"><div><h2>Impor berkas</h2><div class="sub">Unduh template, isi, lalu lihat pratinjau. Belum ada data masuk pada langkah pratinjau; baris duplikat dilewati.</div></div></div>
           <div class="field"><label for="impKind">Jenis data</label><select id="impKind">
             <option value="utility">Utility, angka meter</option>
@@ -2777,7 +2560,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <tr><td>POC</td><td class="wrap">Tanggal, hasil produksi, berat per pcs.</td></tr>
             <tr><td>Material</td><td class="wrap">Kode, nama, satuan, stok awal, harga satuan, alasan stok awal. Material yang sudah ada tidak ditimpa; barisnya duplikat.</td></tr>
             <tr><td>Pemakaian Gas LPG dan Solar</td><td class="wrap">Tanggal, nama meter, pemakaian, satuan. Gas LPG dalam kg, Solar dalam Liter.</td></tr>
-            <tr><td>Riwayat pemakaian</td><td class="wrap">Tanggal, kode, nama, jumlah, satuan, harga satuan, nilai, penyetuju (wajib; riwayat tanpa persetujuan tercatat ditolak).</td></tr>
+            <tr><td>Riwayat pemakaian</td><td class="wrap">Tanggal, kode, nama, jumlah, satuan, harga satuan, nilai, penyetuju (approved_by wajib, riwayat tanpa persetujuan tercatat ditolak).</td></tr>
             <tr><td>Alat kalibrasi</td><td class="wrap">Kode, nama, lokasi, parameter, merek, rentang, resolusi, status.</td></tr>
             <tr><td>Jadwal kalibrasi</td><td class="wrap">Periode, kode, nama, lokasi, status.</td></tr>
           </tbody></table></div>
@@ -2794,14 +2577,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </form></div>
       </section>
       <section class="screen" data-screen="pengaturan">
-        <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Angka awal meter, anggaran, dan tarif. Perubahan beralasan dan tercatat.</div></div></div>
-        <nav class="modnav" aria-label="Pengaturan" id="setNav"></nav>
-        <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
-        <button class="btn secondary small" type="button" id="setReload">Muat ulang pengaturan</button>
-      </section>
-      <section class="screen" data-screen="pengaturan-meter">
-        <div class="pagehead"><div><h1>Angka Awal Meter</h1><div class="sub">Titik awal pembacaan meter aliran.</div></div></div>
-        <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2></div></div>
+        <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Angka awal, anggaran, dan tarif meter.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2><div class="sub">Angka awal meter, anggaran sparepart, dan tarif meter. Perubahan beralasan dan tercatat.</div></div>
+          <button class="btn secondary small" type="button" id="setReload">Muat ulang</button></div>
+          <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
         <p class="sub mb12">Tanpa angka awal, pembacaan pertama dihitung sebagai titik awal dengan pemakaian nol.</p>
           <form id="initialForm" novalidate>
             <div class="grid2">
@@ -2816,9 +2595,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <div class="msg" id="initialMsg" role="status" aria-live="polite"></div>
           </form>
           <p class="hint mt8">Angka awal hanya untuk meter aliran (Air PDAM, Listrik WBP, Listrik LWBP). Gas LPG dan Solar dicatat sebagai pemakaian langsung, tanpa angka awal.</p></div>
-        </section>
-      <section class="screen" data-screen="pengaturan-anggaran">
-        <div class="pagehead"><div><h1>Anggaran Sparepart</h1><div class="sub">Anggaran bulanan pemakaian sparepart.</div></div></div>
         <div class="card"><h2>Anggaran bulanan sparepart</h2>
           <p class="sub mb12" id="budgetState">Anggaran bulanan belum diatur.</p>
           <form id="budgetForm" novalidate><div class="grid2">
@@ -2830,9 +2606,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           </div>
           <div class="actions mt12"><button class="btn block" type="submit" id="budgetBtn">Simpan anggaran</button></div>
           <div class="msg" id="budgetMsg" role="status" aria-live="polite"></div></form></div>
-        </section>
-      <section class="screen" data-screen="pengaturan-tarif">
-        <div class="pagehead"><div><h1>Tarif Meter</h1><div class="sub">Tarif kelima meter.</div></div></div>
         <div class="card"><h2>Tarif meter</h2>
           <p class="sub mb12">Tarif kelima meter, termasuk Gas LPG dan Solar. Tarif baru berlaku untuk pencatatan berikutnya; biaya lama tidak dihitung ulang.</p>
           <form id="tariffForm" novalidate><div class="grid2">
@@ -2847,7 +2620,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <div class="msg" id="tariffMsg" role="status" aria-live="polite"></div></form></div>
       </section>
       <section class="screen" data-screen="audit">
-        <div class="pagehead"><div><h1>Catatan Perubahan</h1><div class="sub">Perubahan data dan pengelolaan akun.</div></div></div>
+        <div class="pagehead"><div><h1>Catatan perubahan</h1><div class="sub">Perubahan data dan pengelolaan akun.</div></div></div>
         <div class="card"><div class="cardhead"><div><h2>Catatan</h2><div class="sub">Perubahan data dan pengelolaan akun.</div></div>
           <button class="btn secondary small" type="button" id="auditReload">Muat ulang</button></div>
           <div class="field search"><label for="auditSearch">Cari catatan</label><input id="auditSearch" type="search" placeholder="Nama, tindakan, atau keterangan"></div>
@@ -2890,7 +2663,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(v){return v==null||!isFinite(v)?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:2})}
 function rp(v){return v==null||!isFinite(v)?'—':'Rp'+Number(v).toLocaleString('id-ID',{maximumFractionDigits:0})}
-function rpShort(v){if(!isFinite(v))return'—';var a=Math.abs(v);if(a>=1e9)return'Rp'+(v/1e9).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' M';if(a>=1e6)return'Rp'+(v/1e6).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' jt';if(a>=1e3)return'Rp'+Math.round(v/1e3)+' rb';return rp(v)}
+function rpShort(v){if(!isFinite(v))return'—';var a=Math.abs(v);if(a>=1e9)return'Rp'+(v/1e9).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' M';if(a>=1e6)return'Rp'+(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:2})+' jt';if(a>=1e3)return'Rp'+Math.round(v/1e3)+' rb';return rp(v)}
 function rpTarif(v){return'Rp'+Number(v).toLocaleString('id-ID',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2})}
 function priceValidJs(m){return !!m&&(m.price_valid===true||(m.price_status==='valid'))}
 function priceLabel(m){return priceValidJs(m)?rp(m.last_price):'Harga satuan belum ditetapkan'}
@@ -3127,24 +2900,6 @@ var ICON2={
  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>',
- packageSearch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21l-4.34-4.34"/><path d="M3 7.5V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>',
- packageMinus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19h6"/><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>',
- packageCheck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 2 2 4-4"/><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>',
- flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg>',
- scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
- receipt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>',
- crosshair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/></svg>',
- userPlus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.3-6"/><circle cx="10" cy="8" r="5"/><path d="M19 16v6"/><path d="M22 19h-6"/></svg>',
- fileUp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>',
- wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
- download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
- gaugeHist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M12 19v-2"/></svg>',
- boxes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8A2 2 0 0 0 22 17.87v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></svg>',
- clipboardList:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
- ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>',
- tags:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H2v7l6.29 6.29a2.4 2.4 0 0 0 3.42 0l5.58-5.58a2.4 2.4 0 0 0 0-3.42Z"/><path d="M6 9h.01"/><path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19"/></svg>',
- coins:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
- barChart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/></svg>',
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
 };
 ICON2.drop=ICON2.droplets;
@@ -3155,73 +2910,35 @@ ICON2.more=ICON2.ellipsis;
 ICON2.swap=ICON2.logout;
 ICON2.asset=ICON2.factory;
 /* Ikon modul: satu ikon satu makna di nav, sheet, kepala halaman, KPI (spec 6.3). */
-var MOD_ICON={beranda:'house',peringatan:'triangle','monitoring-utility':'gauge',
- 'monitoring-sparepart':'packageSearch',sparepart:'boxes',kalibrasi:'crosshair',
- 'utility-input':'clipboardPen',poc:'factory','sparepart-pakai':'packageMinus',
- 'sparepart-input':'packagePlus','sparepart-penyesuaian':'scale',
- 'utility-riwayat':'calendarClock','poc-riwayat':'clipboardList',
- 'sparepart-riwayat':'receipt','riwayat-barang-masuk':'packageCheck',
- laporan:'fileChart','laporan-utility':'chart','laporan-poc':'barChart',
- 'laporan-sparepart':'coins',pengguna:'users','pengguna-baru':'userPlus',
- 'pengguna-impor':'fileUp',import:'upload',pengaturan:'sliders',
- 'pengaturan-meter':'ruler','pengaturan-anggaran':'wallet','pengaturan-tarif':'tags',
- audit:'scrollText'};
-/* Chip pastel khas per modul (spec 5.2): pantau langit/biru, input kuning/
-   oranye/hijau, stok ungu, kalibrasi merah lembut, riwayat netral. */
-var MOD_CAT={beranda:'cat-util',peringatan:'cat-warn','monitoring-utility':'cat-air',
- 'monitoring-sparepart':'cat-air',sparepart:'cat-stok',kalibrasi:'cat-kritis',
- 'utility-input':'cat-tunggu',poc:'cat-poc','sparepart-pakai':'cat-gas',
- 'sparepart-input':'cat-ok','sparepart-penyesuaian':'cat-tunggu',
- 'utility-riwayat':'cat-netral','poc-riwayat':'cat-netral',
- 'sparepart-riwayat':'cat-netral','riwayat-barang-masuk':'cat-netral',
- laporan:'cat-util','laporan-utility':'cat-air','laporan-poc':'cat-poc',
- 'laporan-sparepart':'cat-stok',pengguna:'cat-stok','pengguna-baru':'cat-ok',
- 'pengguna-impor':'cat-netral',import:'cat-netral',pengaturan:'cat-netral',
- 'pengaturan-meter':'cat-air','pengaturan-anggaran':'cat-ok','pengaturan-tarif':'cat-tunggu',
- audit:'cat-netral'};
+var MOD_ICON={beranda:'house',monitoring:'gauge',laporan:'fileChart',peringatan:'bell',
+ 'utility-input':'clipboardPen','utility-riwayat':'history',sparepart:'package',
+ 'sparepart-input':'packagePlus','sparepart-pakai':'packageOpen','sparepart-riwayat':'history',
+ poc:'factory',kalibrasi:'calendarCheck',pengguna:'users',import:'upload',
+ pengaturan:'sliders',audit:'scrollText'};
+var MOD_CAT={beranda:'cat-netral',monitoring:'cat-netral',laporan:'cat-netral',peringatan:'cat-netral',
+ 'utility-input':'cat-netral','utility-riwayat':'cat-netral',sparepart:'cat-netral',
+ 'sparepart-input':'cat-netral','sparepart-pakai':'cat-netral','sparepart-riwayat':'cat-netral',
+ poc:'cat-netral',kalibrasi:'cat-netral',pengguna:'cat-netral',import:'cat-netral',
+ pengaturan:'cat-netral',audit:'cat-netral'};
 var ICONS={};Object.keys(MOD_ICON).forEach(function(k){ICONS[k]=ICON2[MOD_ICON[k]]});
-ICONS.utility=ICON2.gauge;ICONS.sparepart=ICON2.boxes;ICONS.poc=ICON2.factory;
+ICONS.utility=ICON2.gauge;ICONS.sparepart=ICON2.package;ICONS.poc=ICON2.factory;
 ICONS.pengguna=ICON2.users;ICONS.import=ICON2.upload;ICONS.pengaturan=ICON2.sliders;
-ICONS.audit=ICON2.scrollText;ICONS.kalibrasi=ICON2.crosshair;ICONS.laporan=ICON2.fileChart;
+ICONS.audit=ICON2.scrollText;ICONS.kalibrasi=ICON2.calendarCheck;ICONS.laporan=ICON2.fileChart;
 function chip(icon,cat,sz){return '<span class="kpi-ic '+(sz||'')+' '+(cat||'cat-netral')+'">'+(ICON2[icon]||ICON2.grid)+'</span>'}
 function isSparepart(){return !!(ME&&ME.role==='sparepart')}
-/* Satu sumber daftar modul: label di sini = judul halaman = pencarian global.
-   vis: 1 semua, 2 Administrator, 3 Admin Sparepart, 4 canInput, 5 canIssue. */
+var NAV=[['beranda','Beranda'],['monitoring','Monitoring'],['laporan','Laporan'],['peringatan','Perlu perhatian']];
+var UTILITY_NAV=[['utility-input','Input Utility'],['utility-riwayat','Riwayat Utility']];
+var SPARE_NAV=[['sparepart','Stok Sparepart'],['sparepart-input','Input Stok'],['sparepart-pakai','Pemakaian'],['sparepart-riwayat','Riwayat Pemakaian']];
+var SIDE_EXTRA=[['poc','POC'],['kalibrasi','Kalibrasi']];
+var ADMIN_NAV=[['pengguna','Pengguna'],['import','Impor data'],['pengaturan','Pengaturan'],['audit','Catatan perubahan']];
+var ADMIN_SCREENS={pengguna:1,import:1,pengaturan:1,audit:1};
+/* Sheet Semua modul: hanya modul yang benar-benar ada. */
 var MODULE_GROUPS=[
- ['Ringkasan',[['beranda','Beranda','Keadaan dan tugas hari ini',1],
-   ['peringatan','Perlu perhatian','Yang menunggu tindakan',1]]],
- ['Pantau',[['monitoring-utility','Monitoring Utility','Meter dan tren hari ini, hanya dibaca',1],
-   ['monitoring-sparepart','Monitoring Sparepart','Stok habis dan menipis, hanya dibaca',1],
-   ['sparepart','Stok Sparepart','Daftar material Gudang 4000',1],
-   ['kalibrasi','Kalibrasi','Alat urut jatuh tempo',1]]],
- ['Input',[['utility-input','Input Utility','Angka meter hari ini',4],
-   ['poc','Input POC','Hasil produksi hari ini, pcs',4],
-   ['sparepart-pakai','Pemakaian Sparepart','Permintaan Gudang 4000',5],
-   ['sparepart-input','Barang Masuk','Tambah stok Gudang 4000',3],
-   ['sparepart-penyesuaian','Penyesuaian Stok','Samakan stok dengan hasil opname',3]]],
- ['Riwayat',[['utility-riwayat','Riwayat Utility','Pembacaan tercatat dan koreksi',1],
-   ['poc-riwayat','Riwayat POC','POC tercatat dan koreksi',1],
-   ['sparepart-riwayat','Riwayat Pemakaian','Permintaan dan persetujuannya',1],
-   ['riwayat-barang-masuk','Riwayat Barang Masuk','Barang masuk tercatat',3]]],
- ['Laporan',[['laporan','Laporan','Ringkasan dan unduh',1],
-   ['laporan-utility','Laporan Utility','Biaya utility per hari',1],
-   ['laporan-poc','Laporan POC','Hasil produksi dan rasio biaya',1],
-   ['laporan-sparepart','Laporan Sparepart','Disetujui, menunggu, dan stok',1]]],
- ['Sistem',[['pengguna','Pengguna','Akun dan peran pengguna',2],
-   ['pengguna-baru','Buat Akun','Akun baru masuk dengan NIK',2],
-   ['pengguna-impor','Impor Daftar NIK','Unggah daftar NIK dari berkas',2],
-   ['import','Impor Data','Unggah data dari berkas CSV/Excel',2],
-   ['pengaturan','Pengaturan','Angka awal meter, anggaran, tarif',2],
-   ['audit','Catatan Perubahan','Siapa mengubah apa, kapan',2]]]];
-var ADMIN_SCREENS={pengguna:1,'pengguna-baru':1,'pengguna-impor':1,import:1,pengaturan:1,'pengaturan-meter':1,'pengaturan-anggaran':1,'pengaturan-tarif':1,audit:1};
-function modVisible(m){return m[3]===1||(m[3]===2&&isAdmin())||(m[3]===3&&isSparepart())
-  ||(m[3]===4&&canInput())||(m[3]===5&&canIssue())}
-function modRowHtml(m,cur,ac){
-  var badge=(m[0]==='peringatan'&&ac?'<span class="modbadge">'+ac+'</span>':'');
-  return '<button type="button" class="modrow'+(m[0]===cur?' active':'')+'" data-mod="'+m[0]+'"'
-    +(m[0]===cur?' aria-current="page"':'')+'>'+chip(MOD_ICON[m[0]],MOD_CAT[m[0]],'lg')
-    +'<span class="modname">'+esc(m[1])+'<span class="moddesc">'+esc(m[2])+'</span></span>'
-    +badge+'<span class="chev">'+ICON2.chevR+'</span></button>'}
+ ['Ringkasan',[['beranda','Beranda',1],['monitoring','Monitoring',1],['peringatan','Perlu perhatian',1],['laporan','Laporan',1]]],
+ ['Utility',[['utility-input','Input Utility',1],['utility-riwayat','Riwayat Utility',1]]],
+ ['Sparepart',[['sparepart','Stok Sparepart',1],['sparepart-input','Input Stok',3],['sparepart-pakai','Pemakaian Sparepart',1],['sparepart-riwayat','Riwayat Pemakaian',1]]],
+ ['Operasional',[['poc','POC',1],['kalibrasi','Kalibrasi',1]]],
+ ['Sistem',[['pengguna','Pengguna',2],['pengaturan','Pengaturan',2],['import','Impor data',2],['audit','Catatan perubahan',2]]]];
 function modIcon(k){return ICONS[k]||ICON2[k]||ICON2.grid}
 function openSheet(html,label){
   var trig=sheetTrigger;closeSheet();sheetTrigger=trig;
@@ -3253,39 +2970,45 @@ function closeSheet(){var r=$('sheetRoot');var was=r&&r.innerHTML;
 function openQuick(){
   if(!sheetTrigger||!document.contains(sheetTrigger))sheetTrigger=$('quickBtn');
   var btns='';
-  function qb(t,icon,title,sub){return '<button type="button" class="quickbtn" data-quick="'+t+'">'+chip(icon,MOD_CAT[t]||'cat-netral','lg')+'<span class="grow"><b>'+title+'</b><br><span>'+sub+'</span></span><span class="chev">'+ICON2.chevR+'</span></button>'}
+  function qb(t,icon,cat,title,sub){return '<button type="button" class="quickbtn" data-quick="'+t+'">'+chip(icon,cat,'lg')+'<span class="grow"><b>'+title+'</b><br><span>'+sub+'</span></span><span class="chev">'+ICON2.chevR+'</span></button>'}
   if(isSparepart()){
+    btns+=qb('stockin','packagePlus','cat-netral','Barang masuk','Tambah stok Gudang 4000');
     var pcq=pendingList().length;
-    btns+=qb('sparepart-input','packagePlus','Barang Masuk','Tambah stok Gudang 4000');
-    btns+=qb('sparepart-penyesuaian','scale','Penyesuaian Stok','Samakan stok dengan hasil opname');
-    btns+=qb('sparepart-pakai','packageMinus','Pemakaian Sparepart','Permintaan Gudang 4000');
-    btns+=qb('sparepart-riwayat','clipboardCheck','Pemakaian Menunggu Persetujuan',(pcq?pcq+' permintaan menunggu':'Tidak ada yang menunggu'));
+    btns+=qb('sparepart-riwayat','clipboardCheck','cat-netral','Pemakaian menunggu persetujuan',(pcq?pcq+' permintaan menunggu':'Tidak ada yang menunggu'));
+    btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','Permintaan Gudang 4000');
+    btns+=qb('stockadj','package','cat-netral','Penyesuaian stok','Samakan stok dengan hasil opname');
   }else{
-    if(canInput())btns+=qb('utility-input','clipboardPen','Input Utility','Angka meter hari ini');
-    if(canInput())btns+=qb('poc','factory','Input POC','Hasil produksi hari ini, pcs');
-    if(canIssue())btns+=qb('sparepart-pakai','packageMinus','Pemakaian Sparepart','Permintaan Gudang 4000');
+    if(canInput())btns+=qb('utility-input','zap','cat-netral','Input utility','Listrik, air, gas, dan solar');
+    if(canInput())btns+=qb('poc','factory','cat-netral','Input POC','Hasil produksi hari ini, pcs');
+    if(canIssue())btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','Permintaan Gudang 4000');
   }
-  if(!btns)return;
+  if(!btns)btns='<p class="empty">Peran Anda tidak menginput data.</p>'
+    +'<div class="btnrow"><button class="btn secondary small" type="button" data-quick="monitoring">Buka Monitoring</button>'
+    +'<button class="btn secondary small" type="button" data-quick="laporan">Buka Laporan</button></div>';
   openSheet('<div class="sheethead"><h2>Input cepat</h2><button class="link" type="button" id="sheetClose">Tutup</button></div>'
    +'<div class="quickgrid">'+btns+'</div>','Input cepat');
   $('sheetClose').addEventListener('click',closeSheet);
   Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'),function(b){
     b.addEventListener('click',function(){var t=b.getAttribute('data-quick');closeSheet();
+      if(t==='stockin'||t==='stockadj'){go('sparepart-input');setTimeout(function(){var f=$(t==='stockin'?'siMatSearch':'adjMatSearch');if(f){f.scrollIntoView({block:'center'});f.focus()}},150);return}
       if(t==='sparepart-riwayat'){go('sparepart-riwayat?status=menunggu');return}
+      if(t==='poc'){go('poc');setTimeout(function(){var f=$('pcs');if(f)f.focus()},150);return}
       go(t);
-      setTimeout(function(){var f=document.querySelector('.screen.active input:not([type=hidden]):not([readonly]):not([disabled])');if(f)f.focus()},150)})});
+      setTimeout(function(){var f=document.querySelector('.screen.active input:not([type=hidden]):not([readonly])');if(f)f.focus()},150)})});
 }
 function openMore(ev){
-  sheetTrigger=$('moreBtn');
-  var cur=parseHash().route,ac=attentionQueue().total;
+  sheetTrigger=(ev&&ev.currentTarget&&ev.currentTarget.id==='menuBtn')?$('menuBtn'):$('moreBtn');
+  var cur=parseHash().route;
   var html='<div class="sheethead"><h2>Semua modul</h2><button class="link" type="button" id="sheetClose">Tutup</button></div>';
   MODULE_GROUPS.forEach(function(g){
-    var items=g[1].filter(modVisible);
+    var items=g[1].filter(function(m){return m[2]===1||(m[2]===2&&isAdmin())||(m[2]===3&&isSparepart())});
     if(!items.length)return;
     html+='<div class="group">'+esc(g[0])+'</div>';
-    items.forEach(function(m){html+=modRowHtml(m,cur,ac)});
+    items.forEach(function(m){
+      html+='<button type="button" class="modrow'+(m[0]===cur?' active':'')+'" data-mod="'+m[0]+'"'+(m[0]===cur?' aria-current="page"':'')+'>'+chip(MOD_ICON[m[0]],MOD_CAT[m[0]],'lg')+'<span class="modname">'+esc(m[1])+'</span></button>';
+    });
   });
-  html+='<div class="group">Akun</div><button type="button" class="modrow logout" id="sheetLogout">'+chip('logout','cat-netral','lg')+'<span class="modname">Keluar</span></button>';
+  html+='<div class="group">Akun</div><button type="button" class="modrow" id="sheetLogout">'+chip('logout','cat-netral','lg')+'<span class="modname">Keluar</span></button>';
   openSheet(html,'Semua modul');
   $('sheetClose').addEventListener('click',closeSheet);
   Array.prototype.forEach.call(document.querySelectorAll('[data-mod]'),function(b){
@@ -3306,65 +3029,46 @@ function pageHeadChips(){
   });
 }
 function buildNav(){pageHeadChips();
-  var ac=attentionQueue().total,mgmt=isManagement();
-  /* Nav bawah: Beranda, Monitoring, [Input], Laporan, Lainnya.
-     Management tidak menginput: Beranda, Monitoring, Laporan, Stok, Lainnya. */
+  var ac=attentionQueue().total;
+  /* Nav: Beranda, Monitoring, [Input quick action], Laporan, Lainnya.
+     Peringatan satu pintu lewat lonceng topbar (kritik owner 13 Des 09:10). */
   $('bottomNav').innerHTML=
     '<button type="button" data-nav="beranda">'+ICONS.beranda+'<span>Beranda</span></button>'
-    +'<button type="button" data-nav="monitoring-utility">'+ICONS.utility+'<span>Monitoring</span></button>'
-    +(mgmt?'<button type="button" class="flat" data-nav="laporan">'+ICON2.fileChart+'<span>Laporan</span></button>'
-          +'<button type="button" class="flat" data-nav="sparepart">'+ICON2.package+'<span>Stok</span></button>'
-        :'<button type="button" class="center" id="quickBtn" aria-label="Input cepat" aria-haspopup="dialog" aria-expanded="false"><span class="circ">'+ICON2.plus+'</span><span>Input</span></button>'
-          +'<button type="button" data-nav="laporan">'+ICON2.fileChart+'<span>Laporan</span></button>')
-    +'<button type="button" id="moreBtn" aria-label="Semua modul" aria-haspopup="dialog" aria-expanded="false">'+ICON2.grid+'<span>Lainnya</span></button>';
-  var qb=$('quickBtn');if(qb)qb.addEventListener('click',openQuick);
+    +'<button type="button" data-nav="monitoring">'+ICONS.utility+'<span>Monitoring</span></button>'
+    +'<button type="button" class="center" id="quickBtn" aria-label="Input cepat" aria-haspopup="dialog" aria-expanded="false"><span class="circ">'+ICON2.plus+'</span><span>Input</span></button>'
+    +'<button type="button" data-nav="laporan">'+ICON2.fileChart+'<span>Laporan</span></button>'
+    +'<button type="button" id="moreBtn" aria-label="Semua modul" aria-haspopup="dialog" aria-expanded="false">'+ICON2.more+'<span>Lainnya</span></button>';
+  $('quickBtn').addEventListener('click',openQuick);
   $('moreBtn').addEventListener('click',openMore);
-  var side=(canInput()||canIssue()?'<button type="button" id="sideQuick" class="btn block mb12">Input cepat</button>':'');
-  MODULE_GROUPS.forEach(function(g){
-    var items=g[1].filter(modVisible);
-    if(!items.length)return;
-    side+='<div class="navgroup">'+esc(g[0])+'</div>'+items.map(function(m){
-      var badge=(m[0]==='peringatan'&&ac?'<span class="badge">'+ac+'</span>':'');
-      return '<button type="button" data-nav="'+m[0]+'" title="'+esc(m[1])+'">'+(ICONS[m[0]]||ICON2.grid)+'<span>'+esc(m[1])+'</span>'+badge+'</button>'}).join('');
-  });
-  $('sideNav').innerHTML=side;
+  var mb=$('menuBtn');if(mb&&!mb._bound){mb._bound=1;mb.addEventListener('click',openMore)}
+  function sideBtn(n){var badge=(n[0]==='peringatan'&&ac?'<span class="badge">'+ac+'</span>':'');
+    return'<button type="button" data-nav="'+n[0]+'" title="'+n[1]+'">'+(ICONS[n[0]]||ICON2.grid)+'<span>'+n[1]+'</span>'+badge+'</button>'}
+  var spareNav=SPARE_NAV.filter(function(n){return n[0]!=='sparepart-input'||isSparepart()});
+  $('sideNav').innerHTML=(canInput()||canIssue()||isManagement()?'<button type="button" id="sideQuick" class="btn block mb12">Input cepat</button>':'')
+    +'<div class="navgroup">Ringkasan</div>'+NAV.map(sideBtn).join('')
+    +'<div class="navgroup">Utility</div>'+UTILITY_NAV.map(sideBtn).join('')
+    +'<div class="navgroup">Sparepart</div>'+spareNav.map(sideBtn).join('')
+    +'<div class="navgroup">Operasional</div>'+SIDE_EXTRA.map(sideBtn).join('')
+    +(isAdmin()?'<div class="navgroup">Sistem</div>'+ADMIN_NAV.map(sideBtn).join(''):'');
   var sq=$('sideQuick');if(sq){sq.setAttribute('aria-haspopup','dialog');sq.setAttribute('aria-expanded','false');sq.addEventListener('click',function(){sheetTrigger=sq;openQuick()})}
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-nav'))})});
-  /* Baris navigasi Laporan + Pengaturan dari daftar modul yang sama */
-  var repNav=$('repNav');
-  if(repNav){repNav.innerHTML=MODULE_GROUPS[4][1].slice(1).map(function(m){return modRowHtml(m,'',0)}).join('');
-    Array.prototype.forEach.call(repNav.querySelectorAll('[data-mod]'),function(b){
-      b.addEventListener('click',function(){go(b.getAttribute('data-mod'))})});}
-  var setNav=$('setNav');
-  if(setNav){var setItems=[['pengaturan-meter','Angka Awal Meter','Titik awal pembacaan meter aliran',2],
-      ['pengaturan-anggaran','Anggaran Sparepart','Anggaran bulanan pemakaian sparepart',2],
-      ['pengaturan-tarif','Tarif Meter','Tarif kelima meter',2]];
-    setNav.innerHTML=setItems.map(function(m){return modRowHtml(m,'',0)}).join('');
-    Array.prototype.forEach.call(setNav.querySelectorAll('[data-mod]'),function(b){
-      b.addEventListener('click',function(){go(b.getAttribute('data-mod'))})});}
+  Array.prototype.forEach.call(document.querySelectorAll('.subnav [data-go="sparepart-input"]'),function(b){b.hidden=!isSparepart()});
   var cur=document.querySelector('.screen.active');
   markNav(cur?cur.getAttribute('data-screen'):'beranda');
 }
-var ROUTES=['beranda','peringatan','monitoring-utility','monitoring-sparepart','utility-input','poc','sparepart-pakai','sparepart-input','sparepart-penyesuaian','sparepart','utility-riwayat','poc-riwayat','sparepart-riwayat','riwayat-barang-masuk','kalibrasi','laporan','laporan-utility','laporan-poc','laporan-sparepart','pengguna','pengguna-baru','pengguna-impor','import','pengaturan','pengaturan-meter','pengaturan-anggaran','pengaturan-tarif','audit'];
-var ROUTE_TITLE={beranda:'Beranda',peringatan:'Perlu perhatian','monitoring-utility':'Monitoring Utility','monitoring-sparepart':'Monitoring Sparepart','utility-input':'Input Utility',poc:'Input POC','sparepart-pakai':'Pemakaian Sparepart','sparepart-input':'Barang Masuk','sparepart-penyesuaian':'Penyesuaian Stok',sparepart:'Stok Sparepart','utility-riwayat':'Riwayat Utility','poc-riwayat':'Riwayat POC','sparepart-riwayat':'Riwayat Pemakaian','riwayat-barang-masuk':'Riwayat Barang Masuk',kalibrasi:'Kalibrasi',laporan:'Laporan','laporan-utility':'Laporan Utility','laporan-poc':'Laporan POC','laporan-sparepart':'Laporan Sparepart',pengguna:'Pengguna','pengguna-baru':'Buat Akun','pengguna-impor':'Impor Daftar NIK',import:'Impor Data',pengaturan:'Pengaturan','pengaturan-meter':'Angka Awal Meter','pengaturan-anggaran':'Anggaran Sparepart','pengaturan-tarif':'Tarif Meter',audit:'Catatan Perubahan'};
-var NAV_PARENT={beranda:'beranda','monitoring-utility':'monitoring-utility','monitoring-sparepart':'monitoring-utility',
- 'utility-input':'input',poc:'input','sparepart-pakai':'input','sparepart-input':'input','sparepart-penyesuaian':'input',
- laporan:'laporan','laporan-utility':'laporan','laporan-poc':'laporan','laporan-sparepart':'laporan',
- sparepart:'lainnya',peringatan:'lainnya','utility-riwayat':'lainnya','poc-riwayat':'lainnya',
- 'sparepart-riwayat':'lainnya','riwayat-barang-masuk':'lainnya',kalibrasi:'lainnya',
- pengguna:'lainnya','pengguna-baru':'lainnya','pengguna-impor':'lainnya',import:'lainnya',
- pengaturan:'lainnya','pengaturan-meter':'lainnya','pengaturan-anggaran':'lainnya','pengaturan-tarif':'lainnya',
- audit:'lainnya','tidak-ditemukan':'lainnya'};
+var ROUTES=['beranda','monitoring','utility-input','utility-riwayat','poc','sparepart','sparepart-input','sparepart-pakai','sparepart-riwayat','peringatan','laporan','kalibrasi','pengguna','import','pengaturan','audit'];
+var ROUTE_TITLE={beranda:'Beranda',monitoring:'Monitoring','utility-input':'Input Utility','utility-riwayat':'Riwayat Utility',poc:'POC',sparepart:'Stok Sparepart','sparepart-input':'Input Stok','sparepart-pakai':'Pemakaian Sparepart','sparepart-riwayat':'Riwayat Pemakaian',peringatan:'Perlu perhatian',laporan:'Laporan',kalibrasi:'Kalibrasi',pengguna:'Pengguna',import:'Impor data',pengaturan:'Pengaturan',audit:'Catatan perubahan'};
+var NAV_PARENT={beranda:'beranda',monitoring:'monitoring','utility-input':'input','utility-riwayat':'monitoring',poc:'input',sparepart:'monitoring','sparepart-input':'input','sparepart-pakai':'input','sparepart-riwayat':'monitoring',peringatan:'lainnya',laporan:'laporan',kalibrasi:'lainnya',pengguna:'lainnya',import:'lainnya',pengaturan:'lainnya',audit:'lainnya'};
 var PARAM_SPEC={
   beranda:{periode:['hari','minggu','bulan']},
-  laporan:{periode:['harian','bulanan'],tanggal:'date',bulan:'month'},
-  'laporan-utility':{tanggal:'date'},
+  monitoring:{tab:['utility','sparepart']},
+  laporan:{tab:['ringkasan','utility','poc','sparepart'],periode:['harian','bulanan'],tanggal:'date',bulan:'month'},
   sparepart:{filter:['semua','habis','menipis'],q:'text'},
   'sparepart-riwayat':{status:['semua','menunggu','disetujui','ditolak']},
   kalibrasi:{filter:['semua','terlambat','jatuh-tempo']},
   'utility-input':{tanggal:'date'},poc:{tanggal:'date'}};
-var PARAM_DEFAULT={beranda:{periode:'hari'},
-  laporan:{periode:'harian'},sparepart:{filter:'semua'},
+var PARAM_DEFAULT={beranda:{periode:'hari'},monitoring:{tab:'utility'},
+  laporan:{tab:'ringkasan',periode:'harian'},sparepart:{filter:'semua'},
   'sparepart-riwayat':{status:'semua'},kalibrasi:{filter:'semua'}};
 var urlState={},scrollPos={};
 function parseHash(){
@@ -3404,7 +3108,6 @@ function setUrlState(route,patch,push){
 }
 function markNav(name){
   var parent=NAV_PARENT[name]||null;
-  if(name==='sparepart'&&isManagement())parent='sparepart';
   Array.prototype.forEach.call(document.querySelectorAll('#bottomNav [data-nav]'),function(b){
     var on=b.getAttribute('data-nav')===parent;
     b.classList.toggle('active',on);
@@ -3415,10 +3118,17 @@ function markNav(name){
   var quick=$('quickBtn');
   if(quick){var onInput=parent==='input';quick.classList.toggle('active',onInput);
     if(onInput)quick.setAttribute('aria-current','page');else quick.removeAttribute('aria-current')}
+  var sideTarget=name;
+  if(!document.querySelector('#sideNav [data-nav="'+name+'"]'))
+    sideTarget={'sparepart-input':'sparepart','sparepart-pakai':'sparepart','sparepart-riwayat':'sparepart',
+      'utility-input':'monitoring','utility-riwayat':'monitoring'}[name]||name;
   Array.prototype.forEach.call(document.querySelectorAll('#sideNav [data-nav]'),function(b){
-    var on=b.getAttribute('data-nav')===name;
+    var on=b.getAttribute('data-nav')===sideTarget;
     b.classList.toggle('active',on);
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  Array.prototype.forEach.call(document.querySelectorAll('.subnav [data-go]'),function(b){
+    if(b.getAttribute('data-go')===name)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current')});
 }
 function applyUrlState(route,params){
   if(route==='beranda'){
@@ -3427,22 +3137,30 @@ function applyUrlState(route,params){
       x.setAttribute('aria-pressed',String(x.getAttribute('data-period')===utilPeriod))});
     if(DATA.meters.length)renderUtilBoxes();
   }
-  if(route==='monitoring-sparepart')renderMonitoringSpare();
-  if(route==='monitoring-utility')renderUtility();
+  if(route==='monitoring'){
+    var tab=params.tab||'utility';
+    Array.prototype.forEach.call(document.querySelectorAll('#monTabs button'),function(x){
+      x.setAttribute('aria-pressed',String(x.getAttribute('data-mon')===tab))});
+    $('monUtility').hidden=tab!=='utility';$('monSparepart').hidden=tab!=='sparepart';
+    if(tab==='sparepart')renderMonitoringSpare();
+  }
   if(route==='laporan'){
+    var rtab=params.tab||'ringkasan';
+    Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(x){
+      x.setAttribute('aria-pressed',String(x.getAttribute('data-rep')===rtab))});
+    ['ringkasan','utility','poc','sparepart'].forEach(function(k){
+      var el=$('repPanel-'+k);if(el)el.hidden=k!==rtab});
     setPeriod(params.periode==='bulanan'?'monthly':'daily');
     if(params.tanggal)$('expDate').value=params.tanggal;
     if(params.bulan)$('expMonth').value=params.bulan;
-    renderRoleHome();renderReport7();
+    renderRepSections();
   }
-  if(route==='laporan-utility'){renderReport7();if(params.tanggal)selectChartDay('repUtil',params.tanggal,false)}
-  if(route==='laporan-poc'){renderPocSummary();renderRepSections()}
-  if(route==='laporan-sparepart'){renderCost(pendingList());renderRepSections()}
   if(route==='sparepart'){
     stockFilter=params.filter||'semua';
     Array.prototype.forEach.call(document.querySelectorAll('#stockFilterSeg button'),function(x){
       x.setAttribute('aria-pressed',String(x.getAttribute('data-sf')===stockFilter))});
-    if(params.q)$('stockSearch').value=params.q;
+    if(params.q){$('stockSearch').value=params.q;
+      setTimeout(function(){setUrlState('sparepart',{q:null},false)},0)}
     renderHistory();
   }
   if(route==='sparepart-riwayat'){
@@ -3460,7 +3178,7 @@ function applyUrlState(route,params){
   if(route==='utility-input'&&params.tanggal&&$('udate').value!==params.tanggal){
     $('udate').value=params.tanggal;renderUFields();
   }
-  if(route==='poc'){if(params.tanggal)$('pdate').value=params.tanggal;renderPocContext()}
+  if(route==='poc'&&params.tanggal)$('pdate').value=params.tanggal;
 }
 function go(target,push){
   if(typeof closePop==='function'&&!$('popPanel').hidden)closePop();closeSheet();
@@ -3469,10 +3187,7 @@ function go(target,push){
   if(qi>-1){var tmp=route;route=tmp.slice(0,qi);
     tmp.slice(qi+1).split('&').forEach(function(kv){var i=kv.indexOf('=');
       if(i>-1)params[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1))})}
-  if(route==='utility'||route==='monitoring')route=params.tab==='sparepart'?'monitoring-sparepart':'monitoring-utility';
-  if(route==='laporan'&&params.tab&&params.tab!=='ringkasan'){
-    route='laporan-'+params.tab;params={};}
-  delete params.tab;
+  if(route==='utility')route='monitoring';
   var cur=document.querySelector('.screen.active');
   if(cur)scrollPos[cur.getAttribute('data-screen')]=window.scrollY;
   if(ROUTES.indexOf(route)===-1){
@@ -3492,9 +3207,8 @@ function go(target,push){
   urlState[route]=vp.params;
   if(route==='kalibrasi')loadCalibration();
   if(route==='utility-input')stampUTime();
-  if(route==='pengguna'||route==='pengguna-baru'||route==='pengguna-impor')loadUsers();
-  if(route.indexOf('pengaturan')===0)loadSettings(true);
-  if(route==='riwayat-barang-masuk')renderStockIn();
+  if(route==='pengguna')loadUsers();
+  if(route==='pengaturan')loadSettings(true);
   if(route==='audit')loadAudit();
   Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(sc){
     sc.classList.toggle('active',sc.getAttribute('data-screen')===route)});
@@ -3528,8 +3242,6 @@ function setLoggedIn(on){
     Array.prototype.forEach.call(document.querySelectorAll('.role'),function(e){e.textContent=roleName(ME.role)+', Plant Banjarmasin'});
     var pb=$('avatarInit');if(pb)pb.textContent=(nm||'ES').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
     var sic=$('stockInCard');if(sic)sic.hidden=!isSparepart();var sil=$('stockInLocked');if(sil)sil.hidden=isSparepart();
-    var adjC=$('adjCard');if(adjC)adjC.hidden=!isSparepart();var adjL=$('adjLocked');if(adjL)adjL.hidden=isSparepart();
-    var sihC=$('stockInHistCard');if(sihC)sihC.hidden=!isSparepart();var sihL=$('stockInHistLocked');if(sihL)sihL.hidden=isSparepart();
     var ic=$('issueCard');if(ic)ic.hidden=!canIssue();
     var il=$('issueLocked');if(il)il.hidden=canIssue();
     var uf=$('utilityForm');if(uf)uf.hidden=!canInput();
@@ -3550,7 +3262,7 @@ async function loadAll(){
     try{DATA.overview=await api('/api/overview')}catch(e){DATA.overview=null}}
   if(selectedMatId&&!DATA.materials.some(function(m){return m.id===selectedMatId}))selectedMatId=null;
   if(selectedSiMatId&&!DATA.materials.some(function(m){return m.id===selectedSiMatId}))selectedSiMatId=null;
-  matInfo();siMatInfo();buildNav();renderUFields();renderBeranda();renderUtility();renderHistory();renderMonitoringSpare();renderPocSummary();renderPocContext();renderReport7();renderCost(pendingList());renderStockIn();
+  matInfo();siMatInfo();buildNav();renderUFields();renderBeranda();renderUtility();renderHistory();renderMonitoringSpare();renderPocSummary();renderReport7();renderStockIn();
   document.body.classList.add('ready');
 }
 var selectedMatId=null,selectedSiMatId=null;
@@ -3559,7 +3271,7 @@ function matInfo(){
   var m=selectedMat(),qty=parseID(($('qty')||{}).value||'');
   var warn=$('matStockWarn');
   if(!m){if($('matUnit'))$('matUnit').value='—';
-    if($('matTotal')){$('matTotal').textContent='—';$('matTotal').classList.remove('has')}
+    if($('matTotal'))$('matTotal').textContent='—';
     if(warn){warn.hidden=true;warn.innerHTML=''}
     if($('issueBtnReason'))$('issueBtnReason').textContent='Pilih material dulu untuk mengirim permintaan.';
     if($('matInfo'))$('matInfo').textContent=DATA.materials.length?'Ketik minimal 2 huruf, lalu pilih material.':'Belum ada material tercatat.';
@@ -3567,9 +3279,7 @@ function matInfo(){
   var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'}).reduce(function(a,x){return a+x.qty},0);
   var avail=m.stock-res,u=unitLabel(m.unit);
   $('matUnit').value=u;
-  var totVal=isFinite(qty)&&qty>0&&priceValidJs(m)?rp(qty*m.last_price):null;
-  $('matTotal').textContent=totVal||'—';
-  $('matTotal').classList.toggle('has',!!totVal);
+  $('matTotal').textContent=isFinite(qty)&&qty>0?(priceValidJs(m)?rp(qty*m.last_price):'—'):'—';
   var info=namaTampil(m.name)+', kode '+m.code+', '+(priceValidJs(m)?'harga satuan '+rp(m.last_price):'harga satuan belum ditetapkan, nilai pemakaian belum dihitung')
     +'. Stok tercatat '+num(m.stock)+' '+u+', sudah dipesan '+num(res)+' '+u+', tersedia '+num(avail)+' '+u+'.';
   if(m.stock_set===false)info+=' Stok awal belum ditetapkan.';
@@ -3636,100 +3346,36 @@ function refreshChartColors(){var cs=getComputedStyle(document.documentElement);
   accentSoft:cs.getPropertyValue('--accent-soft').trim(),card:cs.getPropertyValue('--card').trim()}}
 refreshChartColors();
 function chartWidth(el){var w=el&&el.clientWidth?el.clientWidth:Math.min(window.innerWidth-48,560);return Math.max(264,Math.min(w,720))}
-var chartState={};
-function barChart(days,totals,el,key){
+function barChart(days,totals,el){
   var withData=days.filter(function(k){return totals[k]!=null});
   var max=Math.max.apply(null,days.map(function(k){return totals[k]||0}))||1;
   var avg=withData.length?withData.reduce(function(a,k){return a+totals[k]},0)/withData.length:0;
   var maxDay=days[0],maxV=0;days.forEach(function(k){if(totals[k]>maxV){maxV=totals[k];maxDay=k}});
-  var W=chartWidth(el),H=208,base=152,top=30,left=W<380?52:64,right=14,n=days.length,slot=(W-left-right)/n,bw=Math.min(36,slot*0.62);
-  var scaleMax=Math.max(max,avg)*1.12;
-  function Y(v){return base-(v/scaleMax)*(base-top)}
+  var W=chartWidth(el),H=196,base=152,top=30,left=W<380?52:64,right=14,n=days.length,slot=(W-left-right)/n,bw=Math.min(36,slot*0.62);
+  function Y(v){return base-(v/max)*(base-top)}
   var kosong=days.length-withData.length;
   var rentang=rentangLabel(days[0],days[n-1]);
-  var aria='Grafik batang biaya utility '+n+' hari ('+rentang+'), terisi '+withData.length+' dari '+n+' hari, tertinggi '+tgl(maxDay)+' '+rpShort(maxV)+', rata-rata hari terisi '+rpShort(avg)+(kosong?', '+kosong+' hari belum diisi':'')+'. Penanda kuning adalah hari ini. Ketuk batang atau pakai tombol panah untuk memilih hari.';
-  var sel=(chartState[key]&&days.indexOf(chartState[key].sel)>-1)?chartState[key].sel
-    :(totals[days[n-1]]!=null?days[n-1]:(withData[withData.length-1]||days[n-1]));
-  chartState[key]={days:days,totals:totals,sel:sel};
-  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" data-chart="'+key+'" aria-label="'+esc(aria)+'"><title>'+esc(aria)+'</title>';
+  var aria='Grafik batang biaya utility '+n+' hari ('+rentang+'), tercatat '+withData.length+' dari '+n+' hari, tertinggi '+tgl(maxDay)+' '+rpShort(maxV)+', rata-rata hari tercatat '+rpShort(avg)+(kosong?', '+kosong+' hari belum diisi':'')+'. Emas adalah hari ini.';
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(aria)+'"><title>'+esc(aria)+'</title>';
   [0,0.5,1].forEach(function(f){
     var v=max*f,y=Y(v);
     s+='<line class="gridline" x1="'+left+'" y1="'+y.toFixed(1)+'" x2="'+(W-right)+'" y2="'+y.toFixed(1)+'" stroke-dasharray="3 4"/>';
-    s+='<text x="'+(left-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="'+C.muted+'">'+rpShort(v).replace('Rp','')+'</text>';
+    s+='<text x="'+(left-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="'+C.muted+'">'+rpShort(v)+'</text>';
   });
   if(avg>0){var avgY=Y(avg);
-    s+='<line x1="'+left+'" y1="'+avgY.toFixed(1)+'" x2="'+(W-right)+'" y2="'+avgY.toFixed(1)+'" stroke="'+C.muted+'" stroke-width="1.5" stroke-dasharray="6 4"/>';}
+    s+='<line x1="'+left+'" y1="'+avgY.toFixed(1)+'" x2="'+(W-right)+'" y2="'+avgY.toFixed(1)+'" stroke="'+C.muted+'" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    s+='<text x="'+(W-right-4)+'" y="'+Math.max(12,avgY-6).toFixed(1)+'" text-anchor="end" font-size="11" font-weight="600" fill="'+C.muted+'">rata-rata hari tercatat '+rpShort(avg)+'</text>';}
   days.forEach(function(k,i){
-    var v=totals[k],isToday=k===today(),isSel=k===sel;
-    var h=v==null?14:Math.max(3,(v/scaleMax)*(base-top)),x=(left+i*slot+(slot-bw)/2).toFixed(1),y=(base-h).toFixed(1);
-    if(v==null)s+='<rect x="'+x+'" y="'+(base-14)+'" width="'+bw.toFixed(1)+'" height="14" rx="4" fill="none" stroke="'+C.muted+'" stroke-dasharray="3 3"/>';
-    else if(v===0)s+='<rect x="'+x+'" y="'+(base-4)+'" width="'+bw.toFixed(1)+'" height="4" rx="2" fill="'+(isToday?C.gold:C.primary)+'"/>';
-    else s+='<rect x="'+x+'" y="'+y+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="'+(isToday?C.gold:C.primary)+'"/>';
-    if(isSel)s+='<rect x="'+(left+i*slot+1).toFixed(1)+'" y="'+(top-8)+'" width="'+(slot-2).toFixed(1)+'" height="'+(base-top+12)+'" rx="6" fill="none" stroke="'+C.primary+'" stroke-width="2"/>'
-      +'<circle cx="'+(left+i*slot+slot/2).toFixed(1)+'" cy="'+Math.max(top-12,base-h-8).toFixed(1)+'" r="3.5" fill="'+C.primary+'"/>';
-    var d=parseD(k);
-    var maxLbl=Math.max(3,Math.floor((W-left-right)/44));
-    var labelIdx=[];for(var li=0;li<maxLbl;li++)labelIdx.push(Math.round(li*(n-1)/Math.max(1,maxLbl-1)));
-    if(days.indexOf(today())>-1)labelIdx.push(days.indexOf(today()));
-    if(isToday)s+='<line x1="'+(left+i*slot+3).toFixed(1)+'" y1="'+(base+26)+'" x2="'+(left+(i+1)*slot-3).toFixed(1)+'" y2="'+(base+26)+'" stroke="'+C.gold+'" stroke-width="3" stroke-linecap="round"/>'
-      +'<text x="'+Math.min(Math.max(left+i*slot+slot/2,30),W-30).toFixed(1)+'" y="'+(base+42)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+C.ink+'">Hari ini</text>';
-    if(labelIdx.indexOf(i)>-1)s+='<text x="'+Math.min(Math.max(left+i*slot+slot/2,26),W-26).toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" font-weight="'+(isToday?'700':'500')+'" fill="'+(isToday?C.primary:C.muted)+'">'+(n>7?tglShort(k):HARI3[d.getDay()]+' '+(+k.split('-')[2]))+'</text>';
-    s+='<rect class="slot" data-day="'+k+'" x="'+(left+i*slot).toFixed(1)+'" y="0" width="'+slot.toFixed(1)+'" height="'+H+'" fill="transparent"><title>'+esc(tgl(k)+': '+(v==null?'Belum diisi':rp(v)))+'</title></rect>';
+    var v=totals[k],h=v==null?2:Math.max(2,(v/max)*(base-top)),x=(left+i*slot+(slot-bw)/2).toFixed(1),y=(base-h).toFixed(1),isToday=i===n-1;
+    s+=v==null
+      ?'<rect data-tip="'+esc(tgl(k)+': belum diisi')+'" x="'+x+'" y="'+(base-14)+'" width="'+bw.toFixed(1)+'" height="14" rx="7" fill="none" stroke="'+C.muted+'" stroke-dasharray="3 3"><title>'+tgl(k)+': belum diisi</title></rect>'
+      :'<rect data-tip="'+esc(tgl(k)+': '+rp(v))+'" x="'+x+'" y="'+y+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="7" fill="'+(isToday?C.gold:C.primary)+'"'+(isToday?' stroke="'+C.goldInk+'" stroke-width="1"':'')+'><title>'+tgl(k)+': '+rp(v)+'</title></rect>';
+    if(v>0&&(isToday||k===maxDay))s+='<text x="'+Math.min(Math.max(left+i*slot+slot/2,30),W-30).toFixed(1)+'" y="'+Math.max(14,base-h-7).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+C.ink+'">'+rpShort(v)+'</text>';
+    var d=parseD(k),labelIdx=n>7?[0,Math.floor((n-1)/2),n-1]:days.map(function(_,j){return j});
+    if(labelIdx.indexOf(i)>-1)s+='<text x="'+(left+i*slot+slot/2).toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" font-weight="'+(isToday?'700':'500')+'" fill="'+(isToday?C.primary:C.muted)+'">'+(n>7?tglShort(k):HARI3[d.getDay()]+' '+(+k.split('-')[2]))+'</text>';
   });
   s+='<line x1="'+left+'" y1="'+base+'" x2="'+(W-right)+'" y2="'+base+'" stroke="'+C.line+'" stroke-width="1"/></svg>';
-  var legend='<p class="chartlegend">'
-    +(avg>0?'<span><span class="dash"></span>Rata-rata '+rpShort(avg)+'/hari</span>':'')
-    +'<span><span class="goldsw"></span>Hari ini</span>'
-    +(kosong?'<span>Kotak putus-putus: belum diisi</span>':'')+'</p>';
-  return{svg:legend+s,caption:'Biaya utility harian, '+n+' hari ('+rentang+'). Terisi '+withData.length+' dari '+n+' hari, rata-rata hari terisi '+rpShort(avg)+(kosong?'. Kotak putus-putus adalah hari belum diisi':'')+'. Penanda kuning adalah hari ini.'};
-}
-function chartDetailHtml(key,day){
-  var st=chartState[key];if(!st)return'';
-  var v=st.totals[day],d=parseD(day);
-  var head=HARI[d.getDay()]+', '+tgl(day)+(day===today()?' (hari ini)':'');
-  if(v==null)return '<div><b>'+esc(head)+' — Belum diisi.</b><div class="cd-sub">Ini bukan Rp0; angka meter hari itu belum masuk.</div></div>';
-  var rows=DATA.utility.filter(function(x){return x.date===day});
-  var nMeter={};rows.forEach(function(x){nMeter[x.meter_id]=1});
-  var poc=DATA.poc.filter(function(x){return x.date===day})[0];
-  var vals=st.days.map(function(k){return st.totals[k]}).filter(function(x){return x!=null});
-  var avg=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:0;
-  var sub=Object.keys(nMeter).length+' dari '+DATA.meters.length+' meter terisi'
-    +(poc?', POC '+num(poc.pcs)+' pcs':', POC belum diisi')
-    +(v===Math.max.apply(null,vals)&&vals.length>1?', tertinggi '+st.days.length+' hari'
-      :(avg&&v>avg?', di atas rata-rata hari terisi':(avg&&v<avg?', di bawah rata-rata hari terisi':'')));
-  return '<div><b>'+esc(head)+' — '+(v===0?'Rp0 (terisi, tanpa biaya)':rp(v))+'</b><div class="cd-sub">'+esc(sub)+'.</div></div>';
-}
-function selectChartDay(key,day,push){
-  var st=chartState[key];if(!st||st.days.indexOf(day)===-1)return;
-  st.sel=day;
-  var box=$(key==='ov'?'ovChart':'repUtilChart'),det=$(key==='ov'?'ovDetail':'repUtilDetail');
-  if(box){var ch=barChart(st.days,st.totals,box,key);box.innerHTML=ch.svg;bindChart(box,key)}
-  if(det)det.innerHTML=chartDetailHtml(key,day);
-  if(push&&key==='repUtil')setUrlState('laporan-utility',{tanggal:day===today()?null:day},true);
-}
-function bindChart(box,key){
-  if(!box)return;
-  var svg=box.querySelector('svg[data-chart]');if(!svg)return;
-  function pick(ev){
-    var r=svg.getBoundingClientRect(),st=chartState[key];if(!st)return;
-    var vb=svg.viewBox.baseVal,left=vb.width<380?52:64,right=14;
-    var x=(ev.clientX-r.left)/r.width*vb.width;
-    var slot=(vb.width-left-right)/st.days.length;
-    var i=Math.max(0,Math.min(st.days.length-1,Math.floor((x-left)/slot)));
-    if(st.days[i]!==st.sel)selectChartDay(key,st.days[i],true);
-  }
-  svg.addEventListener('pointerdown',function(ev){pick(ev);
-    function mv(e2){pick(e2)}
-    function up(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up)}
-    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)});
-  svg.addEventListener('keydown',function(ev){
-    var st=chartState[key];if(!st)return;
-    var i=st.days.indexOf(st.sel);
-    if(ev.key==='ArrowLeft'&&i>0){ev.preventDefault();selectChartDay(key,st.days[i-1],true);
-      var s2=box.querySelector('svg[data-chart]');if(s2)s2.focus()}
-    if(ev.key==='ArrowRight'&&i<st.days.length-1){ev.preventDefault();selectChartDay(key,st.days[i+1],true);
-      var s3=box.querySelector('svg[data-chart]');if(s3)s3.focus()}
-  });
+  return{svg:s,caption:'Biaya utility harian, '+n+' hari ('+rentang+'). Tercatat '+withData.length+' dari '+n+' hari, rata-rata hari tercatat '+rpShort(avg)+(kosong?'. Kotak putus adalah hari belum diisi':'')+'. Emas adalah hari ini.'};
 }
 function trendChart(mid){
   var m=DATA.meters.filter(function(x){return x.id===mid})[0];
@@ -3761,7 +3407,9 @@ function trendChart(mid){
     s+='<text x="'+(left-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="'+C.muted+'">'+num(v)+'</text>';
   });
   s+='<line x1="'+left+'" y1="'+Y(avg).toFixed(1)+'" x2="'+(W-right)+'" y2="'+Y(avg).toFixed(1)+'" stroke="'+C.muted+'" stroke-width="1.5" stroke-dasharray="6 4"/>';
-  if(lim.v>0){s+='<line x1="'+left+'" y1="'+Y(lim.v).toFixed(1)+'" x2="'+(W-right)+'" y2="'+Y(lim.v).toFixed(1)+'" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4"/>'}
+  s+='<text x="'+(W-right)+'" y="'+Math.max(12,Y(avg)-6).toFixed(1)+'" text-anchor="end" font-size="11" font-weight="600" fill="'+C.muted+'">rata-rata hari tercatat '+num(avg)+' '+esc(unitLabel(m.unit))+'</text>';
+  if(lim.v>0){s+='<line x1="'+left+'" y1="'+Y(lim.v).toFixed(1)+'" x2="'+(W-right)+'" y2="'+Y(lim.v).toFixed(1)+'" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s+='<text x="'+(W-right)+'" y="'+(Y(lim.v)-5).toFixed(1)+'" text-anchor="end" font-size="11" fill="var(--danger)">Batas '+num(lim.v)+' '+esc(lim.u)+'</text>'}
   var run=[];
   function flush(){
     if(run.length>1)s+='<path d="'+run.map(function(p,i){return(i===0?'M':'L')+X(p.date).toFixed(1)+' '+Y(p.usage).toFixed(1)}).join(' ')
@@ -3778,17 +3426,14 @@ function trendChart(mid){
   rec.forEach(function(p){
     var emas=p===lastRec;
     s+='<circle data-tip="'+esc(tgl(p.date)+': '+num(p.usage)+' '+unitLabel(m.unit))+'" cx="'+X(p.date).toFixed(1)+'" cy="'+Y(p.usage).toFixed(1)+'" r="'+(emas?5:4)+'" fill="'+(emas?C.gold:C.card)+'" stroke="'+(emas?C.goldInk:C.primary)+'" stroke-width="2"><title>'+tgl(p.date)+': '+num(p.usage)+' '+esc(unitLabel(m.unit))+'</title></circle>';
-
+    if(p===hi)s+='<text x="'+Math.min(Math.max(X(p.date),30),W-30).toFixed(1)+'" y="'+Math.max(14,Y(p.usage)-12).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+C.ink+'">'+num(p.usage)+'</text>';
   });
   days.forEach(function(dt,di){
     if(di%2===1&&di!==days.length-1)return;
-    s+='<text x="'+Math.min(Math.max(X(dt),26),W-26).toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" fill="'+C.muted+'">'+tglShort(dt)+'</text>';
+    s+='<text x="'+X(dt).toFixed(1)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" fill="'+C.muted+'">'+tglShort(dt)+'</text>';
   });
   s+='<line x1="'+left+'" y1="'+base+'" x2="'+(W-right)+'" y2="'+base+'" stroke="'+C.line+'" stroke-width="1"/></svg>';
-  var legend='<p class="chartlegend"><span><span class="dash"></span>Rata-rata hari tercatat '+num(avg)+' '+esc(unitLabel(m.unit))+'</span>'
-    +(lim.v>0?'<span><span class="reddash"></span>Batas '+num(lim.v)+' '+esc(lim.u)+'</span>':'')
-    +'<span>Tertinggi '+num(hi.usage)+' '+esc(unitLabel(m.unit))+' ('+tglShort(hi.date)+')</span></p>';
-  return legend+s+'<p class="caption">'+esc(meterLabel(m.id,m.name))+', 7 hari ('+rentang+'). Tercatat '+rec.length+' dari 7 hari ('
+  return s+'<p class="caption">'+esc(meterLabel(m.id,m.name))+', 7 hari ('+rentang+'). Tercatat '+rec.length+' dari 7 hari ('
     +rentangLabel(rec[0].date,lastRec.date)+'), rata-rata hari tercatat '+num(avg)+' '+esc(unitLabel(m.unit))
     +'. Garis putus pada hari belum diisi; emas adalah hari tercatat terakhir.</p>';
 }
@@ -3896,7 +3541,7 @@ function attentionQueue(){
   if(calLate.length){
     var per={};calLate.forEach(function(x){per[x.period]=1});
     var periods=Object.keys(per).sort();
-    groups.push({kind:'kalibrasi_terlambat',p:0,icon:'crosshair',pill:'Terlambat',pillCls:'bad',
+    groups.push({kind:'kalibrasi_terlambat',p:0,icon:'calendarClock',pill:'Terlambat',pillCls:'bad',
       count:calLate.length,title:calLate.length+' alat kalibrasi terlambat',
       meta:'Periode '+periodeLabel(periods[0]),
       codes:calLate.map(function(x){return x.code}),
@@ -3918,7 +3563,7 @@ function attentionQueue(){
   var habis=DATA.materials.filter(function(m){return !m.inactive&&m.stock_set!==false&&availOf(m)<=0});
   if(habis.length){
     var defisit=habis.filter(function(m){return availOf(m)<0}).length;
-    groups.push({kind:'stok_habis',p:1,icon:'boxes',pill:'Stok habis',pillCls:'bad',
+    groups.push({kind:'stok_habis',p:1,icon:'package',pill:'Stok habis',pillCls:'bad',
       count:habis.length,title:habis.length+' material stok habis',
       meta:(defisit?defisit+' di antaranya defisit · ':'')+(isSparepart()?'Catat barang masuk':'Perlu barang masuk dari Admin Sparepart'),
       go:'sparepart?filter=habis'});
@@ -3932,7 +3577,7 @@ function attentionQueue(){
   }
   var calDue=cal.filter(function(x){return x.computed_status==='JATUH_TEMPO'});
   if(calDue.length){
-    groups.push({kind:'kalibrasi_jatuh',p:2,icon:'crosshair',pill:'Jatuh tempo',pillCls:'warn',
+    groups.push({kind:'kalibrasi_jatuh',p:2,icon:'calendarCheck',pill:'Jatuh tempo',pillCls:'warn',
       count:calDue.length,title:calDue.length+' alat kalibrasi '+periodeLabel(calDue[0].period),
       meta:'Periode '+periodeLabel(calDue[0].period),
       codes:calDue.map(function(x){return x.code}),
@@ -3940,7 +3585,7 @@ function attentionQueue(){
   }
   var menipis=DATA.materials.filter(function(m){return !m.inactive&&m.stock_set!==false&&availOf(m)>=1&&availOf(m)<=5});
   if(menipis.length){
-    groups.push({kind:'stok_menipis',p:3,icon:'boxes',pill:'Stok menipis',pillCls:'warn',
+    groups.push({kind:'stok_menipis',p:3,icon:'package',pill:'Stok menipis',pillCls:'warn',
       count:menipis.length,title:menipis.length+' material stok menipis',
       meta:'Tersedia 5 atau kurang, Gudang 4000',go:'sparepart?filter=menipis'});
   }
@@ -3948,41 +3593,71 @@ function attentionQueue(){
   return{groups:groups,total:groups.reduce(function(a,g){return a+g.count},0)};
 }
 function alertRowHtml(g){
-  var codes=g.codes&&g.codes.length?' · '+g.codes.slice(0,3).join(', ')
-    +(g.codes.length>3?' +'+(g.codes.length-3)+' kode lain':''):'';
-  return '<button type="button" class="alertrow'+(g.p===0?' danger':'')+'" data-go="'+g.go+'" aria-label="'+esc(g.title+'. '+g.meta+codes)+'">'
-    +chip(g.icon,{input_terlambat:'cat-kritis',kalibrasi_terlambat:'cat-kritis',persetujuan:'cat-tunggu',stok_habis:'cat-stok',input_hari_ini:'cat-warn',kalibrasi_jatuh:'cat-warn',stok_menipis:'cat-stok'}[g.kind]||'cat-netral','md')
-    +'<span class="grow"><b>'+esc(g.title)+'</b><span class="meta">'+esc(g.meta)+'</span></span>'
+  return '<button type="button" class="alertrow" data-go="'+g.go+'" aria-label="'+esc(g.title+'. '+g.meta)+'">'
+    +chip(g.icon,'cat-netral','md')
+    +'<span class="grow"><b>'+esc(g.title)+'</b><span class="meta">'+esc(g.meta)
+    +(g.codes?' · '+esc(g.codes.join(', ')):'')+'</span></span>'
     +'<span class="pill '+g.pillCls+'">'+esc(g.pill)+'</span>'
     +'<span class="chev">'+ICON2.chevR+'</span></button>';
 }
 function renderAlerts(){
-  var q=attentionQueue();
-  var line=$('attnLine');
-  if(line){
-    if(q.total){
-      var top=q.groups.slice(0,2).map(function(g){return g.title}).join(' · ');
-      var txt=num(q.total)+' perlu perhatian';
-      line.className='attnline';
-      line.setAttribute('aria-label',num(q.total)+' item perlu perhatian: '+top+'. Ketuk untuk membuka Perlu perhatian.');
-      line.innerHTML='<span class="attn-ic">'+ICON2.triangle+'</span>'
-        +'<span class="attn-txt">'+esc(txt)+'</span>'
-        +'<span class="chev">'+ICON2.chevR+'</span>';
-    }else{
-      line.className='attnline calm';
-      line.setAttribute('aria-label','Semua tercatat. Tidak ada yang menunggu tindakan.');
-      line.innerHTML='<span class="attn-ic">'+ICON2.circleCheck+'</span>'
-        +'<span class="attn-txt">Semua tercatat, tidak ada tindakan.</span>';
-    }
+  var q=attentionQueue(),card=$('alertCard');
+  if(card){
+    card.hidden=false;
+    var cnt=$('alertCount');
+    if(cnt){cnt.hidden=!q.total;cnt.textContent=q.total?String(q.total)+' item':''}
+    var ch=$('alertChev');if(ch&&!ch.innerHTML)ch.innerHTML=ICON2.chevR;
+    var show=q.groups.slice(0,4),sisa=q.groups.length-show.length;
+    $('alertList').innerHTML=q.groups.length
+      ?show.map(alertRowHtml).join('')
+        +(sisa>0?'<button type="button" class="alertrow" data-go="peringatan"><span class="grow"><b>+'+sisa+' kelompok lainnya</b><span class="meta">Lihat semua yang menunggu tindakan</span></span><span class="chev">'+ICON2.chevR+'</span></button>':'')
+      :'<p class="empty">Semua tercatat. Tidak ada yang menunggu tindakan.</p>';
+    Array.prototype.forEach.call($('alertList').querySelectorAll('[data-go]'),function(b){
+      b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
   }
   var dot=$('bellDot');
-  if(dot){dot.hidden=!q.total;dot.textContent=q.total>99?'99+':String(q.total);
+  if(dot){dot.hidden=!q.total;dot.textContent=q.total;
     $('bellBtn').setAttribute('aria-label','Perlu perhatian'+(q.total?', '+q.total+' item':''))}
   return q;
 }
+function renderKpis(nToday,allIds,pend){
+  var pocToday=DATA.poc.filter(function(x){return x.date===today()})[0];
+  var belum=allIds.length-nToday;
+  /* Angka terlambat satu definisi dengan antrean: meter terlambat + POC
+     terlambat = kelompok "input terlambat" (sebelumnya KPI 2 vs antrean 3). */
+  var meterTelat=DATA.meters.filter(function(m){return isStaleMeter(m.id)}).length;
+  var lastPoc=DATA.poc.slice().sort(function(a,b){return a.date<b.date?1:-1})[0]||null;
+  var pocTelat=(lastPoc&&!pocToday&&ageDays(lastPoc.date)>=2)?1:0;
+  var inputTelat=meterTelat+pocTelat;
+  var biayaHari=DATA.utility.filter(function(x){return x.date===today()})
+    .reduce(function(a,x){return a+effCost(x)},0);
+  var adaBiaya=DATA.utility.some(function(x){return x.date===today()});
+  var month=today().slice(0,7);
+  var apprMonth=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
+  var apprAmt=apprMonth.reduce(function(a,x){return a+(x.amount||0)},0);
+  /* KPI = angka hari/bulan ini, bukan pengulangan baris antrean di atasnya. */
+  var kpis=[
+    {icon:'gauge',cls:'cat-util',label:'Utility',num:nToday+'/'+allIds.length,
+     sub:!allIds.length?'belum ada meter':(inputTelat?inputTelat+' input terlambat':(belum?belum+' belum diisi':'lengkap hari ini')),go:'monitoring',
+     aria:'Utility, '+nToday+' dari '+allIds.length+' meter terisi hari ini'+(inputTelat?', '+inputTelat+' input terlambat ('+meterTelat+' meter'+(pocTelat?' dan POC':'')+')':(belum?', '+belum+' belum diisi':''))},
+    {icon:'chart',cls:'cat-netral',label:'Biaya',num:adaBiaya?rpShort(biayaHari):'—',
+     sub:adaBiaya?'utility hari ini':'belum ada data',go:'laporan',
+     aria:'Biaya utility hari ini, '+(adaBiaya?rp(biayaHari):'belum ada data')},
+    {icon:'factory',cls:'cat-poc',label:'POC',num:pocToday?num(pocToday.pcs):'—',
+     sub:pocToday?'pcs hari ini':(pocTelat?'terlambat diisi':'belum diisi'),go:'poc',
+     aria:'POC, '+(pocToday?num(pocToday.pcs)+' pcs tercatat hari ini':(pocTelat?'terlambat diisi':'belum diisi hari ini'))},
+    {icon:'package',cls:'cat-stok',label:'Sparepart',num:rpShort(apprAmt),
+     sub:'disetujui, '+apprMonth.length+' bulan ini',go:'sparepart-riwayat?status=disetujui',
+     aria:'Sparepart disetujui bulan ini, '+rp(apprAmt)+' dari '+apprMonth.length+' permintaan'}];
+  $('kpiRow').innerHTML=kpis.map(function(k){
+    return '<button type="button" class="kpi" data-go="'+k.go+'" aria-label="'+esc(k.aria)+'">'
+      +chip(k.icon,k.cls)+'<span class="kpi-label">'+esc(k.label)+'</span>'
+      +'<span class="kpi-num num">'+esc(k.num)+'</span><span class="kpi-sub">'+esc(k.sub)+'</span>'
+      +'<span class="chev">'+ICON2.chevR+'</span></button>'}).join('');
+  Array.prototype.forEach.call($('kpiRow').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
+}
 function renderCost(pend){
-  var ci=$('costIcon');if(ci&&!ci.innerHTML){ci.className='kpi-ic lg cat-stok';ci.innerHTML=ICON2.coins}
-  var body=$('costBody');if(!body)return;
+  var ci=$('costIcon');if(ci&&!ci.innerHTML)ci.innerHTML=ICON2.chart;
   var td=today(),month=td.slice(0,7);
   var bulanNama=BULAN_PANJANG[+month.split('-')[1]-1]+' '+month.split('-')[0];
   var apprMonth=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
@@ -3995,49 +3670,89 @@ function renderCost(pend){
   var hasBudget=budgetAmt!=null&&budgetAmt>0;
   var total=actual+pendAmt;
   var pct=hasBudget?Math.round(actual/budgetAmt*100):(total>0?Math.round(actual/total*100):0);
+  var ringPct=Math.min(pct,100);
+  var C2=2*Math.PI*31,off=C2*(1-ringPct/100);
   var lewat=hasBudget&&actual>budgetAmt;
   var pill=$('costPill');
   if(pill){
-    pill.hidden=false;
-    if(lewat){pill.className='cost-badge pill bad';pill.textContent='Melebihi anggaran'}
-    else if(hasBudget){pill.className='cost-badge pill ok';pill.textContent='Dalam anggaran'}
-    else{pill.className='cost-badge pill wait';pill.textContent='Anggaran belum diatur'}
+    if(lewat){pill.hidden=false;pill.className='cost-badge pill bad';pill.textContent='Lewat anggaran'}
+    else if(hasBudget){pill.hidden=false;pill.className='cost-badge pill ok';pill.textContent='Dalam anggaran'}
+    else{pill.hidden=false;pill.className='cost-badge pill wait';pill.textContent='Anggaran belum diatur'}
   }
-  var basis=hasBudget
-    ?pct+'% dari anggaran '+bulanNama+' '+rp(budgetAmt)+(lewat?'. Lewat anggaran '+rp(actual-budgetAmt)+'.':'. Sisa '+rp(budgetAmt-actual)+'.')
-    :(total>0?pct+'% permintaan '+bulanNama+' sudah disetujui — bukan pemakaian anggaran.'
-      :'Belum ada permintaan '+bulanNama+'.');
-  var degenerat=!hasBudget&&total>0&&pct>=100;
-  var kosong=!hasBudget&&total===0;
-  var ring='';
-  if(!degenerat&&!kosong){
-    var C2=2*Math.PI*39,off=C2*(1-Math.min(pct,100)/100);
-    ring='<div class="ringwrap"><svg class="ring" viewBox="0 0 88 88" role="img" aria-label="'+esc(basis)+'">'
-      +'<title>'+esc(basis)+'</title>'
-      +'<circle cx="44" cy="44" r="39" fill="none" stroke="'+C.line+'" stroke-width="10"/>'
-      +'<circle cx="44" cy="44" r="39" fill="none" stroke="'+(lewat?'var(--danger)':C.primary)
-      +'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C2.toFixed(1)
-      +'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 44 44)"/>'
-      +'<text x="44" y="44" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="600" fill="'+C.ink+'">'+pct+'%</text></svg></div>';
+  /* Sparkline 7 hari: hari tanpa pengeluaran disetujui = titik berongga +
+     segmen putus, bukan garis turun diam-diam; emas hanya titik hari ini. */
+  var days=last7Dates(),vals=days.map(function(dt){return DATA.issues.filter(function(x){return x.date===dt&&x.status==='APPROVED'}).reduce(function(a,x){return a+x.amount},0)});
+  var rentang=rentangLabel(days[0],days[6]);
+  var adaHari=vals.filter(function(v){return v>0}).length;
+  var tot7=vals.reduce(function(a,v){return a+v},0);
+  var maxI=vals.indexOf(Math.max.apply(null,vals));
+  var spark;
+  if(adaHari===0){
+    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
+      +'<div class="spark-label">Belum ada pengeluaran disetujui 7 hari ('+rentang+')</div>';
+  }else if(adaHari===1){
+    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
+      +'<div class="spark-label">1 hari ada pengeluaran: '+tgl(days[maxI])+' '+rp(vals[maxI])+'</div>';
+  }else{
+    var max=Math.max.apply(null,vals)||1;
+    var X=function(i){return 4+i*18.6},Y=function(v){return 15-(v/max)*11};
+    var seg='',titik='';
+    for(var i=0;i<7;i++){
+      if(i>0){
+        var putus=vals[i]===0||vals[i-1]===0;
+        seg+='<line x1="'+X(i-1).toFixed(1)+'" y1="'+Y(vals[i-1]).toFixed(1)+'" x2="'+X(i).toFixed(1)+'" y2="'+Y(vals[i]).toFixed(1)
+          +'" stroke="'+C.primary+'" stroke-width="2" stroke-linecap="round"'+(putus?' stroke-dasharray="3 3"':'')+'/>';
+      }
+      titik+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(vals[i]).toFixed(1)+'" r="'+(i===6?3:2.5)+'" fill="'
+        +(i===6?C.gold:(vals[i]>0?C.primary:C.card))+'" stroke="'+(i===6?C.goldInk:C.primary)+'" stroke-width="1.5">'
+        +'<title>'+tgl(days[i])+': '+(vals[i]>0?rp(vals[i]):'Tidak ada pengeluaran disetujui')+'</title></circle>';
+    }
+    spark='<div class="spark-label">Pengeluaran disetujui, 7 hari ('+rentang+')</div>'
+      +'<svg viewBox="0 0 120 20" role="img" aria-label="Tren pengeluaran sparepart disetujui 7 hari ('+rentang+'), total '
+      +rp(tot7)+' dari '+adaHari+' hari ada pengeluaran, '+(7-adaHari)+' hari tanpa pengeluaran disetujui, tertinggi '
+      +tgl(days[maxI])+' '+rp(vals[maxI])+'">'+seg+titik+'</svg>'
+      +'<div class="spark-label">'+adaHari+' hari ada pengeluaran, '+(7-adaHari)+' hari tanpa pengeluaran disetujui (titik berongga). Emas adalah hari ini.</div>';
   }
-  var kalimat=degenerat?'<p class="hero-sub">Semua permintaan '+bulanNama+' sudah disetujui — '+rp(actual)+'.</p>'
-    :(kosong?'<p class="hero-sub">Belum ada permintaan '+bulanNama+'.</p>':'');
-  body.innerHTML='<div class="costgrid">'
+  var amt=rp(actual);
+  var ringAria=hasBudget
+    ?pct+' persen, '+rp(actual)+' dari anggaran '+bulanNama+' '+rp(budgetAmt)+' terpakai'
+    :(total>0?pct+' persen, '+rp(actual)+' dari total permintaan '+bulanNama+' '+rp(total)
+      +' disetujui. Anggaran bulanan belum diatur; persen ini bukan pemakaian anggaran.'
+      :'Belum ada permintaan '+bulanNama);
+  var ringCap=hasBudget?'dari anggaran '+bulanNama+' '+rp(budgetAmt)
+     :(total>0?'dari permintaan bulan ini disetujui ('+bulanNama+')':'belum ada permintaan '+bulanNama);
+  $('costBody').innerHTML='<div class="costgrid">'
     +'<div class="cost-col"><div class="cl">Disetujui</div>'
-    +'<div class="cost-amt num">'+rp(actual)+'</div>'
-    +'<div class="cs">'+apprMonth.length+' pemakaian, '+bulanNama+'</div></div>'
-    +ring
+    +'<div class="cost-amt num'+(amt.length>11?' padat':'')+'">'+amt+'</div>'
+    +'<div class="cs">'+bulanNama+'</div></div>'
+    +'<div class="ringwrap"><svg class="ring" viewBox="0 0 72 72" role="img" aria-label="'+esc(ringAria)+'">'
+    +'<title>'+esc(ringAria)+'</title>'
+    +'<circle cx="36" cy="36" r="31" fill="none" stroke="'+C.line+'" stroke-width="7"/>'
+    +((hasBudget||total>0)?'<circle cx="36" cy="36" r="31" fill="none" stroke="'+(lewat?'var(--danger)':C.primary)
+      +'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C2.toFixed(1)
+      +'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')
+    +'<text x="36" y="36" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="'+C.ink+'">'
+    +((hasBudget||total>0)?pct+'%':'—')+'</text></svg>'
+    +'</div>'
     +'<div class="cost-col"><div class="cl">Menunggu</div>'
     +'<div class="cost-amt2 num">'+rp(pendAmt)+'</div>'
     +'<div class="cs">'+pendMonth.length+' permintaan</div></div></div>'
-    +kalimat
-    +'<p class="ringcap">'+esc(basis)+'</p>';
+    +'<p class="costcap">'+esc(ringCap)+'</p>'
+    +'<div class="legenda"><span><span class="sw" style="background:'+(lewat?'var(--danger)':'var(--chart-bar)')+'"></span>Disetujui</span>'
+    +'<span><span class="sw" style="background:var(--line)"></span>'+(hasBudget?'Sisa anggaran':'Menunggu')+'</span></div>'
+    +'<p class="costnote">'+(hasBudget
+      ?(lewat?'Lewat anggaran '+rp(actual-budgetAmt)+' — bukan sisa negatif. Terpakai = pemakaian disetujui '+bulanNama+'.'
+             :'Sisa anggaran '+rp(budgetAmt-actual)+'. Terpakai = pemakaian disetujui '+bulanNama+'.')
+      :'Anggaran bulanan belum diatur. Persen di ring adalah bagian permintaan '+bulanNama+' yang sudah disetujui, bukan pemakaian anggaran.')+'</p>'
+    +'<div class="costfoot"><div class="spark-wrap">'+spark+'</div>'
+    +'<button class="link" type="button" data-go="sparepart-riwayat">Lihat detail'+ICON2.chevR+'</button></div>';
+  Array.prototype.forEach.call($('costBody').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
 }
 function renderUtilBoxes(){
-  var uh=$('utilHeadIcon');if(uh&&!uh.innerHTML){uh.className='kpi-ic cat-util';uh.innerHTML=ICON2.chart}
+  var uh=$('utilHeadIcon');if(uh&&!uh.innerHTML)uh.innerHTML=ICON2.chart;
   var pd=periodDates(utilPeriod),td=today();
   var groups=[
-    {ids:[4,5],name:'Listrik',icon:'zap',cls:'cat-listrik',unit:'kWh',
+    {ids:[4,5],name:'Listrik',icon:'zap',cls:'cat-netral',unit:'kWh',
      detail:function(cur){var w=usageInRange([4],pd.from,pd.to),l=usageInRange([5],pd.from,pd.to);
        return {text:'WBP '+(w==null?'—':num(w))+' · LWBP '+(l==null?'—':num(l)),
                aria:'Listrik WBP '+(w==null?'belum diisi hari ini':num(w)+' kWh')+', Listrik LWBP '+(l==null?'belum diisi hari ini':num(l)+' kWh')}}},
@@ -4065,10 +3780,10 @@ function renderUtilBoxes(){
       +bigNum+(cur==null?'':'<small>'+g.unit+'</small>')+'</span>';
     var aria=g.name+', '+(cur==null?'belum diisi hari ini':bigNum+' '+g.unit)
       +(detailAria?', '+detailAria:'')+', '+trendAria(curRange,prev,pd.label);
-    return '<button type="button" class="ubox" data-go="monitoring-utility" aria-label="'+esc(aria)+'">'
+    return '<button type="button" class="ubox" data-go="monitoring" aria-label="'+esc(aria)+'">'
       +chip(g.icon,g.cls)+'<span class="ubox-name">'+g.name+'</span>'+big+detailHtml
       +trendHtml(curRange,prev,pd.label,true)+'</button>'}).join('');
-  Array.prototype.forEach.call($('uboxList').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go('monitoring-utility')})});
+  Array.prototype.forEach.call($('uboxList').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go('monitoring')})});
 }
 
 function renderRoleHome(){
@@ -4076,171 +3791,55 @@ function renderRoleHome(){
   var role=ME?ME.role:'';
   var showOv=['management','spv','shiftleader','admin','administrator'].indexOf(role)>-1&&DATA.overview;
   if(card)card.hidden=!showOv;
-  var r7=$('report7Card');if(r7)r7.hidden=!!showOv;
-  var hero=$('repHero');
-  if(!showOv){if(hero&&!hero.innerHTML)hero.innerHTML='<p class="hero-label">Laporan</p><p class="hero-sub">Memuat angka laporan…</p>';return}
+  if(!showOv)return;
   var o=DATA.overview;
   var basisLabel=o.comparison_label||'periode yang sama bulan lalu';
-  function delta(cur,prev){
-    if(!prev)return'Belum ada pembanding bulan lalu';
-    var d=(cur-prev)/prev*100;
-    return (d>=0?'Naik ':'Turun ')+Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})
-      +'% dibanding '+basisLabel}
-  var bulanNama=BULAN_PANJANG[+today().slice(5,7)-1]+' '+today().slice(0,4);
-  var ctx=$('repContext');
-  if(ctx)ctx.textContent='Laporan · '+bulanNama+' · '+o.meters_today+' dari '+o.meters_total+' meter terisi hari ini';
-  if(hero)hero.innerHTML='<p class="hero-label">Biaya utility bulan ini</p>'
-    +'<p class="hero-num num">'+rp(o.utility_month)+'</p>'
-    +'<p class="hero-sub">'+esc(delta(o.utility_current_range!=null?o.utility_current_range:o.utility_month,o.utility_prev_month))
-    +'. Hari ini '+rp(o.utility_today)+'.</p>';
+  function delta(cur,prev){if(!prev)return'Belum ada pembanding '+basisLabel;var d=(cur-prev)/prev*100;return (d>=0?'Naik ':'Turun ')+Math.abs(d).toLocaleString('id-ID',{maximumFractionDigits:1})+'% ('+basisLabel+')'}
   var tiles=[
-    ['POC bulan ini',num(o.poc_month)+' pcs','Hari ini '+(o.poc_today?num(o.poc_today)+' pcs':'belum diisi')],
-    ['Biaya per 1.000 pcs',o.cost_per_1000pcs==null?'—':rpShort(o.cost_per_1000pcs),
-      o.cost_per_1000pcs==null?('baru '+(o.ratio_days_used||0)+' hari lengkap'):((o.ratio_days_used||0)+' hari lengkap · '+rp(o.cost_per_1000pcs))],
-    ['Sparepart disetujui',rpShort(o.sparepart_approved_month),
-      delta(o.sparepart_current_range!=null?o.sparepart_current_range:o.sparepart_approved_month,o.sparepart_prev_month)]];
+    ['Biaya utility hari ini',rp(o.utility_today),o.meters_today+' dari '+o.meters_total+' meter terisi'],
+    ['Biaya utility bulan ini',rp(o.utility_month),delta(o.utility_current_range!=null?o.utility_current_range:o.utility_month,o.utility_prev_month)],
+    ['POC bulan ini',num(o.poc_month)+' pcs','Hari ini '+(o.poc_today?num(o.poc_today)+' pcs':'Belum diisi')],
+    ['Biaya per 1.000 pcs',o.cost_per_1000pcs==null?'—':rp(o.cost_per_1000pcs),(o.ratio_days_used||0)+' hari lengkap'],
+    ['Sparepart disetujui',rp(o.sparepart_approved_month),delta(o.sparepart_current_range!=null?o.sparepart_current_range:o.sparepart_approved_month,o.sparepart_prev_month)],
+    ['Nilai stok',rp(o.stock_value||0),num(o.materials_empty_stock)+' habis, '+num(o.materials_low_stock||0)+' menipis'],
+    ['Kalibrasi bulan ini',num(o.calibration_month||0)+' alat','jadwal tercatat'],
+    ['Status input',o.meters_today+'/'+o.meters_total+' meter',o.poc_today?'POC terisi':'POC belum diisi']];
   $('ovGrid').innerHTML=tiles.map(function(t){
     return'<div class="ovtile"><div class="l">'+esc(t[0])+'</div><div class="v num">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>'}).join('');
-  var strip=$('ovStrip');
-  if(strip)strip.innerHTML='Nilai stok <b>'+rp(o.stock_value||0)+'</b> · '+num(o.materials_empty_stock)
-    +' habis, '+num(o.materials_low_stock||0)+' menipis · kalibrasi bulan ini '
-    +num(o.calibration_month||0)+' alat · status input '+o.meters_today+'/'+o.meters_total+' meter'
-    +(o.poc_today?', POC terisi':', POC belum diisi');
   var ms=o.meters||[];
   var bDays=(o.compare_basis&&o.compare_basis.days)||'';
-  $('ovMeters').innerHTML=ms.length?'<h2 class="subhead">Biaya per meter bulan ini</h2>'
-    +'<p class="daycap">Angka kecil di kanan: bulan lalu, tanggal 1–'+bDays+'.</p>'
-    +ms.map(function(m){
-      return '<div class="meterrow"><div><b>'+esc(m.id?meterLabel(m.id,m.name):namaTampil(m.name))+'</b>'
-        +'<div class="m2">'+num(m.usage)+' '+esc(unitLabel(m.unit))+'</div></div>'
-        +'<div class="mv num">'+rp(m.cost)+'<small>'+rp(m.prev_month_cost)+'</small></div></div>'}).join(''):'';
+  $('ovMeters').innerHTML=ms.length?'<div class="repwrap"><table class="rep"><thead><tr><th>Meter</th><th class="n">Bulan ini</th><th class="n">Biaya</th><th class="n">Bulan lalu (tgl 1–'+bDays+')</th></tr></thead><tbody>'
+    +ms.map(function(m){return'<tr><td>'+esc(m.id?meterLabel(m.id,m.name):namaTampil(m.name))+'</td><td class="n">'+num(m.usage)+' '+esc(unitLabel(m.unit))+'</td><td class="n">'+rp(m.cost)+'</td><td class="n">'+rp(m.prev_month_cost)+'</td></tr>'}).join('')
+    +'</tbody></table></div>':'';
   var last14=(o.days30||[]).slice(-14);
   var days=last14.map(function(d){return d.date});
   var totals={};last14.forEach(function(d){totals[d.date]=d.utility_cost});
   var withData=days.filter(function(k){return totals[k]!=null});
   if(withData.length>=2){
-    var ch=barChart(days,totals,$('ovChart'),'ov');
-    $('ovChart').innerHTML=ch.svg;bindChart($('ovChart'),'ov');
-    $('ovDetail').innerHTML=chartDetailHtml('ov',chartState.ov.sel);
+    var ch=barChart(days,totals,$('ovChart'));
+    $('ovChart').innerHTML=ch.svg;
     $('ovCaption').textContent=ch.caption;
   }else if(withData.length===1){var d1=withData[0];
-    $('ovChart').innerHTML='<p class="empty">Biaya utility: 1 hari terisi, '+tgl(d1)+' — '+rp(totals[d1])+', dari '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';
-    $('ovDetail').innerHTML='';$('ovCaption').textContent=''}
-  else{$('ovChart').innerHTML='<p class="empty">Belum ada data biaya utility '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';
-    $('ovDetail').innerHTML='';$('ovCaption').textContent=''}
-}
-function heroHtml(label,numHtml,sub,actHtml){
-  return '<p class="hero-label">'+esc(label)+'</p>'
-    +'<p class="hero-num num">'+numHtml+'</p>'
-    +(sub?'<p class="hero-sub">'+sub+'</p>':'')
-    +(actHtml?'<div class="hero-act">'+actHtml+'</div>':'');
-}
-function actBtn(goTarget,text,primary){
-  return '<button class="btn'+(primary?'':' secondary')+'" type="button" data-go="'+goTarget+'">'+esc(text)+'</button>';
+    $('ovChart').innerHTML='<p class="empty">Biaya utility: 1 hari tercatat '+tgl(d1)+' — '+rp(totals[d1])+', dari '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';$('ovCaption').textContent=''}
+  else{$('ovChart').innerHTML='<p class="empty">Belum ada data biaya utility '+days.length+' hari ('+rentangLabel(days[0],days[days.length-1])+').</p>';$('ovCaption').textContent=''}
 }
 function renderBeranda(){
   var td=today(),h=witaParts().hour;
   var salam=h<11?'Selamat pagi':(h<15?'Selamat siang':(h<19?'Selamat sore':'Selamat malam'));
   var first=((ME&&(ME.name||ME.username))||'').split(' ')[0];
   $('greetTitle').textContent=salam+(first?', '+first:'');
-  $('crumbDate').textContent=HARI[parseD(td).getDay()]+', '+tgl(td)+' · Plant Banjarmasin';
+  $('crumbDate').textContent=HARI[parseD(td).getDay()]+', '+tgl(td);
   var metersToday={};DATA.utility.filter(function(x){return x.date===td}).forEach(function(x){metersToday[x.meter_id]=1});
   var allIds=DATA.meters.map(function(m){return m.id});
   var nToday=allIds.filter(function(id){return metersToday[id]}).length;
-  var belumMeter=DATA.meters.filter(function(m){return !metersToday[m.id]})
-    .map(function(m){return meterLabel(m.id,m.name)});
-  var pocToday=DATA.poc.filter(function(x){return x.date===td})[0];
-  var lastPoc=DATA.poc.slice().sort(function(a,b){return a.date<b.date?1:-1})[0]||null;
-  var pocTelat=!pocToday&&lastPoc&&ageDays(lastPoc.date)>=2;
   var pend=pendingList();
   var pill=$('opPill');
   if(pill){var ok=allIds.length>0&&nToday===allIds.length;
-    pill.hidden=!ok;pill.className='op-pill';
-    pill.innerHTML=ICON2.circleCheck+'Operasional'}
-  var role=ME?ME.role:'',hero=$('heroCard'),extra=$('homeExtra'),grid=$('homeGrid');
-  var month=td.slice(0,7);
-  var apprMonth=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
-  var apprAmt=apprMonth.reduce(function(a,x){return a+x.amount},0);
-  var st=stockStats();
-  var lengkapSub=(belumMeter.length?'Belum diisi: '+esc(belumMeter.join(', '))+'. ':'Semua meter terisi hari ini. ')
-    +(pocToday?'POC terisi '+num(pocToday.pcs)+' pcs.':(pocTelat?'POC terlambat, terakhir '+tglShort(lastPoc.date)+' ('+ageLabel(lastPoc.date)+').':'POC belum diisi hari ini.'));
-  extra.innerHTML='';grid.hidden=false;
-  if(role==='operator'||role==='shiftleader'){
-    var target=belumMeter.length?'utility-input':(!pocToday?'poc':'monitoring-utility');
-    var targetTxt=belumMeter.length?'Input Utility':(!pocToday?'Input POC':'Lihat Monitoring Utility');
-    hero.innerHTML=heroHtml('Kelengkapan input hari ini',
-      nToday+'/'+allIds.length+' <small>meter</small>',lengkapSub,
-      actBtn(target,targetTxt,true)
-      +(role==='shiftleader'?actBtn('monitoring-utility','Monitoring Utility',false):''));
-    if(role==='shiftleader'){
-      var biayaHari=DATA.utility.filter(function(x){return x.date===td}).reduce(function(a,x){return a+effCost(x)},0);
-      var adaBiaya=DATA.utility.some(function(x){return x.date===td});
-      extra.innerHTML='<p class="sumline">Biaya utility hari ini <b>'+(adaBiaya?rp(biayaHari):'belum ada data')
-        +'</b> · <button class="link" type="button" data-go="laporan" style="min-height:44px;padding:0 2px">Lihat Laporan</button></p>';
-    }
-  }else if(role==='spv'||role==='admin'||role==='administrator'){
-    var o=DATA.overview;
-    if(role==='administrator'){
-      var q=attentionQueue();
-      var inputTelat=q.groups.filter(function(g){return g.kind==='input_terlambat'})
-        .reduce(function(a,g){return a+g.count},0);
-      hero.innerHTML=heroHtml('Kesehatan data dan akun',
-        num(inputTelat)+' <small>input terlambat</small>',
-        esc(nToday+'/'+allIds.length+' meter terisi hari ini. '+(pocToday?'POC terisi.':'POC belum diisi.')
-          +' Sparepart menunggu '+pend.length+' permintaan.'),
-        actBtn('pengguna','Buka Pengguna',true)+actBtn('pengaturan','Pengaturan',false));
-    }else if(o){
-      hero.innerHTML=heroHtml('Biaya utility hari ini',rp(o.utility_today),
-        esc(o.meters_today+' dari '+o.meters_total+' meter terisi. POC '
-          +(o.poc_today?num(o.poc_today)+' pcs hari ini.':'belum diisi hari ini.')),
-        actBtn('laporan','Lihat Laporan',true));
-    }else{
-      hero.innerHTML=heroHtml('Kelengkapan input hari ini',nToday+'/'+allIds.length+' <small>meter</small>',
-        lengkapSub,actBtn('laporan','Lihat Laporan',true));
-    }
-    extra.innerHTML='<p class="sumline">Sparepart bulan ini: disetujui <b>'+rp(apprAmt)+'</b> · menunggu <b>'
-      +pend.length+' permintaan</b> · <button class="link" type="button" data-go="sparepart-riwayat?status=menunggu" style="min-height:44px;padding:0 2px">Riwayat Pemakaian</button></p>';
-  }else if(role==='sparepart'){
-    grid.hidden=true;
-    if(pend.length){
-      var nilai=pend.reduce(function(a,x){return a+(x.amount||0)},0);
-      var tertua=pend.slice().sort(function(a,b){return a.date<b.date?-1:1})[0];
-      hero.innerHTML=heroHtml('Antrean persetujuan, Gudang 4000',
-        num(pend.length)+' <small>pemakaian menunggu</small>',
-        esc('Nilai '+rp(nilai)+', tertua '+tgl(tertua.date)+'.'),
-        actBtn('sparepart-riwayat?status=menunggu','Buka antrean',true));
-    }else{
-      hero.innerHTML=heroHtml('Keadaan stok, Gudang 4000',
-        num(st.empty)+' <small>material stok habis</small>',
-        esc('Tidak ada pemakaian menunggu persetujuan. '+num(st.low)+' material menipis.'),
-        actBtn('sparepart-input','Barang Masuk',true));
-    }
-    var lastIn=(DATA.stockIns||[]).slice().sort(function(a,b){return b.id-a.id}).slice(0,3);
-    extra.innerHTML='<p class="sumline">Stok: <b>'+num(st.empty)+' habis</b> · '+num(st.low)
-      +' menipis · nilai stok <b>'+rp(st.value)+'</b> · <button class="link" type="button" data-go="sparepart" style="min-height:44px;padding:0 2px">Stok Sparepart</button></p>'
-      +(lastIn.length?'<div class="card"><h2>Barang masuk terakhir</h2><div class="hist">'
-        +lastIn.map(function(x){return '<div class="row"><div class="main"><strong>'+esc(namaTampil(x.material))
-          +'</strong><div class="meta">'+tgl(x.date)+'</div></div><div class="rowside"><div class="amt">+'
-          +num(x.qty)+'</div></div></div>'}).join('')
-        +'</div><button class="btn secondary small" type="button" data-go="riwayat-barang-masuk">Riwayat Barang Masuk</button></div>':'');
-  }else if(role==='management'){
-    var om=DATA.overview;
-    if(om&&om.cost_per_1000pcs!=null){
-      hero.innerHTML=heroHtml('Biaya per 1.000 pcs bulan ini',rp(om.cost_per_1000pcs),
-        esc('Biaya utility bulan ini '+rp(om.utility_month)+' dari '+(om.ratio_days_used||0)+' hari lengkap.'),
-        actBtn('laporan','Lihat Laporan',true));
-    }else if(om){
-      hero.innerHTML=heroHtml('Biaya utility bulan ini',rp(om.utility_month),
-        esc('Biaya per 1.000 pcs belum bisa dihitung: baru '+(om.ratio_days_used||0)+' hari lengkap (POC dan kelima meter).'),
-        actBtn('laporan','Lihat Laporan',true));
-    }else{
-      hero.innerHTML=heroHtml('Keadaan plant hari ini',nToday+'/'+allIds.length+' <small>meter terisi</small>',
-        lengkapSub,actBtn('laporan','Lihat Laporan',true));
-    }
-    if(om)extra.innerHTML='<p class="sumline">POC bulan ini <b>'+num(om.poc_month)+' pcs</b> · sparepart disetujui <b>'
-      +rp(om.sparepart_approved_month)+'</b> · nilai stok <b>'+rp(om.stock_value||0)+'</b></p>';
-  }
+    pill.hidden=false;pill.className='op-pill'+(ok?'':' warn');
+    pill.innerHTML=(ok?ICON2.circleCheck:ICON2.triangle)+(ok?'Operasional':'Belum lengkap')}
+  renderKpis(nToday,allIds,pend);
   renderRoleHome();
+  renderCost(pend);
   renderUtilBoxes();
   renderAlerts();
   Array.prototype.forEach.call(document.querySelectorAll('[data-screen="beranda"] [data-go]'),function(b){
@@ -4249,17 +3848,6 @@ function renderBeranda(){
 
 function renderUtility(){
   var td=today(),over=[];
-  var states=DATA.meters.map(function(m){return meterStatus(m,td)});
-  var nTelat=DATA.meters.filter(function(m){return isStaleMeter(m.id)}).length;
-  var nMiss=states.filter(function(st){return st.state==='miss'}).length;
-  var lasts=DATA.meters.map(function(m){var l=lastOfMeter(m.id);return l?l.date:null}).filter(Boolean).sort();
-  var sumEl=$('monUtilSum');
-  if(sumEl)sumEl.innerHTML=nMiss
-    ?'<b>'+nMiss+' dari '+DATA.meters.length+' meter belum diisi hari ini</b>'
-      +(nTelat?', '+nTelat+' di antaranya terlambat':'')
-      +(lasts.length?'. Data terakhir '+tgl(lasts[lasts.length-1])+' ('+ageLabel(lasts[lasts.length-1])+').':'.')
-    :'<b>Semua meter terisi hari ini.</b>';
-  var semuaSama=nMiss===DATA.meters.length&&DATA.meters.length>0;
   $('meterCards').innerHTML=DATA.meters.map(function(m){
     var st=meterStatus(m,td);
     if(st.over)over.push(meterLabel(m.id,m.name)+' ('+Math.round(st.pct)+'% dari batas '+num(st.limit)+' '+st.limitUnit+')');
@@ -4282,13 +3870,9 @@ function renderUtility(){
     }
     var prog=st.limit>0?'<span class="progress" role="progressbar" aria-label="Pemakaian '+esc(meterLabel(m.id,m.name))+' terhadap batas harian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(Math.min(st.pct||0,100))+'"><i class="bar '+st.barCls+'" style="width:'+Math.min(st.pct||0,100)+'%"></i></span>':'';
     if(st.state!=='miss')pill='<span class="pill '+st.pillCls+'">'+esc(st.label)+'</span>';
-    if(semuaSama)pill='';
-    var mic={4:['zap','cat-listrik'],5:['zap','cat-listrik'],1:['droplets','cat-air'],2:['flame','cat-gas'],3:['fuel','cat-solar']}[m.id]||['gauge','cat-util'];
-    return'<button type="button" class="mcard" data-meter="'+m.id+'" aria-pressed="'+(m.id===selMeter)+'" aria-label="'+esc(meterLabel(m.id,m.name)+', '+st.label+', '+tglTerakhir)+'">'
-      +chip(mic[0],mic[1])
-      +'<span class="mcard-main"><span class="mcard-top"><b>'+esc(meterLabel(m.id,m.name))+'</b>'+pill+'</span>'
-      +'<span class="mcard-big num'+(st.state==='miss'?' miss':'')+'">'+big+'</span>'+(sub?'<span class="mcard-sub">'+esc(sub)+'</span>':'')
-      +prog+(meta?'<span class="mcard-meta num">'+esc(meta)+'</span>':'')+'</span></button>';
+    return'<button type="button" class="mcard" data-meter="'+m.id+'" aria-pressed="'+(m.id===selMeter)+'" aria-label="'+esc(meterLabel(m.id,m.name)+', '+st.label+', '+tglTerakhir)+'"><span class="mcard-top"><b>'+esc(meterLabel(m.id,m.name))+'</b>'+pill+'</span>'
+      +'<span class="mcard-big num">'+big+'</span>'+(sub?'<span class="mcard-sub">'+esc(sub)+'</span>':'')
+      +prog+(meta?'<span class="mcard-meta num">'+esc(meta)+'</span>':'')+'</button>';
   }).join('');
   Array.prototype.forEach.call($('meterCards').querySelectorAll('[data-meter]'),function(b){
     b.addEventListener('click',function(){selMeter=+b.getAttribute('data-meter');renderUtility()})});
@@ -4314,81 +3898,34 @@ function renderPocSummary(){
     +'<dt>'+(pY&&pY.date===shiftDay(td,-1)?'Dibanding kemarin':'Dibanding '+tglShort(pY?pY.date:td))+'</dt><dd>'+(d==null?'Belum ada pembanding':(d>=0?'Naik ':'Turun ')+Math.abs(d).toLocaleString('id-ID',{maximumFractionDigits:1})+'%')+'</dd>'
     +'<dt>Biaya per 1.000 pcs</dt><dd>'+(per==null?('— (baru '+rowsT.length+' dari '+DATA.meters.length+' meter tercatat hari ini)'):rp(per))+'</dd></dl>';
 }
-var REPORT7=[],histLimit={u:6,p:20,s:20},stockLimit=30;
-/* Daftar-kartu laporan <=430px (spec 1.2): angka ringkas 2 desimal di daftar,
-   nilai penuh di aria-label + tabel >=431px + panel detail grafik. */
-function dayRowUtil(r){
-  var d=parseD(r.date),hari=HARI[d.getDay()]+(r.date===today()?' · hari ini':'');
-  if(r.cost==null)return '<div class="dayrow emptyrow"><span><span class="dotwarn" aria-hidden="true"></span>'
-    +tglShort(r.date)+' · Belum diisi</span></div>';
-  return '<div class="dayrow"><span class="d1">'+tglShort(r.date)+'</span>'
-    +'<span class="v1" aria-label="'+esc(rp(r.cost))+'">'+rpShort(r.cost)+'</span>'
-    +'<span class="d2">'+esc(hari)+'</span>'
-    +'<span class="v2">'+(r.pcs==null?'POC belum diisi':num(r.pcs)+' pcs')+'</span></div>';
-}
+var REPORT7=[],histLimit={u:6,p:20,s:20};
 function renderReport7(){
-  var days14=[];for(var i=13;i>=0;i--)days14.push(shiftDay(today(),-i));
-  var rows14=days14.map(function(dt){
+  var days=last7Dates();
+  REPORT7=days.map(function(dt){
     var rows=DATA.utility.filter(function(x){return x.date===dt});
     var cost=rows.length?rows.reduce(function(a,x){return a+effCost(x)},0):null;
     var poc=DATA.poc.filter(function(x){return x.date===dt})[0];
     return{date:dt,cost:cost,pcs:poc?poc.pcs:null};
   });
-  var days=last7Dates();
-  REPORT7=rows14.slice(-7);
   var tercatat=REPORT7.filter(function(r){return r.cost!=null}).length;
   var totCost=REPORT7.reduce(function(a,r){return a+(r.cost||0)},0);
   var totPcs=REPORT7.reduce(function(a,r){return a+(r.pcs||0)},0);
   var totIssue=pendingList().reduce(function(a,x){return a+x.amount},0);
-  var role=ME?ME.role:'';
-  var showOv=['management','spv','shiftleader','admin','administrator'].indexOf(role)>-1&&DATA.overview;
-  var hero=$('repHero');
-  if(hero&&!showOv)hero.innerHTML='<p class="hero-label">Total biaya utility 7 hari</p>'
-    +'<p class="hero-num num">'+rp(totCost)+'</p>'
-    +'<p class="hero-sub">'+tercatat+' dari 7 hari terisi · POC '+num(totPcs)+' pcs.</p>';
-  var ctx=$('repContext');
-  if(ctx&&!showOv)ctx.textContent='Laporan · 7 hari terakhir ('+rentangLabel(days[0],days[6])+')';
-  $('reportSummary').innerHTML='<dl class="kv"><dt>Total biaya utility 7 hari</dt><dd>'+rp(totCost)+' ('+tercatat+' dari 7 hari terisi)</dd>'
+  $('repTitle').textContent='Biaya per hari, 7 hari ('+rentangLabel(days[0],days[6])+')';
+  $('reportSummary').innerHTML='<dl class="kv"><dt>Total biaya utility 7 hari</dt><dd>'+rp(totCost)+' ('+tercatat+' dari 7 hari tercatat)</dd>'
     +'<dt>Total POC 7 hari</dt><dd>'+num(totPcs)+' pcs</dd>'
-    +'<dt>Pemakaian menunggu persetujuan</dt><dd>'+(totIssue?rp(totIssue):'Tidak ada')+'</dd></dl>';
-  /* Laporan Utility: angka utama + grafik ketuk + tabel 14 hari utuh (K9) */
-  var totals={};rows14.forEach(function(r){totals[r.date]=r.cost});
-  var terisi14=rows14.filter(function(r){return r.cost!=null});
-  var tot14=terisi14.reduce(function(a,r){return a+r.cost},0);
-  var uhero=$('repUtilHero');
-  if(uhero)uhero.innerHTML='<p class="hero-label">Biaya utility 14 hari</p>'
-    +'<p class="hero-num num">'+rp(tot14)+'</p>'
-    +'<p class="hero-sub">'+terisi14.length+' dari 14 hari terisi ('+rentangLabel(days14[0],days14[13])+'). Hari kosong berarti belum diisi, bukan Rp0.</p>';
-  var chartBox=$('repUtilChart');
-  if(chartBox){
-    if(terisi14.length>=2){
-      var ch=barChart(days14,totals,chartBox,'repUtil');
-      chartBox.innerHTML=ch.svg;bindChart(chartBox,'repUtil');
-      $('repUtilDetail').innerHTML=chartDetailHtml('repUtil',chartState.repUtil.sel);
-      $('repUtilCaption').textContent=ch.caption;
-    }else if(terisi14.length===1){
-      chartBox.innerHTML='<p class="empty">Biaya utility: 1 hari terisi, '+tgl(terisi14[0].date)+' — '+rp(terisi14[0].cost)+', dari 14 hari ('+rentangLabel(days14[0],days14[13])+').</p>';
-      $('repUtilDetail').innerHTML='';$('repUtilCaption').textContent='';
-    }else{
-      chartBox.innerHTML='<p class="empty">Belum ada data biaya utility 14 hari ('+rentangLabel(days14[0],days14[13])+').</p>';
-      $('repUtilDetail').innerHTML='';$('repUtilCaption').textContent='';
-    }
-  }
-  $('repTitle').textContent='Biaya per hari, 14 hari ('+rentangLabel(days14[0],days14[13])+')';
-  var totPcs14=rows14.reduce(function(a,r){return a+(r.pcs||0)},0);
-  $('reportTable').innerHTML='<p class="daycap">14 hari terakhir · biaya dalam rupiah, POC dalam pcs. Ketuk batang grafik untuk nilai penuh per hari.</p>'
-    +'<div class="daylist">'+rows14.map(dayRowUtil).join('')
-    +'<div class="daytotal"><span>Total 14 hari · '+terisi14.length+' terisi</span><span class="num" aria-label="'+esc(rp(tot14))+'">'
-    +(tot14>=1e9?rpShort(tot14):rp(tot14))+'</span></div>'
-    +'<p class="daycap" style="margin-top:8px">Total POC 14 hari: '+num(totPcs14)+' pcs.</p></div>'
-    +'<div class="reptable"><table class="rep"><caption class="sr-only">Biaya utility per hari, 14 hari</caption><thead><tr><th>Tanggal</th><th class="n">Biaya utility</th><th class="n">POC</th></tr></thead><tbody>'
-    +rows14.map(function(r){return'<tr><td>'+tglShort(r.date)+(r.date===today()?' (hari ini)':'')+'</td><td class="n">'+(r.cost==null?'Belum diisi':rp(r.cost))+'</td><td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td></tr>'}).join('')
-    +'<tr class="total"><td>Total 14 hari ('+terisi14.length+' hari terisi)</td><td class="n">'+rp(tot14)+'</td><td class="n">'+num(totPcs14)+'</td></tr>'
+    +'<dt>Pemakaian menunggu</dt><dd>'+(totIssue?rp(totIssue):'Tidak ada')+'</dd></dl>';
+  $('reportTable').innerHTML='<div class="repwrap"><table class="rep"><thead><tr><th>Tanggal</th><th class="n">Biaya utility</th><th class="n">POC, pcs</th></tr></thead><tbody>'
+    +REPORT7.map(function(r){return'<tr><td>'+tglShort(r.date)+'</td><td class="n">'+(r.cost==null?'Belum diisi':rp(r.cost))+'</td><td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td></tr>'}).join('')
+    +'<tr class="total"><td>Total 7 hari ('+tercatat+' hari tercatat)</td><td class="n">'+rp(totCost)+'</td><td class="n">'+num(totPcs)+'</td></tr>'
     +'</tbody></table></div>';
 }
 function issueStatusLabel(r){
   var label={PENDING:'Menunggu persetujuan',APPROVED:'Disetujui',REJECTED:'Ditolak'}[r.status];
-  if(label)return label;
+  if(label){
+    if(r.status==='APPROVED'&&(!r.approved_by||/^ors/i.test(String(r.approved_by))))return'Tercatat';
+    return label;
+  }
   return'Status: '+r.status;
 }
 function issueHay(r){
@@ -4410,7 +3947,7 @@ function issueRowHtml(r){
   var aktor='Diminta '+esc(r.requested_by||'—');
   if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=', disetujui '+esc(r.approved_by);
   else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=', ditolak '+esc(r.approved_by);
-  else if(r.status==='APPROVED')aktor+=', impor data lama — penyetuju tidak tercatat';
+  else if(label==='Tercatat')aktor+=', persetujuan tidak tercatat';
   var meta=[tgl(r.date),num(r.qty)+(u?' '+u:'')].join(' · ');
   if(alasan)meta+=', '+esc(alasan);
   if(ref)meta+=', '+esc(ref);
@@ -4478,25 +4015,22 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
     ||namaTampil(a.name).localeCompare(namaTampil(b.name))
     :namaTampil(a.name).localeCompare(namaTampil(b.name))});
   var stCount=$('stockCount');
-  var stAll=stockStats();
-  if(stCount)stCount.textContent=stockQ?(stockList.length+' hasil untuk \''+stockQ.slice(0,40)+'\'')
-    :(num(stockList.length)+' material · nilai stok '+rp(stAll.value)+(stAll.belumHarga?' ('+num(stAll.belumHarga)+' belum ada harga satuan)':''));
-  $('stockTable').innerHTML=stockList.length?'<div class="stockhead"><span>Material · stok dalam pcs, Gudang 4000</span><span>Tersedia</span></div>'
-    +stockList.slice(0,stockLimit).map(function(m){
+  if(stCount)stCount.textContent=stockQ?(stockList.length+' hasil untuk \''+stockQ.slice(0,40)+'\''):(stockList.length+' material');
+  $('stockTable').innerHTML=stockList.length?stockList.slice(0,100).map(function(m){
     var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
     var av=availOf(m),u=unitLabel(m.unit);
     var pill=m.stock_set===false?'<span class="pill wait">Stok awal belum ditetapkan</span>'
-      :(av<0?'<span class="pill bad">Stok defisit</span>':'');
-    var harga=priceValidJs(m)?rp(m.last_price)+' / '+u:'';
+      :(av<0?'<span class="pill bad">Stok defisit</span>'
+      :(av===0?'<span class="pill bad">Stok habis</span>':(av<=5?'<span class="pill warn">Stok menipis</span>':'')));
+    var harga=priceValidJs(m)?rp(m.last_price):'— Harga satuan belum ditetapkan';
     var metaAsli=isAdmin()&&namaTampil(m.name)!==m.name?'<div class="meta">Nama di data induk: '+esc(m.name)+'</div>':'';
-    return'<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong><div class="meta">'+esc(m.code)+(res?' · sudah dipesan '+num(res)+' '+esc(u):'')+(m.stock!==av?' · stok tercatat '+num(m.stock)+' '+esc(u):'')+'</div>'+metaAsli+'</div><div class="rowside"><div class="amt'+(av===0?' zero':'')+'">'+num(av)+(u==='pcs'?'':' <span class="unit">'+esc(u)+'</span>')+(av>0&&av<=5?'<span class="lowdot" title="Stok menipis"></span>':'')+'</div>'+(harga?'<div class="meta">'+esc(harga)+'</div>':'')+pill+'</div></div>'}).join('')
-    +(stockList.length>stockLimit?'<div class="morewrap"><span class="meta">Menampilkan '+Math.min(stockLimit,stockList.length)+' dari '+num(stockList.length)+' material</span><button class="btn secondary small" type="button" id="stockMore">Tampilkan 30 lagi</button></div>':'')
+    return'<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong><div class="meta">'+esc(m.code)+' · Gudang 4000'+(res?', sudah dipesan '+num(res)+' '+esc(u):'')+' · tersedia '+num(av)+' '+esc(u)+'</div>'+metaAsli+'</div><div class="rowside"><div class="amt">'+num(m.stock)+' '+esc(u)+'</div><div class="meta">'+esc(harga)+'</div>'+pill+'</div></div>'}).join('')
+    +(stockList.length>100?'<p class="empty">Menampilkan 100 dari '+stockList.length+' material. Persempit kata kunci untuk melihat lainnya.</p>':'')
     :(stockQ?kosongCariHtml(stockQ,'Periksa ejaan kode atau nama material. Tanda hubung tidak perlu diketik, contoh: ORING.')
       :(stockFilter!=='semua'
         ?'<div class="emptybox" role="status"><b>Tidak ada material '+(stockFilter==='habis'?'stok habis':'stok menipis')+'.</b>'
           +'<br><button class="btn secondary small" type="button" data-lihat-semua-stok>Lihat semua</button></div>'
-        :'<p class="empty">Belum ada material. Material masuk lewat Barang Masuk oleh Admin Sparepart.</p>'));
-  var sm=$('stockMore');if(sm)sm.addEventListener('click',function(){stockLimit+=30;renderHistory()});
+        :'<p class="empty">Belum ada material tercatat.</p>'));
   if(stockQ)bindHapusCari($('stockTable'),'stockSearch',renderHistory);
   Array.prototype.forEach.call($('stockTable').querySelectorAll('[data-lihat-semua-stok]'),function(b){
     b.addEventListener('click',function(){stockFilter='semua';
@@ -4608,7 +4142,7 @@ function lastReading(mid,before){
   return rows[0]||null;
 }
 var USECTIONS=[
- {n:1,title:'Listrik',cls:'cat-listrik',icon:'zap',ids:[4,5]},
+ {n:1,title:'Listrik',cls:'cat-netral',icon:'zap',ids:[4,5]},
  {n:2,title:'Air',cls:'cat-air',icon:'droplets',ids:[1]},
  {n:3,title:'Gas',cls:'cat-gas',icon:'flame',ids:[2]},
  {n:4,title:'Solar',cls:'cat-solar',icon:'fuel',ids:[3]}];
@@ -4627,9 +4161,8 @@ function renderUFields(){
       var existing=DATA.utility.filter(function(r){return r.meter_id===mid&&r.date===date})[0];
       var last=lastReading(mid,date);
       var isUsage=(mid===GAS_ID||mid===3);
-      var prev=existing?('Pembacaan terakhir '+tglShort(date)+': '+(mid===GAS_ID?num(gasKgOf(existing))+' kg':num(existing.value)+' '+unitLabel(m.unit))+' (terkunci, Koreksi di Riwayat Utility)')
-        :(last?('Pembacaan sebelumnya '+tglShort(last.date)+': '+(mid===GAS_ID?num(gasKgOf(last))+' kg':num(last.value)+' '+unitLabel(m.unit))+'; angka tidak boleh lebih kecil.')
-          :'Belum ada pembacaan sebelumnya. Isi angka yang terbaca di meter hari ini.');
+      var prev=existing?('Sudah tercatat '+tgl(date)+': '+(mid===GAS_ID?num(gasKgOf(existing))+' kg':num(existing.value)+' '+unitLabel(m.unit))+' — koreksi lewat riwayat')
+        :(last?('Sebelumnya '+(mid===GAS_ID?num(gasKgOf(last))+' kg':num(last.value)+' '+unitLabel(m.unit))+', '+tgl(last.date)):'Belum ada pembacaan sebelumnya.');
       var ph=isUsage?('Pemakaian hari ini, '+unitLabel(m.unit)):'Angka yang terbaca di meter';
       var faktor=multOf(m)>1?(' <span class="hint">(selisih × '+num(multOf(m))+' '+unitLabel(m.unit)+')</span>'):'';
       return'<div class="field nomargin" id="ufield_'+mid+'"><label for="u_'+mid+'">'+uFieldLabel(mid)+', '+unitLabel(m.unit)+' <span class="req" aria-hidden="true">*</span>'+faktor+'</label>'
@@ -4650,7 +4183,7 @@ function renderUFields(){
     .map(function(m){return meterLabel(m.id,m.name)});
   var dupMsg=$('uDupMsg');
   if(dupMsg){
-    if(dupNames.length){dupMsg.textContent=tgl(date)+' sudah terisi untuk '+dupNames.join(', ')+'. Meter itu terkunci supaya tidak dobel; isi meter yang masih kosong. Salah angka? Koreksi di Riwayat Utility.';dupMsg.className='msg show warn'}
+    if(dupNames.length){dupMsg.textContent='Tanggal '+tgl(date)+' sudah tercatat untuk '+dupNames.join(', ')+'. Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.';dupMsg.className='msg show warn'}
     else dupMsg.className='msg';
   }
   var saveBtn=$('saveUBtn');
@@ -4723,15 +4256,9 @@ function uCalc(mid){
         :('Pemakaian '+num(part.usage)+' '+uUnit(id)+', Biaya '+rp(part.cost)+(id===GAS_ID?', '+num(part.usage*GAS_MMBTU)+' MMBtu':'')));
   });
   if(badge){
-    var date2=$('udate').value||today();
-    var nTerkunci=sec.ids.filter(function(id){
-      return DATA.utility.some(function(r){return r.meter_id===id&&r.date===date2})}).length;
-    var nIsi=sec.ids.filter(function(id){var i2=$('u_'+id);return i2&&i2.value.trim()}).length;
     if(st.bad){badge.className='pill bad';badge.textContent='Perlu dicek'}
-    else if(nTerkunci===sec.ids.length){badge.className='badge-complete';badge.textContent='Lengkap tercatat'}
-    else if(st.complete){badge.className='badge-complete';badge.textContent='Siap disimpan'}
-    else if(nTerkunci+nIsi>0){badge.className='badge-complete badge-wait';badge.textContent='Sebagian'}
-    else{badge.className='badge-complete badge-wait';badge.textContent='Belum diisi'}
+    else if(st.complete){badge.className='badge-complete';badge.textContent='Lengkap'}
+    else{badge.className='badge-complete badge-wait';badge.textContent='Belum lengkap'}
   }
   if(cons){
     var any=st.parts.some(function(x){return x.usage!=null});
@@ -4757,7 +4284,7 @@ function utilityInputs(){
       showMsg('uMsg',meterLabel(mid)+' lebih kecil dari sebelumnya ('+num(lastU.value)+' '+uUnit(mid)+', '+tgl(lastU.date)+'). Periksa angka di meter; bila meter diganti atau direset, hubungi Administrator.','warn');
       uValidate();inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','ucalc_'+mid+' uMsg');inp.focus();return null}
     if(DATA.utility.some(function(r){return r.meter_id===mid&&r.date===date})){
-      showMsg('uMsg',meterLabel(mid)+' tanggal '+tgl(date)+' sudah terisi, jadi isian ini ditolak supaya tidak dobel. Salah angka? Koreksi di Riwayat Utility.','warn');return null}
+      showMsg('uMsg',meterLabel(mid)+' tanggal '+tgl(date)+' sudah tercatat. Input ulang ditolak; koreksi lewat Riwayat Utility.','warn');return null}
     out.push({meter_id:mid,date:date,value:v});}
   if(!out.length){
     showMsg('uMsg','Isi minimal satu meter dulu.','warn');
@@ -4819,14 +4346,6 @@ function pocValidate(){
   return !(salahPcs||salahW);
 }
 ['pcs','weight'].forEach(function(id){$(id).addEventListener('input',pocValidate)});
-function syncOverride(){
-  var wrap=$('overrideWrap');if(!wrap)return;
-  var mat=selectedMat(),qty=parseID($('qty').value);
-  var res=mat?DATA.issues.filter(function(x){return x.material_id===mat.id&&x.status==='PENDING'&&!x.stock_override})
-    .reduce(function(a,x){return a+x.qty},0):0;
-  wrap.hidden=!(mat&&isFinite(qty)&&qty>mat.stock-res);
-}
-if($('qty'))$('qty').addEventListener('input',syncOverride);
 $('pocForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('pMsg');
   if(!pocValidate()){showMsg('pMsg','Hasil produksi harus bilangan bulat lebih dari 0 pcs.','warn');return}
   var date=validDateInput('pdate','pMsg');if(!date)return;
@@ -4884,7 +4403,7 @@ if($('resetUBtn'))$('resetUBtn').addEventListener('click',function(){
   $('uPreview').className='preview';hideMsg('uMsg');renderUFields()});
 $('uSearch').addEventListener('input',function(){histLimit.u=6;renderHistory()});
 $('sSearch').addEventListener('input',function(){histLimit.s=20;renderHistory()});
-$('stockSearch').addEventListener('input',function(){stockLimit=30;renderHistory()});
+$('stockSearch').addEventListener('input',renderHistory);
 $('uMore').addEventListener('click',function(){histLimit.u+=20;renderHistory()});
 $('pMore').addEventListener('click',function(){histLimit.p+=20;renderHistory()});
 $('sMore').addEventListener('click',function(){histLimit.s+=20;renderHistory()});
@@ -5059,61 +4578,40 @@ function renderCalibration(){
   var tools=j.tools||[],sum=j.summary||{};
   if(!schedAll.length&&!tools.length){
     $('calSub').textContent=isAdmin()?'Belum ada data kalibrasi. Impor daftar alat dan jadwal dari menu Impor data.':'Jadwal kalibrasi belum tersedia.';
-    $('calSched').innerHTML='';
+    $('calSched').innerHTML='';$('calTools').innerHTML='';
+    if($('calSchedHead'))$('calSchedHead').hidden=true;
+    if($('calToolsHead'))$('calToolsHead').hidden=true;
     return;
   }
-  /* Satu daftar: jadwal + alat dilebur per kode, kelompok membawa status. */
-  var byCode={};
-  tools.forEach(function(t){byCode[String(t.code).toLowerCase()]={tool:t,sched:null}});
-  schedAll.forEach(function(x){
-    var k=String(x.code).toLowerCase();
-    if(!byCode[k])byCode[k]={tool:null,sched:x};
-    else if(!byCode[k].sched||(x.due_date||'9999')<(byCode[k].sched.due_date||'9999'))byCode[k].sched=x;
-  });
-  var items=Object.keys(byCode).map(function(k){return byCode[k]});
-  items.sort(function(a,b){
-    var da=a.sched?a.sched.due_date||'9999-12-31':'9999-12-31';
-    var db=b.sched?b.sched.due_date||'9999-12-31':'9999-12-31';
-    return da<db?-1:(da>db?1:0)});
-  var late=items.filter(function(it){return it.sched&&it.sched.computed_status==='TERLAMBAT'});
-  var soon=items.filter(function(it){return it.sched&&it.sched.computed_status==='JATUH_TEMPO'});
-  var rest=items.filter(function(it){return late.indexOf(it)===-1&&soon.indexOf(it)===-1});
-  var next=items.filter(function(it){return it.sched&&it.sched.computed_status!=='TERLAMBAT'})[0];
-  $('calSub').innerHTML='<b>'+num(items.length)+' alat</b>'
-    +(late.length?' · <b>'+num(late.length)+' lewat tempo</b>':' · tidak ada yang lewat tempo')
-    +(next&&next.sched?' · berikut '+tglShort(next.sched.due_date):'');
-  function calRow(it){
-    var x=it.sched,t=it.tool;
-    var name=namaTampil((t&&t.name)||(x&&x.name)||'');
-    var code=(t&&t.code)||(x&&x.code)||'';
-    var loc=namaTampil((t&&t.location)||(x&&x.location)||'');
-    var meta=[code,loc].filter(Boolean).join(' · ');
-    var asli=isAdmin()&&t&&namaTampil(t.name)!==t.name?' (data induk: '+esc(t.name)+')':'';
-    var isLate=x&&x.computed_status==='TERLAMBAT';
-    var due=x&&x.due_date?tglShort(x.due_date):'—';
-    var rel=!x?'Belum ada jadwal'
-      :isLate?((x.days_overdue||0)+' hari lewat')
-      :x.computed_status==='SELESAI'?'Selesai'
-      :(x.days_until_due!=null?('dalam '+x.days_until_due+' hari'):'Terjadwal');
-    return '<div class="calrow'+(isLate?' late':'')+'">'+chip('crosshair','cat-kritis')
-      +'<span class="main"><strong>'+esc(name)+'</strong><span class="meta">'+esc(meta)+asli+'</span></span>'
-      +'<span class="due">'+esc(due)+'<span class="rel">'+esc(rel)+'</span></span></div>';
-  }
-  var groups=[];
-  if(calFilter==='semua'||calFilter==='terlambat')groups.push(['Lewat tempo',late,'late']);
-  if(calFilter==='semua'||calFilter==='jatuh-tempo')groups.push(['30 hari ke depan',soon,'']);
-  if(calFilter==='semua')groups.push(['Berikutnya',rest,'']);
-  var html=groups.filter(function(g){return g[1].length}).map(function(g){
-    return '<h3 class="calgroup '+g[2]+'">'+g[0]+' · '+g[1].length+' alat</h3>'+g[1].map(calRow).join('');
-  }).join('');
-  $('calSched').innerHTML=html||'<div class="emptybox" role="status"><b>Tidak ada alat '
-    +(calFilter==='terlambat'?'lewat tempo':'jatuh tempo 30 hari')+'.</b>'
-    +'<br><button class="btn secondary small" type="button" data-cal-semua>Lihat semua</button></div>';
+  if($('calSchedHead'))$('calSchedHead').hidden=true;
+  if($('calToolsHead'))$('calToolsHead').hidden=!tools.length;
+  var bagian=[];
+  if(sum.terlambat)bagian.push(sum.terlambat+' terlambat');
+  if(sum.jatuh_tempo)bagian.push(sum.jatuh_tempo+' jatuh tempo');
+  $('calSub').textContent=(bagian.length?bagian.join(', ')+' · ':'')+schedAll.length+' jadwal, '+tools.length+' alat tercatat.';
+  var sched=schedAll.filter(function(x){
+    return calFilter==='semua'
+      ||(calFilter==='terlambat'&&x.computed_status==='TERLAMBAT')
+      ||(calFilter==='jatuh-tempo'&&x.computed_status==='JATUH_TEMPO')});
+  $('calSched').innerHTML=sched.length?sched.map(function(x){
+    var pill=x.computed_status==='TERLAMBAT'?'<span class="pill bad">Terlambat'+(x.days_overdue?' '+x.days_overdue+' hari':'')+'</span>'
+      :x.computed_status==='JATUH_TEMPO'?'<span class="pill warn">Jatuh tempo'+(x.due_date?' '+tgl(x.due_date):'')+'</span>'
+      :x.computed_status==='SELESAI'?'<span class="pill ok">Selesai</span>'
+      :'<span class="pill wait">Terjadwal</span>';
+    var asli=isAdmin()&&namaTampil(x.name)!==x.name?' <span class="induk">(data induk: '+esc(x.name)+')</span>':'';
+    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">Periode '+esc(periodeLabel(x.period))+(x.location?', '+esc(namaTampil(x.location)):'')+asli+'</div></div><div class="rowside">'+pill+'</div></div>'}).join('')
+    :'<div class="emptybox" role="status"><b>Tidak ada alat '+(calFilter==='terlambat'?'terlambat':'jatuh tempo')+'.</b>'
+      +'<br><button class="btn secondary small" type="button" data-cal-semua>Lihat semua</button></div>';
   Array.prototype.forEach.call($('calSched').querySelectorAll('[data-cal-semua]'),function(b){
     b.addEventListener('click',function(){calFilter='semua';
       Array.prototype.forEach.call(document.querySelectorAll('#calFilter button'),function(x){
         x.setAttribute('aria-pressed',String(x.getAttribute('data-calf')==='semua'))});
       setUrlState('kalibrasi',{filter:'semua'},true);renderCalibration()})});
+  $('calTools').innerHTML=tools.map(function(x){
+    var meta=[x.location,x.parameter,x.brand,x.range,x.resolution].filter(Boolean)
+      .map(function(v){return namaTampil(v)}).join(', ');
+    var asli=isAdmin()&&namaTampil(x.name)!==x.name?' <span class="induk">(data induk: '+esc(x.name)+')</span>':'';
+    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">'+esc(meta)+asli+'</div></div><div class="rowside">'+(x.inactive?'<span class="pill bad">Tidak aktif</span>':'')+'</div></div>'}).join('');
 }
 $('calReload').addEventListener('click',loadCalibration);
 /* --- Pengaturan: /api/config, /api/config/meters/{id}/initial.
@@ -5152,7 +4650,7 @@ function tariffStateText(){
   var m=((DATA.settings&&DATA.settings.meters)||DATA.meters).filter(function(x){return x.id===mid})[0];
   if(!m){$('tariffState').textContent='';return}
   $('tariffState').textContent='Tarif '+meterLabel(m.id,m.name)+' saat ini '+rpTarif(m.tariff)+'/'+unitLabel(m.unit)
-    +(m.tariff_effective_from?(', berlaku sejak '+tgl(m.tariff_effective_from)):' (tarif bawaan sistem lama)')+'.';
+    +(m.tariff_effective_from?(', berlaku sejak '+tgl(m.tariff_effective_from)):' (tarif bawaan ORS)')+'.';
   if(document.activeElement!==$('tariffValue'))$('tariffValue').value=fmtInput(m.tariff);
 }
 if($('tariffMeter'))$('tariffMeter').addEventListener('change',tariffStateText);
@@ -5281,7 +4779,7 @@ var IMP_TEMPLATES={
   poc:'date;pcs;weight\r\n2026-12-01;100676;0,45\r\n',
   materials:'code;name;unit;stock;last_price;reason\r\nCONTOH-001;Nama material contoh (ganti/hapus baris ini);Pcs;0;0;Stok awal hasil opname gudang\r\n',
   'utility-usage':'date;nama_meter;usage;unit\r\n2026-12-01;Gas LPG;258,69;kg\r\n',
-  issues:'date;code;name;qty;unit;price;amount;penyetuju\r\n2026-12-01;CONTOH-001;Contoh;1;PCS;1000;1000;Nama penyetuju\r\n',
+  issues:'date;code;name;qty;unit;price;amount;approved_by\r\n2026-12-01;CONTOH-001;Contoh;1;PCS;1000;1000;Nama penyetuju\r\n',
   tools:'code;name;location;parameter;brand;range;resolution;active\r\nAUP-14001;Timbangan Digital;Produksi;Berat;;60Kg;0,01;aktif\r\n',
   calibration:'period;code;name;location;status\r\n2026-12;AUP-14049;Timer OHP WB;Produksi;Terjadwal\r\n'};
 var IMP_HEADERS={utility:['date','value'],poc:['date','pcs'],materials:['code','name','unit'], 'utility-usage':['date','usage'],issues:['date','code','qty'],tools:['code','name'],calibration:['period','code','name']};
@@ -5427,7 +4925,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#utilPeriod button'),fun
     renderUtilBoxes()})});
 Array.prototype.forEach.call(document.querySelectorAll('#stockFilterSeg button'),function(b){
   b.addEventListener('click',function(){
-    stockFilter=b.getAttribute('data-sf');stockLimit=30;
+    stockFilter=b.getAttribute('data-sf');
     Array.prototype.forEach.call(document.querySelectorAll('#stockFilterSeg button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
     setUrlState('sparepart',{filter:stockFilter},true);renderHistory()})});
 Array.prototype.forEach.call(document.querySelectorAll('#issueStatusSeg button'),function(b){
@@ -5445,8 +4943,7 @@ if($('expDate'))$('expDate').addEventListener('change',function(){
 if($('expMonth'))$('expMonth').addEventListener('change',function(){
   setUrlState('laporan',{bulan:$('expMonth').value||null},true)});
 if($('pdate'))$('pdate').addEventListener('change',function(){
-  setUrlState('poc',{tanggal:$('pdate').value===today()?null:$('pdate').value},true);
-  renderPocContext()});
+  setUrlState('poc',{tanggal:$('pdate').value===today()?null:$('pdate').value},true)});
 var popKind='',popTrigger=null;
 function syncPopExpanded(){
   [['bellBtn','bell'],['searchBtn','search'],['profileBtn','profile']].forEach(function(pair){
@@ -5473,7 +4970,16 @@ document.addEventListener('click',function(ev){
   var p=$('popPanel');
   if(!p.hidden&&!p.contains(ev.target)&&!$('searchBtn').contains(ev.target)&&!$('bellBtn').contains(ev.target)&&!$('profileBtn').contains(ev.target)){closePop()}});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('popPanel').hidden)closePop(true)});
-$('bellBtn').addEventListener('click',function(){go('peringatan')});$('searchBtn').addEventListener('click',function(){
+$('bellBtn').addEventListener('click',function(){
+  var q=attentionQueue();
+  if(!openPop('<h2>Perlu perhatian</h2>'
+    +(q.total?'<p class="sub">'+q.total+' item menunggu tindakan</p>':'')
+    +(q.groups.length?q.groups.map(alertRowHtml).join('')
+    :'<p class="empty">Semua tercatat. Tidak ada yang menunggu tindakan.</p>')
+    +'<button type="button" class="link" data-popgo="peringatan">Lihat semua perhatian'+ICON2.chevR+'</button>','bell',$('bellBtn')))return;
+  Array.prototype.forEach.call($('popPanel').querySelectorAll('[data-go],[data-popgo]'),function(b){
+    b.addEventListener('click',function(){closePop();go(b.getAttribute('data-go')||b.getAttribute('data-popgo'))})});
+});$('searchBtn').addEventListener('click',function(){
   if(!openPop('<h2>Pencarian</h2><div class="searchbox"><input id="globalSearch" type="search" placeholder="Material atau modul" aria-label="Pencarian"></div><div id="searchOut" class="mt8" aria-live="polite"><p class="empty">Ketik minimal 2 huruf. Contoh: kode material atau nama modul.</p></div>','search',$('searchBtn')))return;
   var inp=$('globalSearch');inp.focus();
   inp.addEventListener('input',function(){
@@ -5483,8 +4989,9 @@ $('bellBtn').addEventListener('click',function(){go('peringatan')});$('searchBtn
     var qAlias=alias[q.toLowerCase()]||'';
     var mods=[];
     MODULE_GROUPS.forEach(function(g){g[1].forEach(function(m){
-      if(!modVisible(m))return;
-      if(cocokCari(m[1]+' '+m[2]+' '+g[0],q)||(qAlias&&m[1]===qAlias))mods.push(m)})});
+      if(m[2]===2&&!isAdmin())return;
+      if(m[2]===3&&!isSparepart())return;
+      if(cocokCari(m[1]+' '+g[0],q)||(qAlias&&m[1]===qAlias))mods.push(m)})});
     var matsAll=DATA.materials.filter(function(m){
       return cocokCari(m.code+' '+m.name+' '+namaTampil(m.name),q)});
     matsAll.sort(function(a,b){return skorCari(a.code,a.name,q)-skorCari(b.code,b.name,q)
@@ -5492,7 +4999,7 @@ $('bellBtn').addEventListener('click',function(){go('peringatan')});$('searchBtn
     var mats=matsAll.slice(0,8);
     var total=mods.length+matsAll.length;
     out.innerHTML=(total?'<p class="meta" role="status">'+total+' hasil untuk \''+esc(q.slice(0,40))+'\'</p>':'')
-      +(mods.map(function(m){return'<button type="button" class="alertrow" data-popgo="'+m[0]+'">'+chip(MOD_ICON[m[0]],'cat-netral','md')+'<span class="grow"><b>'+esc(m[1])+'</b><span class="meta">'+esc(m[2])+'</span></span><span class="chev">'+ICON2.chevR+'</span></button>'}).join('')
+      +(mods.map(function(m){return'<button type="button" class="alertrow" data-popgo="'+m[0]+'">'+chip(MOD_ICON[m[0]],'cat-netral','md')+'<span class="grow"><b>'+esc(m[1])+'</b><span class="meta">Modul</span></span><span class="chev">'+ICON2.chevR+'</span></button>'}).join('')
       +mats.map(function(m){var av=availOf(m);
         return'<button type="button" class="alertrow" data-matcode="'+esc(m.code)+'">'+chip('package','cat-netral','md')
           +'<span class="grow"><b>'+esc(namaTampil(m.name))+'</b><span class="meta">'+esc(m.code)+' · tersedia '+num(av)+' '+esc(unitLabel(m.unit))+(av<=0?' · Stok habis':(av<=5?' · Stok menipis':''))+'</span></span><span class="chev">'+ICON2.chevR+'</span></button>'}).join('')
@@ -5540,9 +5047,9 @@ $('profileBtn').addEventListener('click',function(){
     +'<button type="button" data-theme-pref="dark">Gelap</button>'
     +'<button type="button" data-theme-pref="auto">Otomatis</button></div>'
     +'<p class="hint">Otomatis mengikuti tema perangkat. Pilihan tersimpan di perangkat ini.</p></div>'
-    +'<div class="actions mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button></div>'
-    +'<div class="actions" style="margin-top:24px"><button class="btn danger" type="button" id="popLogout">Keluar</button></div>'
-    +'<p class="sub mt8">ESS v1.8.1</p>','profile',$('profileBtn')))return;
+    +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
+    +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
+    +'<p class="sub mt8">ESS v1.7.2</p>','profile',$('profileBtn')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
@@ -5571,14 +5078,12 @@ function siPreview(){
 }
 function renderStockIn(){
   var card=$('stockInCard');if(card)card.hidden=!isSparepart();var sil2=$('stockInLocked');if(sil2)sil2.hidden=isSparepart();
-  var adjC=$('adjCard');if(adjC)adjC.hidden=!isSparepart();var adjL=$('adjLocked');if(adjL)adjL.hidden=isSparepart();
-  var sihC=$('stockInHistCard');if(sihC)sihC.hidden=!isSparepart();var sihL=$('stockInHistLocked');if(sihL)sihL.hidden=isSparepart();
   var el=$('stockInHistory');if(!el||!isSparepart())return;
   var rows=(DATA.stockIns||[]).slice().sort(function(a,b){return b.id-a.id});
   el.innerHTML=rows.length?rows.slice(0,20).map(function(x){
     return'<div class="row"><div class="main"><strong>'+esc(x.material)+'</strong><div class="meta">'+tgl(x.date)+(x.note?', '+esc(x.note):'')+'</div></div>'
       +'<div class="rowside"><div class="amt">+'+num(x.qty)+'</div><div class="meta">'+rp(x.amount)+', stok '+num(x.stock_after)+'</div></div></div>'}).join('')
-    :'<p class="empty">Belum ada barang masuk. Barang masuk dicatat lewat Barang Masuk oleh Admin Sparepart.</p>';
+    :'<p class="empty">Belum ada barang masuk tercatat.</p>';
 }
 /* barang masuk: material lewat pencarian */
 ['siQty','siPrice'].forEach(function(id){if($(id))$(id).addEventListener('input',siPreview)});
@@ -5769,104 +5274,59 @@ function stockStats(){
 function stockValueSub(st){return st.belumHarga?('dari '+num(st.dinilai)+' dari '+num(st.total)+' material; '+num(st.belumHarga)+' belum ada harga satuan'):'harga satuan valid'}
 function sumTiles(el,tiles){if(el)el.innerHTML=tiles.map(function(t){
   return'<div class="sumtile"><div class="l">'+esc(t[0])+'</div><div class="v num">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>'}).join('')}
-function stockLineHtml(st,extra){
-  var tersedia=Math.max(0,st.total-st.empty);
-  return '<b>'+num(st.empty)+' habis</b> · '+num(tersedia)+' tersedia · Gudang 4000'
-    +(extra||'');
-}
 function renderStockSummary(){
-  var st=stockStats(),el=$('stockSum');
-  if(el)el.innerHTML=stockLineHtml(st);
-  var seg=$('stockFilterSeg');
-  if(seg)Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
-    var f=b.getAttribute('data-sf');
-    b.textContent=f==='semua'?('Semua '+num(st.total)):f==='habis'?('Habis '+num(st.empty)):('Menipis '+num(st.low))});
+  var st=stockStats();
+  sumTiles($('stockSum'),[['Material',num(st.total),'Gudang 4000'],['Stok habis',num(st.empty),'perlu barang masuk'],
+    ['Stok menipis',num(st.low),'tersedia 5 atau kurang'],['Nilai stok',rp(st.value),stockValueSub(st)]]);
 }
 function renderMonitoringSpare(){
   var st=stockStats();
-  var el=$('monSpareSum');
-  if(el)el.innerHTML=stockLineHtml(st,' · menunggu <b>'+num(st.pend)+'</b>');
-  var rows=DATA.materials.filter(function(m){return !m.inactive&&m.stock_set!==false&&availOf(m)<=5})
-    .sort(function(a,b){return availOf(a)-availOf(b)}).slice(0,12);
-  var list=$('monSpareList');if(!list)return;
-  list.innerHTML=rows.length?'<div class="stockhead"><span>Material</span><span>Tersedia</span></div>'
-    +rows.map(function(m){
-    var av=availOf(m),u=unitLabel(m.unit);
-    return'<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong><div class="meta">'
-      +esc(m.code)+(av<0?' · defisit':'')+'</div></div>'
-      +'<div class="rowside"><div class="amt'+(av===0?' zero':'')+'">'+num(av)
-      +(u==='pcs'?'':' <span class="unit">'+esc(u)+'</span>')
-      +(av>0&&av<=5?'<span class="lowdot" title="Stok menipis"></span>':'')+'</div></div></div>'}).join('')
+  sumTiles($('monSpareSum'),[['Material',num(st.total),'Gudang 4000'],['Stok habis',num(st.empty),'perlu barang masuk'],
+    ['Stok menipis',num(st.low),'tersedia 5 atau kurang'],['Pemakaian menunggu',num(st.pend),'persetujuan']]);
+  var rows=DATA.materials.filter(function(m){
+    var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'}).reduce(function(a,x){return a+x.qty},0);
+    return m.stock-res<=5}).slice(0,12);
+  var el=$('monSpareList');if(!el)return;
+  el.innerHTML=rows.length?rows.map(function(m){
+    var av=availOf(m);
+    return'<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong><div class="meta">'+esc(m.code)+' · tersedia '+num(av)+' '+esc(unitLabel(m.unit))+'</div></div>'
+      +'<div class="rowside"><div class="amt">'+num(m.stock)+' '+esc(unitLabel(m.unit))+'</div>'
+      +(av<=0?'<span class="pill bad">Stok habis</span>':'<span class="pill warn">Stok menipis</span>')+'</div></div>'}).join('')
     :'<p class="empty">Tidak ada stok habis atau menipis.</p>';
 }
 function renderAlertPage(){
   var el=$('alertPageList');if(!el)return;
   var q=attentionQueue();
-  var sub=$('alertPageSub');
-  if(sub)sub.textContent=q.total?num(q.total)+' item menunggu tindakan, urut paling mendesak.'
-    :'Tidak ada yang menunggu tindakan.';
-  if(!q.groups.length){
-    el.innerHTML='<div class="card"><p class="empty">Semua tercatat. Tidak ada yang menunggu tindakan.</p>'
-      +'<button class="btn secondary small" type="button" data-go="beranda">Kembali ke Beranda</button></div>';
-  }else{
-    var tindakan=q.groups.filter(function(g){return g.p<=1});
-    var pengingat=q.groups.filter(function(g){return g.p>1});
-    el.innerHTML=(tindakan.length?'<h2 class="alertgroup">Perlu tindakan</h2><div class="card">'
-        +tindakan.map(alertRowHtml).join('')+'</div>':'')
-      +(pengingat.length?'<h2 class="alertgroup">Pengingat</h2><div class="card">'
-        +pengingat.map(alertRowHtml).join('')+'</div>':'');
-  }
+  el.innerHTML=q.groups.length?q.groups.map(alertRowHtml).join('')
+    :'<p class="empty">Semua tercatat. Tidak ada yang menunggu tindakan.</p>'
+      +'<button class="btn secondary small" type="button" data-go="beranda">Kembali ke Beranda</button>';
   Array.prototype.forEach.call(el.querySelectorAll('[data-go]'),function(b){
     b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
 }
 function renderRepSections(){
   var pocEl=$('repPocTable');
-  var days=[];for(var i=13;i>=0;i--)days.push(shiftDay(today(),-i));
-  var rows=days.map(function(dt){
-    var poc=DATA.poc.filter(function(x){return x.date===dt})[0];
-    var urows=DATA.utility.filter(function(x){return x.date===dt});
-    var cost=urows.length?urows.reduce(function(a,x){return a+effCost(x)},0):null;
-    var nMeter={};urows.forEach(function(x){nMeter[x.meter_id]=1});
-    var ratio=poc&&poc.pcs>0&&Object.keys(nMeter).length>=5?cost/(poc.pcs/1000):null;
-    return{date:dt,pcs:poc?poc.pcs:null,cost:cost,ratio:ratio};
-  });
-  var month=today().slice(0,7);
-  var pocMonth=DATA.poc.filter(function(x){return (x.date||'').slice(0,7)===month})
-    .reduce(function(a,x){return a+x.pcs},0);
-  var phero=$('repPocHero');
-  if(phero)phero.innerHTML='<p class="hero-label">POC bulan ini</p>'
-    +'<p class="hero-num num">'+num(pocMonth)+' <small>pcs</small></p>'
-    +'<p class="hero-sub">Rasio biaya hanya dihitung pada hari POC dan kelima meter lengkap.</p>';
   if(pocEl){
+    var days=[];for(var i=13;i>=0;i--)days.push(shiftDay(today(),-i));
+    var rows=days.map(function(dt){
+      var poc=DATA.poc.filter(function(x){return x.date===dt})[0];
+      var urows=DATA.utility.filter(function(x){return x.date===dt});
+      var cost=urows.length?urows.reduce(function(a,x){return a+effCost(x)},0):null;
+      var nMeter={};urows.forEach(function(x){nMeter[x.meter_id]=1});
+      var ratio=poc&&poc.pcs>0&&Object.keys(nMeter).length>=5?cost/(poc.pcs/1000):null;
+      return{date:dt,pcs:poc?poc.pcs:null,cost:cost,ratio:ratio};
+    });
     var rentangPoc=rentangLabel(days[0],days[days.length-1]);
-    var terisiPoc=rows.filter(function(r){return r.pcs!=null});
-    var avgPcs=terisiPoc.length?terisiPoc.reduce(function(a,r){return a+r.pcs},0)/terisiPoc.length:0;
-    pocEl.innerHTML='<p class="daycap">14 hari terakhir · POC dalam pcs, rasio dalam rupiah per 1.000 pcs.</p>'
-      +'<div class="daylist">'+rows.map(function(r){
-        var d=parseD(r.date);
-        if(r.pcs==null)return '<div class="dayrow emptyrow"><span><span class="dotwarn" aria-hidden="true"></span>'
-          +tglShort(r.date)+' · Belum diisi</span></div>';
-        var delta=avgPcs?((r.pcs-avgPcs)/avgPcs*100):0;
-        var deltaTxt=(delta>=0?'+':'−')+Math.abs(delta).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'% dari rata-rata';
-        return '<div class="dayrow"><span class="d1">'+tglShort(r.date)+'</span>'
-          +'<span class="v1">'+num(r.pcs)+' pcs</span>'
-          +'<span class="d2">'+esc(HARI[d.getDay()]+(r.date===today()?' · hari ini':''))+' · '+deltaTxt+'</span>'
-          +'<span class="v2" aria-label="'+esc(r.ratio==null?'rasio belum bisa dihitung':rp(r.ratio)+' per 1.000 pcs')+'">'
-          +(r.ratio==null?'—':rpShort(r.ratio)+'/1.000 pcs')+'</span></div>'}).join('')
-      +'</div>'
-      +'<div class="reptable"><table class="rep"><caption class="sr-only">POC 14 hari ('+rentangPoc+')</caption><thead><tr><th>Tanggal</th><th class="n">POC</th><th class="n">Rp/1.000 pcs</th></tr></thead><tbody>'
-      +rows.map(function(r){return'<tr><td>'+tglShort(r.date)+(r.date===today()?' (hari ini)':'')
-        +'<div class="m2" style="font-size:var(--t-sm);color:var(--muted)">Biaya utility '+(r.cost==null?'belum diisi':rp(r.cost))+'</div></td>'
-        +'<td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td>'
-        +'<td class="n">'+(r.ratio==null?'—':rp(r.ratio))+'</td></tr>'}).join('')
+    pocEl.innerHTML='<h3>POC 14 hari ('+rentangPoc+')</h3><div class="repwrap"><table class="rep"><caption class="sr-only">POC 14 hari ('+rentangPoc+')</caption><thead><tr><th>Tanggal</th><th class="n">POC, pcs</th><th class="n">Biaya utility</th><th class="n">Rp/1.000 pcs</th></tr></thead><tbody>'
+      +rows.map(function(r){return'<tr><td>'+tglShort(r.date)+'</td><td class="n">'+(r.pcs==null?'Belum diisi':num(r.pcs))+'</td><td class="n">'+(r.cost==null?'Belum diisi':rp(r.cost))+'</td><td class="n">'+(r.ratio==null?'—':rp(r.ratio))+'</td></tr>'}).join('')
       +'</tbody></table></div><p class="caption">Rasio hanya dihitung pada hari POC dan kelima meter lengkap, sebabnya itu sebagian baris bertanda —.</p>';
   }
+  var month=today().slice(0,7);
   var appr=DATA.issues.filter(function(x){return x.status==='APPROVED'&&(x.date||'').slice(0,7)===month});
-  var pend=pendingList(),st=stockStats();
-  var sum=$('repSpareSum');
-  if(sum)sum.innerHTML='Disetujui bulan ini <b>'+rp(appr.reduce(function(a,x){return a+x.amount},0))+'</b> ('+appr.length
-    +' pemakaian) · menunggu <b>'+pend.length+'</b> · stok habis <b>'+num(st.empty)+'</b> dari '+num(st.total)
-    +' material · nilai stok <b>'+rp(st.value)+'</b> ('+esc(stockValueSub(st))+')';
+  var pend=pendingList();
+  sumTiles($('repSpareSum'),[['Disetujui bulan ini',rp(appr.reduce(function(a,x){return a+x.amount},0)),appr.length+' pemakaian'],
+    ['Menunggu',num(pend.length),rp(pend.reduce(function(a,x){return a+x.amount},0))],
+    ['Stok habis',num(stockStats().empty),'dari '+num(stockStats().total)+' material aktif'],
+    ['Nilai stok',rp(stockStats().value),stockValueSub(stockStats())]]);
   var list=$('repSpareList');
   if(list){
     var recent=DATA.issues.slice().sort(function(a,b){
@@ -5876,33 +5336,23 @@ function renderRepSections(){
     bindIssueButtons(list);
   }
 }
-function renderPocContext(){
-  var el=$('pocContext');if(!el)return;
-  var date=$('pdate').value||today();
-  var ex=DATA.poc.filter(function(x){return x.date===date})[0];
-  var form=$('pocForm');
-  if(ex){
-    el.hidden=false;
-    el.innerHTML='POC '+tglShort(date)+' sudah terisi <b>'+num(ex.pcs)+' pcs</b> (terkunci supaya tidak dobel). Salah angka? Koreksi di Riwayat POC.';
-    if(form)Array.prototype.forEach.call(form.querySelectorAll('input,button[type=submit]'),function(i){
-      if(i.id!=='pdate')i.disabled=true});
-  }else{
-    el.hidden=true;el.innerHTML='';
-    if(form&&canInput())Array.prototype.forEach.call(form.querySelectorAll('input,button[type=submit]'),function(i){i.disabled=false});
-  }
-}
-/* Unduh sekunder: satu baris tombol membuka sheet (K4), hanya di #laporan */
-function openDownload(){
-  var card=$('expCard');if(!card)return;
-  sheetTrigger=$('expOpen');
-  openSheet('<div class="sheethead"><h2>Unduh laporan</h2><button class="link" type="button" id="sheetClose">Tutup</button></div><div id="expSlot"></div>','Unduh laporan');
-  var slot=$('expSlot');card.hidden=false;slot.appendChild(card);
-  $('sheetClose').addEventListener('click',function(){
-    var host=document.querySelector('[data-screen="laporan"]');
-    if(host&&card.parentNode!==host){card.hidden=true;host.appendChild(card)}
-    closeSheet()});
-}
-if($('expOpen'))$('expOpen').addEventListener('click',openDownload);
+/* Tab Monitoring + Laporan */
+Array.prototype.forEach.call(document.querySelectorAll('#monTabs button'),function(b){
+  b.addEventListener('click',function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#monTabs button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
+    $('monUtility').hidden=b.getAttribute('data-mon')!=='utility';
+    $('monSparepart').hidden=b.getAttribute('data-mon')!=='sparepart';
+    setUrlState('monitoring',{tab:b.getAttribute('data-mon')},true);
+    if(b.getAttribute('data-mon')==='sparepart')renderMonitoringSpare();
+  })});
+Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(b){
+  b.addEventListener('click',function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#repTabs button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
+    ['ringkasan','utility','poc','sparepart'].forEach(function(k){
+      var el=$('repPanel-'+k);if(el)el.hidden=k!==b.getAttribute('data-rep')});
+    setUrlState('laporan',{tab:b.getAttribute('data-rep')},true);
+    renderRepSections();
+  })});
 
 
 
@@ -6799,7 +6249,7 @@ func importHandler(kind string) http.HandlerFunc {
 				approver := cell(row, h, "approved_by", "approver", "disetujui_oleh", "penyetuju")
 				if approver == "" || strings.EqualFold(approver, "ORS (impor)") {
 					addFull(rn, "gagal", "TANPA_PERSETUJUAN_TERCATAT",
-						code+" "+name+" "+date+": riwayat pemakaian tanpa persetujuan tercatat ditolak; isi kolom penyetuju dengan penyetuju sebenarnya", nil, nil)
+						code+" "+name+" "+date+": riwayat pemakaian tanpa persetujuan tercatat ditolak; isi kolom approved_by dengan penyetuju sebenarnya", nil, nil)
 					continue
 				}
 				var mat *Material
@@ -8683,7 +8133,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.8.1", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.7.2", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -8758,7 +8208,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.8.1"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.7.2"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -9756,6 +9206,6 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.8.1 listening on", port)
+	fmt.Println("ESS Go v1.7.2 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
