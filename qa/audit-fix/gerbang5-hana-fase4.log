@@ -1,0 +1,64 @@
+# staging http://127.0.0.1:3361 versi v1.7.0 data /tmp/ess-fase4-foZ67H
+PASS V-1 health versi v1.7.0 — {"app":"ess-go","status":"ok","version":"v1.7.0"}
+# impor material 200 {"dilewati":0,"diterima":5,"ditolak":0,"dry_run":false,"duplikat":0,"gagal":0,"kind":"materials","preview":false,"preview_token":"15cc1db1525de1ce733c2c1c33a6d278ab8f4ea90e931cea4dc96c9a8f5f146d","res
+# issue pending 201 approved 201
+PASS Q-1 badge lonceng = chip item = /api/notifications count (operator) — bell=9 chip=9 item notif=9 kinds=kalibrasi_terlambat,kalibrasi_terlambat,kalibrasi_jatuh_tempo,input_terlambat,input_terlambat,input_terlambat,persetujuan,stok_habis,stok_menipis
+PASS Q-2 antrean maks 4 baris grup di bawah sapaan, sebelum KPI — {"greetBottom":109.59375,"alertTop":125.59375,"alertBottom":636.46875,"kpiTop":652.46875} rows=5
+PASS Q-3 antrean memuat kalibrasi terlambat + input terlambat (operator, Gerbang 1) — 3 input terlambat diisi | Gas LPG, Solar, POC · terakhir lengkap 11 Des | Terlambat | 2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat | 1 permintaan Anda menunggu persetujuan | Rp2
+PASS Q-4 panel lonceng kepala "{N} item menunggu tindakan" + Lihat semua perhatian — Perlu perhatian |  | 9 item menunggu tindakan |  | 3 input terlambat diisi | Gas LPG, Solar, POC · terakhir lengkap 11 Des | Terlambat | 2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terla
+PASS Q-5 halaman Perlu perhatian semua grup (>= baris Beranda) — rows=6
+PASS T-1 tile utility 390: 2 kolom (bukan 4 sebaris), satuan utuh, tren maks 2 baris — [{"w":166,"big":"2.000 kWh","bigH":20.796875,"trendH":34.375,"trendLH":16.2,"trend":"Sama 0,0% vs kemarin (12 Des)"},{"w":166,"big":"9 m³","bigH":20.796875,"trendH":34.375,"trendLH":16.2,"trend":"Naik 8,4% vs kemarin (12
+PASS T-2 tren kata arah + basis terlihat — Sama 0,0% vs kemarin (12 Des) ;; Naik 8,4% vs kemarin (12 Des) ;;  ;; 
+PASS G-1 donut basis permintaan + bulan + catatan bukan anggaran — Disetujui | Rp10.000 | Desember 2026 | 33% | dari permintaan bulan ini disetujui (Desember 2026) | Menunggu | Rp20.000 | 1 permintaan | Disetujui | Menunggu |  | Anggaran bulanan belum diatur. Persen di ring adalah bagia
+PASS H1-terang-320 overflow horizontal 0 di 16 rute + 404 @320 terang 
+PASS H1-terang-390 overflow horizontal 0 di 16 rute + 404 @390 terang 
+PASS L3-nav-terang label Input utuh di dalam nav + padding bawah >= nav — {"navTop":780,"navH":64,"labelBottom":840,"vh":844,"padBottom":80}
+PASS H1-terang-540 overflow horizontal 0 di 16 rute + 404 @540 terang 
+PASS H1-terang-1280 overflow horizontal 0 di 16 rute + 404 @1280 terang 
+PASS H1-gelap-320 overflow horizontal 0 di 16 rute + 404 @320 gelap 
+PASS H1-gelap-390 overflow horizontal 0 di 16 rute + 404 @390 gelap 
+PASS L3-nav-gelap label Input utuh di dalam nav + padding bawah >= nav — {"navTop":780,"navH":64,"labelBottom":840,"vh":844,"padBottom":80}
+PASS H1-gelap-540 overflow horizontal 0 di 16 rute + 404 @540 gelap 
+PASS H1-gelap-1280 overflow horizontal 0 di 16 rute + 404 @1280 gelap 
+PASS M4-ORING combo menemukan O-RING untuk "ORING" + chip Stok habis — O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000
+PASS M4-O-RING combo menemukan O-RING untuk "O-RING" + chip Stok habis — O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000
+PASS M4-o ring combo menemukan O-RING untuk "o ring" + chip Stok habis — O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000
+PASS M4-GK230077 combo menemukan O-RING untuk "GK230077" + chip Stok habis — O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000
+PASS M4-stok0 pilih stok 0 -> kotak peringatan + jalan keluar — {"warn":"Stok habis — tersedia 0 pcs\nPermintaan tetap bisa diajukan dengan alasan persetujuan khusus, tetapi stok tidak ada sampai barang masuk dicatat.\nLihat stok material lain","warnHidden":false,"reason":""}
+PASS M4-kirim kirim nonaktif beralasan tertulis + tautan isi alasan — {"disabled":true,"reason":"Kirim permintaan nonaktif: jumlah melebihi stok tersedia. Isi alasan persetujuan khusus (minimal 10 karakter) untuk mengaktifkan."}
+PASS M4-kosong empty kata kunci menyebut q + Hapus pencarian — Tidak ada hasil untuk 'zzzqqq'
+Periksa ejaan kode atau nama material. Tanda hubung tidak perlu diketik, contoh: ORING.
+Hapus pencarian
+PASS M4-hapus Hapus pencarian kembalikan daftar + fokus — {"q":"","focus":"stockSearch","rows":5}
+PASS M4-filter filter habis hanya stok habis + URL filter=habis — O-RING VITON
+GK230077 · Gudang 4000 · tersedia 0 pcs
+0 pcs
+Rp5.000
+Stok habis http://127.0.0.1:3361/#sparepart?filter=habis
+PASS L2-1 L2 Thermometer tampil Termometer, cari ejaan asli ketemu — Termometer Digital
+QA-THERMO · Gudang 4000 · tersedia 10 pcs
+10 pcs
+Rp75.000
+PASS L2-2 data induk tidak berubah (Thermometer Digital) — Thermometer Digital
+PASS M4-riwayat riwayat bertanggal + Menunggu persetujuan/Disetujui + tanpa ORS — Filter QA | 13 Des 2026 · 2 pcs, Ganti filter line, WO-QA-1 | Diminta 920101 | Rp20.000 | Menunggu persetujuan | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan | Filter QA | 12 Des 2026 · 1 pcs, Filter cada
+PASS M4-riwayat-filter filter menunggu + URL status=menunggu — Filter QA | 13 Des 2026 · 2 pcs, Ganti filter line, WO-QA-1 | Diminta 920101 | Rp20.000 | Menunggu persetujuan | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan
+PASS L3-404 404 hash dipertahankan + disebut + nol aria-current — {"hash":"#tidak-ada-rute-ini","msg":"Alamat '#tidak-ada-rute-ini' tidak ada di ESS. Periksa tautannya, atau kembali ke Beranda.","current":0,"visible":true}
+PASS L3-url periode di URL bertahan Back/Forward/refresh — {"urlBulan":"http://127.0.0.1:3361/#beranda?periode=bulan","backState":{"hash":"#beranda","pressed":"today"},"fwdState":"month","refreshState":{"hash":"#beranda?periode=bulan","pressed":"month"}}
+PASS L3-nav-aktif nav aktif tepat satu (bottom+sidebar) di 16 rute 
+PASS P-1 Management Pemakaian: kartu terkunci + jalan keluar, tab Input Stok sembunyi — {"locked":true,"form":true,"subnavInput":true}
+PASS P-2 Management Input Utility: kartu terkunci, bukan form mati — {"locked":true,"form":true}
+PASS P-3 rute sistem non-admin -> Beranda + pesan khusus Administrator — {"hash":"#beranda","msg":"Layar itu khusus Administrator."}
+PASS P-4 Input cepat Admin Sparepart: Barang masuk + menunggu + penyesuaian — Input cepat | Tutup | Barang masuk | Tambah stok Gudang 4000 | Pemakaian menunggu persetujuan | 1 permintaan menunggu | Pemakaian sparepart | Permintaan Gudang 4000 | Penyesuaian stok | Samakan stok dengan hasil opname
+PASS P-5 sheet tutup -> aria-expanded false — false
+PASS L3-splash splash berakhir ketukan pertama — {"ada":true,"cls":""}
+PASS L3-login-nav login tanpa bottom nav tampil/fokus — {"display":"none","focusable":0}
+PASS K-1 keyboard Tab login berurutan tanpa nav — pass > eyeBtn > loginBtn > forgotBtn > (function(){
+  var s > username > pass > eyeBtn
+PASS K-2 keyboard Tab form utility bergerak maju — udate > udate > udate > utime > utime > utime > utime > u_2 > u_3 > resetUBtn
+PASS L1-1 0 istilah terlarang tampil di 16 rute 
+PASS L1-2 ekspor harian nama/satuan/status tampil (Air PDAM, MMBtu, tanpa BELUM_DIISI/Mmbtu) — Laporan Harian ESS 2026-12-13 | Meter;Satuan;Pemakaian;Pemakaian (kg);Pemakaian (MMBtu);Biaya;Status | Air PDAM;m³;9;;;Rp180.000;Normal | Gas LPG;kg;Belum diisi;;;;Belum diisi | Solar;Liter;Belum diisi;;;;Belum diisi | L
+PASS C-terang kontras teks terender >= 4,5 (terang) — #greetTitle=11.60 .alertrow b=15.97 .alertrow .meta=5.98 .kpi .l:tidak ada .sub=5.98 #bottomNav button=12.68
+PASS C-gelap kontras teks terender >= 4,5 (gelap) — #greetTitle=9.46 .alertrow b=14.60 .alertrow .meta=8.45 .kpi .l:tidak ada .sub=8.45 #bottomNav button=8.60
+PASS B-1 logo sidebar terang/gelap sama lebar (selisih <=4px) — {"terang":[168],"gelap":[168]}
+
+=== FASE 4 PROBE: 49/49 PASS ===

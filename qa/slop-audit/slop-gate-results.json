@@ -1,0 +1,1275 @@
+{
+  "base": "http://127.0.0.1:3333",
+  "screens": {
+    "beranda-operator-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, Alif\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "monitoring-operator-390": {
+      "textLeaves": 48,
+      "sizes": {
+        "14px": 8,
+        "12.5px": 17,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "12px": 7
+      },
+      "pct12": 16.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1116,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-input-operator-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "14px": 7,
+        "12.5px": 11,
+        "10px": 1,
+        "17px": 1,
+        "13px": 32
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1824,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nInput Utility\nAngka meter dan pemakaian hari ini.\nRiwayat\nMonitoring\nInput Utility\nRiwayat\nTanggal 13 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP. Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.\nTanggal\nWaktu\n\nListrik\nLengkap\nPembacaan WBP, kWh *\n\nSudah tercatat 13 Des 2026: 103,08 kWh — koreksi lewat riwayat\n\nPembacaan LWBP, kWh *\n\nSudah tercatat 13 Des 2026: 201,94 kWh — koreksi lewat riwayat\n\nKonsumsi\n2.480 kWh\nWBP 1.520, LWBP 960 kWh, Biaya Rp3.355.927\nAir\nLengkap\nPembacaan Meter Air, m³ *\n\nSudah tercatat 13 Des 2026: 1.374 m³ — koreksi lewat riwayat\n\nKonsumsi\n186 m³\nBiaya Rp3.720.000\nGas\nLengkap\nPemakaian Gas, kg *\n\nSudah tercatat 13 Des 2026: 200 kg — koreksi lewat riwayat\n\nKonsumsi\n200 kg\n8,7 Mmbtu, Biaya Rp3.855.800\nSolar\nLengkap\nPemakaian Solar, Liter *\n\nSudah tercatat 13 Des 2026: 1.240 Liter — koreksi lewat riwayat\n\nKonsumsi\n1.240 Liter\nBiaya Rp19.220.000\nGas dicatat dalam kg, Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.\nKosongkan\nSimpan pembacaan\nPratinjau hitungan\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-riwayat-operator-390": {
+      "textLeaves": 53,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 13,
+        "10px": 1,
+        "17px": 1,
+        "13px": 24
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1330,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nRiwayat Utility\nPembacaan tercatat. Koreksi dari sini bila angka salah.\nMonitoring\nInput Utility\nRiwayat\nRiwayat pembacaan\nCari riwayat\nListrik WBP\n13 Des 2026, angka meter 103,08 kWh\n1.520 kWh\nRp2.361.578\nNormal\nKoreksi\nListrik LWBP\n13 Des 2026, angka meter 201,94 kWh\n960 kWh\nRp994.349\nNormal\nKoreksi\nAir PDAM\n13 Des 2026, angka meter 1.374 m³\n186 m³\nRp3.720.000\nNormal\nKoreksi\nGas LPG\n13 Des 2026\n200 kg\n8,7 Mmbtu, Rp3.855.800\nNormal\nKoreksi\nSolar\n13 Des 2026\n1.240 Liter\nRp19.220.000\nNormal\nKoreksi\nListrik WBP\n12 Des 2026, angka meter 101,56 kWh\n1.560 kWh\nRp2.423.725\nNormal\nKoreksi\nTampilkan lebih banyak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "poc-operator-390": {
+      "textLeaves": 30,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 7,
+        "10px": 1,
+        "13px": 8
+      },
+      "pct12": 3.3,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 864,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nPOC\nHasil produksi hari ini.\nHasil produksi hari ini\n48.250 pcs\nDibanding kemarin\nNaik 2,1%\nBiaya per 1.000 pcs\nRp624.906\nTanggal\nHasil produksi, pcs\nBerat per pcs, kg\n\nSimpan POC\nRiwayat\n48.250 pcs\n13 Des 2026\n2,17 ton\nKoreksi\n47.250 pcs\n12 Des 2026\n2,13 ton\nKoreksi\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-operator-390": {
+      "textLeaves": 46,
+      "sizes": {
+        "14px": 10,
+        "12.5px": 16,
+        "10px": 1,
+        "17px": 5,
+        "13px": 14
+      },
+      "pct12": 2.2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 909,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nStok Sparepart\nStok Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nMaterial\n4\nGudang 4000\nStok kosong\n1\nperlu barang masuk\nStok menipis\n0\ntersedia 5 atau kurang\nNilai stok\nRp5.150.000\nharga terakhir\nStok material\nCari stok\nBearing QA 6204\nQA-BRG-001, dipesan 1 Pcs\n18 Pcs\nRp150.000\nBaut QA M8\nQA-BRG-002\n76 Pcs\nRp5.000\nOli QA Hidrolik\nQA-BRG-003\n46 Liter\nRp45.000\nFilter QA Udara\nQA-BRG-004\n0 Pcs\nRp75.000\nHabis\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-input-operator-390": {
+      "textLeaves": 17,
+      "sizes": {
+        "14px": 2,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 6
+      },
+      "pct12": 5.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nInput Stok\nBarang masuk dan penyesuaian stok.\nStok\nInput Stok\nPemakaian\nRiwayat\nKhusus Admin Sparepart\n\nInput Barang Masuk dan penyesuaian stok hanya untuk Admin Sparepart.\n\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-pakai-operator-390": {
+      "textLeaves": 27,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "16px": 1
+      },
+      "pct12": 3.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1062,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nPemakaian Sparepart\nPermintaan pemakaian Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nPemakaian baru\nTanggal\nKode / Nama Material *\n\nKetik minimal 2 huruf, lalu pilih material.\n\nJumlah *\nSatuan\nNilai pemakaian\n—\nAlasan pemakaian *\nReferensi pekerjaan\nKeterangan\nKirim permintaan\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-riwayat-operator-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 13,
+        "17px": 1,
+        "13px": 22,
+        "14px": 15
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1131,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nRiwayat Pemakaian\nPermintaan Good Issue dan persetujuannya.\nStok\nInput Stok\nPemakaian\nRiwayat\nRiwayat pemakaian\nCari riwayat\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBearing QA 6204\n1 Pcs, QA Astra pemakaian, QA\nDiminta 900001\nRp150.000\nMenunggu\nPermintaan sendiri, menunggu Admin Sparepart lain\nBatalkan\nBaut QA M8\n10 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp50.000\nDisetujui\nBearing QA 6204\n2 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp300.000\nDisetujui\nOli QA Hidrolik\n4 Liter, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp180.000\nDisetujui\nBaut QA M8\n20 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp100.000\nDisetujui\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "peringatan-operator-390": {
+      "textLeaves": 13,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 8,
+        "17px": 1,
+        "13px": 3
+      },
+      "pct12": 7.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nPeringatan\nYang perlu ditindaklanjuti hari ini.\n1 Good Issue menunggu persetujuan\nRp150.000, Gudang 4000\n1 material stok kosong\nPerlu barang masuk dari Admin Sparepart\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "laporan-operator-390": {
+      "textLeaves": 29,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "17px": 1,
+        "13px": 11,
+        "14px": 10
+      },
+      "pct12": 3.4,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nLaporan\nPer bagian: ringkasan, utility, POC, sparepart.\nRingkasan\nUtility\nPOC\nSparepart\nRingkasan 7 hari\nTujuh hari terakhir.\nTotal biaya utility 7 hari\nRp60.872.806\nTotal POC 7 hari\n95.500 pcs\nGood Issue menunggu\nRp150.000\nUnduh laporan\nHarian\nBulanan\nTanggal\nCSV\nUnduh Excel\nPDF\nCetak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "kalibrasi-operator-390": {
+      "textLeaves": 10,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 1,
+        "13px": 2
+      },
+      "pct12": 10,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\nKalibrasi\nJadwal kalibrasi belum tersedia.\nMuat ulang\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-spv-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQS\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-shift-leader-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQS\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-admin-sparepart-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "monitoring-admin-sparepart-390": {
+      "textLeaves": 48,
+      "sizes": {
+        "14px": 8,
+        "12.5px": 17,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "12px": 7
+      },
+      "pct12": 16.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1116,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-input-admin-sparepart-390": {
+      "textLeaves": 50,
+      "sizes": {
+        "14px": 5,
+        "12.5px": 11,
+        "10px": 1,
+        "17px": 1,
+        "13px": 32
+      },
+      "pct12": 2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1726,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nInput Utility\nAngka meter dan pemakaian hari ini.\nRiwayat\nMonitoring\nInput Utility\nRiwayat\nTanggal 13 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP. Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.\nTanggal\nWaktu\n\nMode pantau. Peran Anda tidak menginput utility.\n\nListrik\nLengkap\nPembacaan WBP, kWh *\n\nSudah tercatat 13 Des 2026: 103,08 kWh — koreksi lewat riwayat\n\nPembacaan LWBP, kWh *\n\nSudah tercatat 13 Des 2026: 201,94 kWh — koreksi lewat riwayat\n\nKonsumsi\n2.480 kWh\nWBP 1.520, LWBP 960 kWh, Biaya Rp3.355.927\nAir\nLengkap\nPembacaan Meter Air, m³ *\n\nSudah tercatat 13 Des 2026: 1.374 m³ — koreksi lewat riwayat\n\nKonsumsi\n186 m³\nBiaya Rp3.720.000\nGas\nLengkap\nPemakaian Gas, kg *\n\nSudah tercatat 13 Des 2026: 200 kg — koreksi lewat riwayat\n\nKonsumsi\n200 kg\n8,7 Mmbtu, Biaya Rp3.855.800\nSolar\nLengkap\nPemakaian Solar, Liter *\n\nSudah tercatat 13 Des 2026: 1.240 Liter — koreksi lewat riwayat\n\nKonsumsi\n1.240 Liter\nBiaya Rp19.220.000\nGas dicatat dalam kg, Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-riwayat-admin-sparepart-390": {
+      "textLeaves": 53,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 13,
+        "10px": 1,
+        "17px": 1,
+        "13px": 24
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1330,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nRiwayat Utility\nPembacaan tercatat. Koreksi dari sini bila angka salah.\nMonitoring\nInput Utility\nRiwayat\nRiwayat pembacaan\nCari riwayat\nListrik WBP\n13 Des 2026, angka meter 103,08 kWh\n1.520 kWh\nRp2.361.578\nNormal\nKoreksi\nListrik LWBP\n13 Des 2026, angka meter 201,94 kWh\n960 kWh\nRp994.349\nNormal\nKoreksi\nAir PDAM\n13 Des 2026, angka meter 1.374 m³\n186 m³\nRp3.720.000\nNormal\nKoreksi\nGas LPG\n13 Des 2026\n200 kg\n8,7 Mmbtu, Rp3.855.800\nNormal\nKoreksi\nSolar\n13 Des 2026\n1.240 Liter\nRp19.220.000\nNormal\nKoreksi\nListrik WBP\n12 Des 2026, angka meter 101,56 kWh\n1.560 kWh\nRp2.423.725\nNormal\nKoreksi\nTampilkan lebih banyak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "poc-admin-sparepart-390": {
+      "textLeaves": 26,
+      "sizes": {
+        "14px": 13,
+        "12.5px": 7,
+        "10px": 1,
+        "13px": 5
+      },
+      "pct12": 3.8,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPOC\nHasil produksi hari ini.\nHasil produksi hari ini\n48.250 pcs\nDibanding kemarin\nNaik 2,1%\nBiaya per 1.000 pcs\nRp624.906\nRiwayat\n48.250 pcs\n13 Des 2026\n2,17 ton\nKoreksi\n47.250 pcs\n12 Des 2026\n2,13 ton\nKoreksi\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-admin-sparepart-390": {
+      "textLeaves": 46,
+      "sizes": {
+        "14px": 10,
+        "12.5px": 16,
+        "10px": 1,
+        "17px": 5,
+        "13px": 14
+      },
+      "pct12": 2.2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 909,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nStok Sparepart\nStok Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nMaterial\n4\nGudang 4000\nStok kosong\n1\nperlu barang masuk\nStok menipis\n0\ntersedia 5 atau kurang\nNilai stok\nRp5.150.000\nharga terakhir\nStok material\nCari stok\nBearing QA 6204\nQA-BRG-001, dipesan 1 Pcs\n18 Pcs\nRp150.000\nBaut QA M8\nQA-BRG-002\n76 Pcs\nRp5.000\nOli QA Hidrolik\nQA-BRG-003\n46 Liter\nRp45.000\nFilter QA Udara\nQA-BRG-004\n0 Pcs\nRp75.000\nHabis\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-input-admin-sparepart-390": {
+      "textLeaves": 42,
+      "sizes": {
+        "14px": 10,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 23
+      },
+      "pct12": 2.4,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1558,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nInput Stok\nBarang masuk dan penyesuaian stok.\nStok\nInput Stok\nPemakaian\nRiwayat\nBarang masuk\nKhusus Admin Sparepart. Menambah stok Gudang 4000.\nKode / Nama Material *\n\nKetik minimal 2 huruf, lalu pilih material.\n\nSatuan\nJumlah masuk\nHarga satuan, Rp\nTanggal masuk\nCatatan\n\nSimpan barang masuk\nPenyesuaian stok\n\nSamakan stok dengan hasil hitung fisik.\n\nKode / Nama Material *\n\nKetik minimal 2 huruf, lalu pilih material.\n\nStok hasil opname\nSatuan\nAlasan penyesuaian *\nSimpan penyesuaian stok\nRiwayat barang masuk\nBaut QA M8\n13 Des 2026, QA probe\n+5\nRp25.000, stok 78\nBaut QA M8\n13 Des 2026, QA probe\n+5\nRp25.000, stok 75\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-pakai-admin-sparepart-390": {
+      "textLeaves": 27,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "16px": 1
+      },
+      "pct12": 3.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1062,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPemakaian Sparepart\nPermintaan pemakaian Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nPemakaian baru\nTanggal\nKode / Nama Material *\n\nKetik minimal 2 huruf, lalu pilih material.\n\nJumlah *\nSatuan\nNilai pemakaian\n—\nAlasan pemakaian *\nReferensi pekerjaan\nKeterangan\nKirim permintaan\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-riwayat-admin-sparepart-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 13,
+        "17px": 1,
+        "13px": 22,
+        "14px": 15
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 898,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nRiwayat Pemakaian\nPermintaan Good Issue dan persetujuannya.\nStok\nInput Stok\nPemakaian\nRiwayat\nRiwayat pemakaian\nCari riwayat\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBearing QA 6204\n1 Pcs, QA Astra pemakaian, QA\nDiminta 900001\nRp150.000\nMenunggu\nSetujui\nTolak\nBaut QA M8\n10 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp50.000\nDisetujui\nBearing QA 6204\n2 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp300.000\nDisetujui\nOli QA Hidrolik\n4 Liter, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp180.000\nDisetujui\nBaut QA M8\n20 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp100.000\nDisetujui\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "peringatan-admin-sparepart-390": {
+      "textLeaves": 13,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 8,
+        "17px": 1,
+        "13px": 3
+      },
+      "pct12": 7.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPeringatan\nYang perlu ditindaklanjuti hari ini.\n1 Good Issue menunggu persetujuan\nRp150.000, Gudang 4000\n1 material stok kosong\nPerlu barang masuk dari Admin Sparepart\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "laporan-admin-sparepart-390": {
+      "textLeaves": 29,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "17px": 1,
+        "13px": 11,
+        "14px": 10
+      },
+      "pct12": 3.4,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nLaporan\nPer bagian: ringkasan, utility, POC, sparepart.\nRingkasan\nUtility\nPOC\nSparepart\nRingkasan 7 hari\nTujuh hari terakhir.\nTotal biaya utility 7 hari\nRp60.872.806\nTotal POC 7 hari\n95.500 pcs\nGood Issue menunggu\nRp150.000\nUnduh laporan\nHarian\nBulanan\nTanggal\nCSV\nUnduh Excel\nPDF\nCetak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "kalibrasi-admin-sparepart-390": {
+      "textLeaves": 10,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 1,
+        "13px": 2
+      },
+      "pct12": 10,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nKalibrasi\nJadwal kalibrasi belum tersedia.\nMuat ulang\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-management-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "monitoring-management-390": {
+      "textLeaves": 48,
+      "sizes": {
+        "14px": 8,
+        "12.5px": 17,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "12px": 7
+      },
+      "pct12": 16.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1116,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-input-management-390": {
+      "textLeaves": 50,
+      "sizes": {
+        "14px": 5,
+        "12.5px": 11,
+        "10px": 1,
+        "17px": 1,
+        "13px": 32
+      },
+      "pct12": 2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1726,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nInput Utility\nAngka meter dan pemakaian hari ini.\nRiwayat\nMonitoring\nInput Utility\nRiwayat\nTanggal 13 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP. Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.\nTanggal\nWaktu\n\nMode pantau. Peran Anda tidak menginput utility.\n\nListrik\nLengkap\nPembacaan WBP, kWh *\n\nSudah tercatat 13 Des 2026: 103,08 kWh — koreksi lewat riwayat\n\nPembacaan LWBP, kWh *\n\nSudah tercatat 13 Des 2026: 201,94 kWh — koreksi lewat riwayat\n\nKonsumsi\n2.480 kWh\nWBP 1.520, LWBP 960 kWh, Biaya Rp3.355.927\nAir\nLengkap\nPembacaan Meter Air, m³ *\n\nSudah tercatat 13 Des 2026: 1.374 m³ — koreksi lewat riwayat\n\nKonsumsi\n186 m³\nBiaya Rp3.720.000\nGas\nLengkap\nPemakaian Gas, kg *\n\nSudah tercatat 13 Des 2026: 200 kg — koreksi lewat riwayat\n\nKonsumsi\n200 kg\n8,7 Mmbtu, Biaya Rp3.855.800\nSolar\nLengkap\nPemakaian Solar, Liter *\n\nSudah tercatat 13 Des 2026: 1.240 Liter — koreksi lewat riwayat\n\nKonsumsi\n1.240 Liter\nBiaya Rp19.220.000\nGas dicatat dalam kg, Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-riwayat-management-390": {
+      "textLeaves": 53,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 13,
+        "10px": 1,
+        "17px": 1,
+        "13px": 24
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1330,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nRiwayat Utility\nPembacaan tercatat. Koreksi dari sini bila angka salah.\nMonitoring\nInput Utility\nRiwayat\nRiwayat pembacaan\nCari riwayat\nListrik WBP\n13 Des 2026, angka meter 103,08 kWh\n1.520 kWh\nRp2.361.578\nNormal\nKoreksi\nListrik LWBP\n13 Des 2026, angka meter 201,94 kWh\n960 kWh\nRp994.349\nNormal\nKoreksi\nAir PDAM\n13 Des 2026, angka meter 1.374 m³\n186 m³\nRp3.720.000\nNormal\nKoreksi\nGas LPG\n13 Des 2026\n200 kg\n8,7 Mmbtu, Rp3.855.800\nNormal\nKoreksi\nSolar\n13 Des 2026\n1.240 Liter\nRp19.220.000\nNormal\nKoreksi\nListrik WBP\n12 Des 2026, angka meter 101,56 kWh\n1.560 kWh\nRp2.423.725\nNormal\nKoreksi\nTampilkan lebih banyak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "poc-management-390": {
+      "textLeaves": 26,
+      "sizes": {
+        "14px": 13,
+        "12.5px": 7,
+        "10px": 1,
+        "13px": 5
+      },
+      "pct12": 3.8,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nPOC\nHasil produksi hari ini.\nHasil produksi hari ini\n48.250 pcs\nDibanding kemarin\nNaik 2,1%\nBiaya per 1.000 pcs\nRp624.906\nRiwayat\n48.250 pcs\n13 Des 2026\n2,17 ton\nKoreksi\n47.250 pcs\n12 Des 2026\n2,13 ton\nKoreksi\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-management-390": {
+      "textLeaves": 46,
+      "sizes": {
+        "14px": 10,
+        "12.5px": 16,
+        "10px": 1,
+        "17px": 5,
+        "13px": 14
+      },
+      "pct12": 2.2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 909,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nStok Sparepart\nStok Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nMaterial\n4\nGudang 4000\nStok kosong\n1\nperlu barang masuk\nStok menipis\n0\ntersedia 5 atau kurang\nNilai stok\nRp5.150.000\nharga terakhir\nStok material\nCari stok\nBearing QA 6204\nQA-BRG-001, dipesan 1 Pcs\n18 Pcs\nRp150.000\nBaut QA M8\nQA-BRG-002\n76 Pcs\nRp5.000\nOli QA Hidrolik\nQA-BRG-003\n46 Liter\nRp45.000\nFilter QA Udara\nQA-BRG-004\n0 Pcs\nRp75.000\nHabis\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-input-management-390": {
+      "textLeaves": 17,
+      "sizes": {
+        "14px": 2,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 6
+      },
+      "pct12": 5.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nInput Stok\nBarang masuk dan penyesuaian stok.\nStok\nInput Stok\nPemakaian\nRiwayat\nKhusus Admin Sparepart\n\nInput Barang Masuk dan penyesuaian stok hanya untuk Admin Sparepart.\n\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-pakai-management-390": {
+      "textLeaves": 15,
+      "sizes": {
+        "14px": 1,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 5
+      },
+      "pct12": 6.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nPemakaian Sparepart\nPermintaan pemakaian Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-riwayat-management-390": {
+      "textLeaves": 51,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 13,
+        "17px": 1,
+        "13px": 21,
+        "14px": 15
+      },
+      "pct12": 2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 880,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nRiwayat Pemakaian\nPermintaan Good Issue dan persetujuannya.\nStok\nInput Stok\nPemakaian\nRiwayat\nRiwayat pemakaian\nCari riwayat\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBearing QA 6204\n1 Pcs, QA Astra pemakaian, QA\nDiminta 900001\nRp150.000\nMenunggu\nMenunggu Admin Sparepart\nBaut QA M8\n10 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp50.000\nDisetujui\nBearing QA 6204\n2 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp300.000\nDisetujui\nOli QA Hidrolik\n4 Liter, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp180.000\nDisetujui\nBaut QA M8\n20 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp100.000\nDisetujui\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "peringatan-management-390": {
+      "textLeaves": 13,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 8,
+        "17px": 1,
+        "13px": 3
+      },
+      "pct12": 7.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nPeringatan\nYang perlu ditindaklanjuti hari ini.\n1 Good Issue menunggu persetujuan\nRp150.000, Gudang 4000\n1 material stok kosong\nPerlu barang masuk dari Admin Sparepart\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "laporan-management-390": {
+      "textLeaves": 91,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "17px": 1,
+        "13px": 34,
+        "14px": 32,
+        "18px": 8,
+        "12px": 9
+      },
+      "pct12": 11,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1427,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nLaporan\nPer bagian: ringkasan, utility, POC, sparepart.\nRingkasan\nUtility\nPOC\nSparepart\nRingkasan Management\nBiaya, produksi, sparepart, dan stok tercatat\nBiaya utility hari ini\nRp30.151.727\n5 dari 5 meter terisi\nBiaya utility bulan ini\nRp60.872.806\nBulan lalu Rp0\nPOC bulan ini\n95.500 pcs\nHari ini 48.250 pcs\nBiaya per 1.000 pcs\nRp637.412\n2 hari lengkap\nSparepart disetujui\nRp650.000\n1 menunggu\nNilai stok\nRp5.150.000\n1 kosong, 0 menipis\nKalibrasi bulan ini\n0 alat\njadwal tercatat\nStatus input\n5/5 meter\nPOC terisi\nMeter\tBulan ini\tBiaya\nPDAM Produksi\t374 m³\tRp7.480.000\tRp0\nLPG Usage\t391 kg\tRp7.538.089\tRp0\nSolar Usage\t2.520 Liter\tRp39.060.000\tRp0\nListrik WBP\t3.080 kWh\tRp4.785.304\tRp0\nListrik LWBP\t1.940 kWh\tRp2.009.413\tRp0\nBiaya utility 14 hari\nRp0\nRp15,36 jt\nRp30,72 jt\nRata-rata Rp30,44 jt\n30 Nov\n3 Des\n7 Des\n10 Des\nRp30,72 jt\nRp30,15 jt\n13 Des\n\nEmas adalah hari ini, rata-rata Rp30,44 jt.\n\nRingkasan 7 hari\nTujuh hari terakhir.\nTotal biaya utility 7 hari\nRp60.872.806\nTotal POC 7 hari\n95.500 pcs\nGood Issue menunggu\nRp150.000\nUnduh laporan\nHarian\nBulanan\nTanggal\nCSV\nUnduh Excel\nPDF\nCetak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "kalibrasi-management-390": {
+      "textLeaves": 10,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 1,
+        "13px": 2
+      },
+      "pct12": 10,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQM\nKalibrasi\nJadwal kalibrasi belum tersedia.\nMuat ulang\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-administrator-390": {
+      "textLeaves": 47,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 1
+      },
+      "pct12": 2.1,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "monitoring-administrator-390": {
+      "textLeaves": 48,
+      "sizes": {
+        "14px": 8,
+        "12.5px": 17,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "12px": 7
+      },
+      "pct12": 16.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1116,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-input-administrator-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "14px": 7,
+        "12.5px": 11,
+        "10px": 1,
+        "17px": 1,
+        "13px": 32
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1824,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nInput Utility\nAngka meter dan pemakaian hari ini.\nRiwayat\nMonitoring\nInput Utility\nRiwayat\nTanggal 13 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP. Input ulang ditolak agar tidak dobel; bila angka salah, koreksi lewat Riwayat Utility.\nTanggal\nWaktu\n\nListrik\nLengkap\nPembacaan WBP, kWh *\n\nSudah tercatat 13 Des 2026: 103,08 kWh — koreksi lewat riwayat\n\nPembacaan LWBP, kWh *\n\nSudah tercatat 13 Des 2026: 201,94 kWh — koreksi lewat riwayat\n\nKonsumsi\n2.480 kWh\nWBP 1.520, LWBP 960 kWh, Biaya Rp3.355.927\nAir\nLengkap\nPembacaan Meter Air, m³ *\n\nSudah tercatat 13 Des 2026: 1.374 m³ — koreksi lewat riwayat\n\nKonsumsi\n186 m³\nBiaya Rp3.720.000\nGas\nLengkap\nPemakaian Gas, kg *\n\nSudah tercatat 13 Des 2026: 200 kg — koreksi lewat riwayat\n\nKonsumsi\n200 kg\n8,7 Mmbtu, Biaya Rp3.855.800\nSolar\nLengkap\nPemakaian Solar, Liter *\n\nSudah tercatat 13 Des 2026: 1.240 Liter — koreksi lewat riwayat\n\nKonsumsi\n1.240 Liter\nBiaya Rp19.220.000\nGas dicatat dalam kg, Solar dalam Liter. Angka meter tidak boleh lebih kecil dari sebelumnya.\nKosongkan\nSimpan pembacaan\nPratinjau hitungan\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "utility-riwayat-administrator-390": {
+      "textLeaves": 53,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 13,
+        "10px": 1,
+        "17px": 1,
+        "13px": 24
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1330,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nRiwayat Utility\nPembacaan tercatat. Koreksi dari sini bila angka salah.\nMonitoring\nInput Utility\nRiwayat\nRiwayat pembacaan\nCari riwayat\nListrik WBP\n13 Des 2026, angka meter 103,08 kWh\n1.520 kWh\nRp2.361.578\nNormal\nKoreksi\nListrik LWBP\n13 Des 2026, angka meter 201,94 kWh\n960 kWh\nRp994.349\nNormal\nKoreksi\nAir PDAM\n13 Des 2026, angka meter 1.374 m³\n186 m³\nRp3.720.000\nNormal\nKoreksi\nGas LPG\n13 Des 2026\n200 kg\n8,7 Mmbtu, Rp3.855.800\nNormal\nKoreksi\nSolar\n13 Des 2026\n1.240 Liter\nRp19.220.000\nNormal\nKoreksi\nListrik WBP\n12 Des 2026, angka meter 101,56 kWh\n1.560 kWh\nRp2.423.725\nNormal\nKoreksi\nTampilkan lebih banyak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "poc-administrator-390": {
+      "textLeaves": 30,
+      "sizes": {
+        "14px": 14,
+        "12.5px": 7,
+        "10px": 1,
+        "13px": 8
+      },
+      "pct12": 3.3,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 864,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPOC\nHasil produksi hari ini.\nHasil produksi hari ini\n48.250 pcs\nDibanding kemarin\nNaik 2,1%\nBiaya per 1.000 pcs\nRp624.906\nTanggal\nHasil produksi, pcs\nBerat per pcs, kg\n\nSimpan POC\nRiwayat\n48.250 pcs\n13 Des 2026\n2,17 ton\nKoreksi\n47.250 pcs\n12 Des 2026\n2,13 ton\nKoreksi\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-administrator-390": {
+      "textLeaves": 46,
+      "sizes": {
+        "14px": 10,
+        "12.5px": 16,
+        "10px": 1,
+        "17px": 5,
+        "13px": 14
+      },
+      "pct12": 2.2,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 909,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nStok Sparepart\nStok Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nMaterial\n4\nGudang 4000\nStok kosong\n1\nperlu barang masuk\nStok menipis\n0\ntersedia 5 atau kurang\nNilai stok\nRp5.150.000\nharga terakhir\nStok material\nCari stok\nBearing QA 6204\nQA-BRG-001, dipesan 1 Pcs\n18 Pcs\nRp150.000\nBaut QA M8\nQA-BRG-002\n76 Pcs\nRp5.000\nOli QA Hidrolik\nQA-BRG-003\n46 Liter\nRp45.000\nFilter QA Udara\nQA-BRG-004\n0 Pcs\nRp75.000\nHabis\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-input-administrator-390": {
+      "textLeaves": 17,
+      "sizes": {
+        "14px": 2,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 6
+      },
+      "pct12": 5.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nInput Stok\nBarang masuk dan penyesuaian stok.\nStok\nInput Stok\nPemakaian\nRiwayat\nKhusus Admin Sparepart\n\nInput Barang Masuk dan penyesuaian stok hanya untuk Admin Sparepart.\n\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-pakai-administrator-390": {
+      "textLeaves": 27,
+      "sizes": {
+        "14px": 3,
+        "12.5px": 7,
+        "10px": 1,
+        "17px": 1,
+        "13px": 14,
+        "16px": 1
+      },
+      "pct12": 3.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1062,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPemakaian Sparepart\nPermintaan pemakaian Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nPemakaian baru\nTanggal\nKode / Nama Material *\n\nKetik minimal 2 huruf, lalu pilih material.\n\nJumlah *\nSatuan\nNilai pemakaian\n—\nAlasan pemakaian *\nReferensi pekerjaan\nKeterangan\nKirim permintaan\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "sparepart-riwayat-administrator-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 13,
+        "17px": 1,
+        "13px": 22,
+        "14px": 15
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 898,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nRiwayat Pemakaian\nPermintaan Good Issue dan persetujuannya.\nStok\nInput Stok\nPemakaian\nRiwayat\nRiwayat pemakaian\nCari riwayat\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBaut QA M8\n2 Pcs, QA probe Good Issue, QA\nDiminta 900001, diproses 900004\nRp10.000\nDisetujui\nBearing QA 6204\n1 Pcs, QA Astra pemakaian, QA\nDiminta 900001\nRp150.000\nMenunggu\nSetujui\nTolak\nBaut QA M8\n10 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp50.000\nDisetujui\nBearing QA 6204\n2 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp300.000\nDisetujui\nOli QA Hidrolik\n4 Liter, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp180.000\nDisetujui\nBaut QA M8\n20 Pcs, QA Astra pemakaian, QA\nDiminta 900001, diproses 900004\nRp100.000\nDisetujui\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "peringatan-administrator-390": {
+      "textLeaves": 13,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 8,
+        "17px": 1,
+        "13px": 3
+      },
+      "pct12": 7.7,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPeringatan\nYang perlu ditindaklanjuti hari ini.\n1 Good Issue menunggu persetujuan\nRp150.000, Gudang 4000\n1 material stok kosong\nPerlu barang masuk dari Admin Sparepart\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "laporan-administrator-390": {
+      "textLeaves": 91,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "17px": 1,
+        "13px": 34,
+        "14px": 32,
+        "18px": 8,
+        "12px": 9
+      },
+      "pct12": 11,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1427,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nLaporan\nPer bagian: ringkasan, utility, POC, sparepart.\nRingkasan\nUtility\nPOC\nSparepart\nRingkasan Management\nBiaya, produksi, sparepart, dan stok tercatat\nBiaya utility hari ini\nRp30.151.727\n5 dari 5 meter terisi\nBiaya utility bulan ini\nRp60.872.806\nBulan lalu Rp0\nPOC bulan ini\n95.500 pcs\nHari ini 48.250 pcs\nBiaya per 1.000 pcs\nRp637.412\n2 hari lengkap\nSparepart disetujui\nRp650.000\n1 menunggu\nNilai stok\nRp5.150.000\n1 kosong, 0 menipis\nKalibrasi bulan ini\n0 alat\njadwal tercatat\nStatus input\n5/5 meter\nPOC terisi\nMeter\tBulan ini\tBiaya\nPDAM Produksi\t374 m³\tRp7.480.000\tRp0\nLPG Usage\t391 kg\tRp7.538.089\tRp0\nSolar Usage\t2.520 Liter\tRp39.060.000\tRp0\nListrik WBP\t3.080 kWh\tRp4.785.304\tRp0\nListrik LWBP\t1.940 kWh\tRp2.009.413\tRp0\nBiaya utility 14 hari\nRp0\nRp15,36 jt\nRp30,72 jt\nRata-rata Rp30,44 jt\n30 Nov\n3 Des\n7 Des\n10 Des\nRp30,72 jt\nRp30,15 jt\n13 Des\n\nEmas adalah hari ini, rata-rata Rp30,44 jt.\n\nRingkasan 7 hari\nTujuh hari terakhir.\nTotal biaya utility 7 hari\nRp60.872.806\nTotal POC 7 hari\n95.500 pcs\nGood Issue menunggu\nRp150.000\nUnduh laporan\nHarian\nBulanan\nTanggal\nCSV\nUnduh Excel\nPDF\nCetak\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "kalibrasi-administrator-390": {
+      "textLeaves": 10,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 1,
+        "13px": 2
+      },
+      "pct12": 10,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nKalibrasi\nBelum ada data kalibrasi. Import daftar alat dan jadwal dari menu Import data.\nMuat ulang\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "pengguna-administrator-390": {
+      "textLeaves": 52,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 12,
+        "13px": 33
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1889,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPengguna\nAkun masuk memakai NIK.\nMuat ulang\nCari pengguna\nAdministrator\nNIK administrator, Administrator\nReset kata sandi\nNonaktifkan\nAlif QA\nNIK 900001, Operator\nReset kata sandi\nNonaktifkan\nQA SPV\nNIK 900002, SPV\nReset kata sandi\nNonaktifkan\nQA Shift Leader\nNIK 900003, Shift Leader\nReset kata sandi\nNonaktifkan\nQA Admin Sparepart\nNIK 900004, Admin Sparepart\nReset kata sandi\nNonaktifkan\nQA Management\nNIK 900005, Management / Dept Head\nReset kata sandi\nNonaktifkan\nQA Administrator\nNIK 900006, Administrator, akun Anda\nReset kata sandi\nBuat akun\n\nPengguna masuk dengan NIK dan kata sandi awal.\n\nNama\nNIK\n\nNIK dipakai untuk masuk, tanpa spasi.\n\nPeran\nOperator\nShift Leader\nSPV\nAdmin Sparepart\nManagement / Dept Head\nAdministrator\nKata sandi awal\nUlangi kata sandi\nBuat akun\nImport daftar NIK\n\nUnduh template, isi daftarnya, lalu unggah. NIK yang sudah ada dilewati.\n\nBerkas daftar NIK\nUnduh template CSV\nImport daftar NIK\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "import-administrator-390": {
+      "textLeaves": 32,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 17,
+        "13px": 8
+      },
+      "pct12": 3.1,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1071,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nImport data\nUnduh template, isi, lalu unggah. Baris duplikat dilewati.\nJenis data\nUtility, angka meter\nPOC, hasil produksi\nMaterial sparepart\nPemakaian gas dan solar\nRiwayat Good Issue\nDaftar alat kalibrasi\nJadwal kalibrasi\nIsi template\nJenis\tKolom\nUtility\tTanggal, meter, angka meter, angka sebelumnya. Meter: 1 Air, 2 Gas, 3 Solar, 4 WBP, 5 LWBP.\nPOC\tTanggal, hasil produksi, berat per pcs.\nMaterial\tKode, nama, satuan, stok, harga terakhir.\nPemakaian gas dan solar\tTanggal, meter, pemakaian, satuan. Gas dalam kg, Solar dalam Liter.\nGood Issue\tTanggal, kode, nama, jumlah, satuan, harga, nilai.\nAlat kalibrasi\tKode, nama, lokasi, parameter, merek, rentang, resolusi, status.\nJadwal kalibrasi\tPeriode, kode, nama, lokasi, status.\n\nNama kolom di berkas harus sama dengan template. Ganti baris contoh dengan data sebenarnya.\n\nUnduh template CSV\nBerkas data\n\nMaksimal 10 MB. Judul kolom harus sama dengan template jenis data yang dipilih.\n\nImport berkas\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "pengaturan-administrator-390": {
+      "textLeaves": 16,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 2,
+        "13px": 7
+      },
+      "pct12": 6.3,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nPengaturan\nAngka awal meter sebelum pencatatan pertama.\nMuat ulang\n\nTanpa angka awal, pembacaan pertama dihitung sebagai titik awal dengan pemakaian nol.\n\nMeter\nAir PDAM\nSolar\nListrik WBP\nListrik LWBP\n\nAngka awal Air PDAM belum ditetapkan.\n\nAngka awal meter\nSumber angka awal\nSimpan angka awal\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "audit-administrator-390": {
+      "textLeaves": 111,
+      "sizes": {
+        "10px": 1,
+        "12.5px": 6,
+        "14px": 26,
+        "13px": 78
+      },
+      "pct12": 0.9,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 2322,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nQA\nCatatan perubahan\nPerubahan data dan pengelolaan akun.\nMuat ulang\nCari catatan\nSetujui good issue\nGood Issue nomor 88\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nStock in\nMaterial nomor QA-BRG-002, QA probe\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nSetujui good issue\nGood Issue nomor 82\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nStock in\nMaterial nomor QA-BRG-002, QA probe\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nSetujui good issue\nGood Issue nomor 74\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 71\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 68\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 65\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nPOC dicatat\nPOC nomor 62\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPOC dicatat\nPOC nomor 59\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 56\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 53\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 50\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 47\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 44\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 41\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 38\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 35\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 32\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 29\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 26\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 23\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 20\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nImport materials\nimport:materials\nOleh Administrator\n13 Des 2026, 09.14 WITA\nKata sandi diganti\nPengguna QA Administrator\nOleh QA Administrator\n13 Des 2026, 09.14 WITA\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "lainnya-operator-390": {
+      "textLeaves": 67,
+      "sizes": {
+        "14px": 16,
+        "12.5px": 36,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 7
+      },
+      "pct12": 1.5,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, Alif\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nSemua modul\nTutup\nRingkasan\nBeranda\nMonitoring\nPeringatan\nLaporan\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian Sparepart\nRiwayat Pemakaian\n1 menunggu\nOperasional\nPOC\nKalibrasi\nAkun\nKeluar\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "input-cepat-operator-390": {
+      "textLeaves": 53,
+      "sizes": {
+        "14px": 6,
+        "12.5px": 35,
+        "10px": 1,
+        "17px": 1,
+        "16px": 4,
+        "15px": 2,
+        "13px": 4
+      },
+      "pct12": 1.9,
+      "lowContrast": [],
+      "pills": 4,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 844,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "ESS\nPlant Banjarmasin\n2\nAQ\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, Alif\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%\nInput cepat\nTutup\nInput utility\nListrik, air, gas, dan solar\nPemakaian sparepart\nPermintaan Gudang 4000\nBeranda\nMonitoring\nInput\nLaporan\nLainnya"
+    },
+    "beranda-administrator-desktop": {
+      "textLeaves": 64,
+      "sizes": {
+        "14px": 19,
+        "13px": 8,
+        "12.5px": 30,
+        "17px": 5,
+        "15px": 2
+      },
+      "pct12": 0,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 900,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAdministrator\nPengguna\nImport data\nPengaturan\nCatatan perubahan\nQA Administrator\nAdministrator, Plant Banjarmasin\nKeluar\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, QA\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%"
+    },
+    "pengguna-administrator-desktop": {
+      "textLeaves": 71,
+      "sizes": {
+        "14px": 29,
+        "13px": 40,
+        "12.5px": 2
+      },
+      "pct12": 0,
+      "lowContrast": [],
+      "pills": 0,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1340,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAdministrator\nPengguna\nImport data\nPengaturan\nCatatan perubahan\nQA Administrator\nAdministrator, Plant Banjarmasin\nKeluar\nPengguna\nAkun masuk memakai NIK.\nMuat ulang\nCari pengguna\nAdministrator\nNIK administrator, Administrator\nReset kata sandi\nNonaktifkan\nAlif QA\nNIK 900001, Operator\nReset kata sandi\nNonaktifkan\nQA SPV\nNIK 900002, SPV\nReset kata sandi\nNonaktifkan\nQA Shift Leader\nNIK 900003, Shift Leader\nReset kata sandi\nNonaktifkan\nQA Admin Sparepart\nNIK 900004, Admin Sparepart\nReset kata sandi\nNonaktifkan\nQA Management\nNIK 900005, Management / Dept Head\nReset kata sandi\nNonaktifkan\nQA Administrator\nNIK 900006, Administrator, akun Anda\nReset kata sandi\nBuat akun\n\nPengguna masuk dengan NIK dan kata sandi awal.\n\nNama\nNIK\n\nNIK dipakai untuk masuk, tanpa spasi.\n\nPeran\nOperator\nShift Leader\nSPV\nAdmin Sparepart\nManagement / Dept Head\nAdministrator\nKata sandi awal\nUlangi kata sandi\nBuat akun\nImport daftar NIK\n\nUnduh template, isi daftarnya, lalu unggah. NIK yang sudah ada dilewati.\n\nBerkas daftar NIK\nUnduh template CSV\nImport daftar NIK"
+    },
+    "audit-administrator-desktop": {
+      "textLeaves": 130,
+      "sizes": {
+        "14px": 43,
+        "13px": 85,
+        "12.5px": 2
+      },
+      "pct12": 0,
+      "lowContrast": [],
+      "pills": 0,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 2284,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAdministrator\nPengguna\nImport data\nPengaturan\nCatatan perubahan\nQA Administrator\nAdministrator, Plant Banjarmasin\nKeluar\nCatatan perubahan\nPerubahan data dan pengelolaan akun.\nMuat ulang\nCari catatan\nSetujui good issue\nGood Issue nomor 88\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nStock in\nMaterial nomor QA-BRG-002, QA probe\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nSetujui good issue\nGood Issue nomor 82\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nStock in\nMaterial nomor QA-BRG-002, QA probe\nOleh QA Admin Sparepart\n13 Des 2026, 09.16 WITA\nSetujui good issue\nGood Issue nomor 74\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 71\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 68\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nSetujui good issue\nGood Issue nomor 65\nOleh QA Admin Sparepart\n13 Des 2026, 09.14 WITA\nPOC dicatat\nPOC nomor 62\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPOC dicatat\nPOC nomor 59\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 56\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 53\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 50\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 47\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 44\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 41\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 38\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 35\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 32\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 29\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 26\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 23\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nPembacaan utility dicatat\nPembacaan nomor 20\nOleh Alif QA\n13 Des 2026, 09.14 WITA\nImport materials\nimport:materials\nOleh Administrator\n13 Des 2026, 09.14 WITA\nKata sandi diganti\nPengguna QA Administrator\nOleh QA Administrator\n13 Des 2026, 09.14 WITA"
+    },
+    "monitoring-administrator-desktop": {
+      "textLeaves": 65,
+      "sizes": {
+        "14px": 24,
+        "13px": 21,
+        "12.5px": 12,
+        "17px": 1,
+        "12px": 7
+      },
+      "pct12": 10.8,
+      "lowContrast": [],
+      "pills": 0,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1015,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAdministrator\nPengguna\nImport data\nPengaturan\nCatatan perubahan\nQA Administrator\nAdministrator, Plant Banjarmasin\nKeluar\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des"
+    },
+    "beranda-operator-desktop": {
+      "textLeaves": 59,
+      "sizes": {
+        "14px": 15,
+        "13px": 7,
+        "12.5px": 30,
+        "17px": 5,
+        "15px": 2
+      },
+      "pct12": 0,
+      "lowContrast": [],
+      "pills": 2,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 900,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAlif QA\nOperator, Plant Banjarmasin\nKeluar\n\nMinggu, 13 Des 2026\n\nOperasional\nSelamat pagi, Alif\nUtility\n5/5\nlengkap\nGood Issue\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nAnggaran belum diatur\nPengeluaran\nRp650.000\ndisetujui bulan ini\n81%\nMenunggu\nRp150.000\n1 permintaan persetujuan\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480 kWh\nW1.520 · L960\n2,4%\nAir PDAM\n186 m³\n1,1%\nGas LPG\n200 kg\n8,7 Mmbtu\n4,7%\nSolar\n1.240 L\n3,1%"
+    },
+    "monitoring-operator-desktop": {
+      "textLeaves": 60,
+      "sizes": {
+        "14px": 20,
+        "13px": 20,
+        "12.5px": 12,
+        "17px": 1,
+        "12px": 7
+      },
+      "pct12": 11.7,
+      "lowContrast": [],
+      "pills": 0,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 1015,
+      "tinyTargets": [],
+      "inputFonts": [],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAlif QA\nOperator, Plant Banjarmasin\nKeluar\nMonitoring\nPemantauan utility dan sparepart hari ini.\nUtility\nSparepart\nMonitoring\nInput Utility\nRiwayat\nMeter hari ini\nKetuk meter untuk melihat tren\nAir PDAM\nNormal\n186 m³\nAngka meter 1.374 m³, biaya Rp3.720.000\nGas LPG\nNormal\n200 kg\n8,7 Mmbtu, biaya Rp3.855.800\nSolar\nNormal\n1.240 Liter\nPemakaian tercatat 1.240 Liter, biaya Rp19.220.000\nListrik WBP\nNormal\n1.520 kWh\nAngka meter 103,08 kWh, biaya Rp2.361.578\nListrik LWBP\nNormal\n960 kWh\nAngka meter 201,94 kWh, biaya Rp994.349\nTren 7 hari, Listrik LWBP\n0\n490\n980\nRata-rata 646,67 kWh\n980\n7 Des\n9 Des\n11 Des\n13 Des"
+    },
+    "sparepart-operator-desktop": {
+      "textLeaves": 58,
+      "sizes": {
+        "14px": 22,
+        "13px": 20,
+        "12.5px": 11,
+        "17px": 5
+      },
+      "pct12": 0,
+      "lowContrast": [],
+      "pills": 0,
+      "eyebrows": [],
+      "overflowX": 0,
+      "scrollH": 900,
+      "tinyTargets": [],
+      "inputFonts": [
+        "Inter"
+      ],
+      "bodyText": "Input cepat\nUtama\nBeranda\nMonitoring\nLaporan\nPeringatan\n2\nUtility\nInput Utility\nRiwayat Utility\nSparepart\nStok Sparepart\nPemakaian\nRiwayat Pemakaian\n1\nOperasional\nPOC\nKalibrasi\nAlif QA\nOperator, Plant Banjarmasin\nKeluar\nStok Sparepart\nStok Gudang 4000.\nStok\nInput Stok\nPemakaian\nRiwayat\nMaterial\n4\nGudang 4000\nStok kosong\n1\nperlu barang masuk\nStok menipis\n0\ntersedia 5 atau kurang\nNilai stok\nRp5.150.000\nharga terakhir\nStok material\nCari stok\nBearing QA 6204\nQA-BRG-001, dipesan 1 Pcs\n18 Pcs\nRp150.000\nBaut QA M8\nQA-BRG-002\n76 Pcs\nRp5.000\nOli QA Hidrolik\nQA-BRG-003\n46 Liter\nRp45.000\nFilter QA Udara\nQA-BRG-004\n0 Pcs\nRp75.000\nHabis"
+    }
+  },
+  "failures": []
+}

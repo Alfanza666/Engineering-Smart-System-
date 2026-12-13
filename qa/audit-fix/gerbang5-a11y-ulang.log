@@ -1,0 +1,38 @@
+# staging http://127.0.0.1:3373 {"app":"ess-go","status":"ok","version":"v1.7.1"}
+# SERVER EXIT 1 null 2026/12/13 05:42:35 ESS: akun Administrator dibuat; kredensial awal di /tmp/ess-gerbang5-xeCihB/cred.txt (0600)
+ESS Go v1.7.1 listening on 3373
+2026/12/13 05:42:35 listen tcp 0.0.0.0:3373: bind: address already in use
+
+# terang pasangan 54 gagal 0 minNormal 4.88 target<24 0 <44 0 tanpaNama 0 tanpaLabel 0
+# shot 390-beranda-terang
+# gelap pasangan 54 gagal 0 minNormal 4.93 target<24 0 <44 0 tanpaNama 0 tanpaLabel 0
+# shot 390-beranda-gelap
+# shot 390-login-fokus-keyboard
+# shot 390-login-error
+# shot 390-beranda-fokus-keyboard
+# shot 390-sparepart-pakai-stok0
+# shot 390-utility-error
+# shot 390-poc-error
+# shot 390-utility-input
+# shot 320-beranda-terang
+# shot 320-utility-input-terang
+# shot 320-sparepart-pakai-terang
+# 320 terang maxOverflow 0
+# shot 320-beranda-gelap
+# shot 320-utility-input-gelap
+# shot 320-sparepart-pakai-gelap
+# 320 gelap maxOverflow 0
+# shot 390-zoom-teks200-beranda-terang
+# shot 390-zoom-teks200-utility-input-terang
+# shot 390-zoom-browser200-beranda-terang
+# shot 195-setara-zoom200-beranda-terang
+# shot 195-setara-zoom200-beranda-gelap
+# shot 390-beranda-gelap-fokus-keyboard
+# CWV login run 1 {"lcpMs":1504,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":428,"ttfbMs":151,"transferKB":75,"resourceCount":4,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1181},{"name":"splash-light-poster.jpg","kb":16,"durMs":488},{"name":"logo-login-360.png","kb":88,"durMs":1247},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":649}]}
+# CWV login run 2 {"lcpMs":1504,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":416,"ttfbMs":150,"transferKB":75,"resourceCount":4,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1190},{"name":"splash-light-poster.jpg","kb":16,"durMs":486},{"name":"logo-login-360.png","kb":88,"durMs":1252},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":642}]}
+# CWV login run 3 {"lcpMs":1504,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":424,"ttfbMs":150,"transferKB":75,"resourceCount":4,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1185},{"name":"splash-light-poster.jpg","kb":16,"durMs":483},{"name":"logo-login-360.png","kb":88,"durMs":1249},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":643}]}
+# CWV beranda run 1 {"lcpMs":844,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":844,"ttfbMs":3,"transferKB":301}
+# CWV interaksi {"durasiSkenarioMs":2967,"events":[{"name":"pointerover","duration":24,"start":3674,"processing":1,"inputDelay":22},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDelay":23},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDelay":23},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDelay":23},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDelay":23},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDelay":23},{"name":"pointerenter","duration":24,"start":3674,"processing":0,"inputDel
+# CWV beranda run 2 {"lcpMs":884,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":884,"ttfbMs":6,"transferKB":301}
+# CWV beranda run 3 {"lcpMs":860,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":860,"ttfbMs":3,"transferKB":301}
+# selesai, shots: gerbang5-a11y-ulang-390-beranda-terang.png, gerbang5-a11y-ulang-390-beranda-gelap.png, gerbang5-a11y-ulang-390-login-fokus-keyboard.png, gerbang5-a11y-ulang-390-login-error.png, gerbang5-a11y-ulang-390-beranda-fokus-keyboard.png, gerbang5-a11y-ulang-390-sparepart-pakai-stok0.png, gerbang5-a11y-ulang-390-utility-error.png, gerbang5-a11y-ulang-390-poc-error.png, gerbang5-a11y-ulang-390-utility-input.png, gerbang5-a11y-ulang-320-beranda-terang.png, gerbang5-a11y-ulang-320-utility-input-terang.png, gerbang5-a11y-ulang-320-sparepart-pakai-terang.png, gerbang5-a11y-ulang-320-beranda-gelap.png, gerbang5-a11y-ulang-320-utility-input-gelap.png, gerbang5-a11y-ulang-320-sparepart-pakai-gelap.png, gerbang5-a11y-ulang-390-zoom-teks200-beranda-terang.png, gerbang5-a11y-ulang-390-zoom-teks200-utility-input-terang.png, gerbang5-a11y-ulang-390-zoom-browser200-beranda-terang.png, gerbang5-a11y-ulang-195-setara-zoom200-beranda-terang.png, gerbang5-a11y-ulang-195-setara-zoom200-beranda-gelap.png, gerbang5-a11y-ulang-390-beranda-gelap-fokus-keyboard.png

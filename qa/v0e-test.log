@@ -1,0 +1,126 @@
+OBS | login prefilled | {"email":"operator@ess.demo","pass":"Operator123!","hint":"Akun demo: admin@ess.demo, operator@ess.demo, sparepart@ess.demo.\nGanti kata sandi sebelum pemakaian rutin."}
+OBS | screenshot | login-390
+OBS | login kosong | {"msg":"","msgVisible":"none","validity":"Please fill out this field.","logged":false}
+OBS | login email HURUF BESAR | Email atau kata sandi salah. Periksa lagi, lalu coba masuk. logged=false
+OBS | login salah | Email atau kata sandi salah. Periksa lagi, lalu coba masuk.
+OBS | BERANDA KOSONG teks | Selamat pagi, Operator | Ini yang terjadi di plant hari ini, Sabtu, 12 Des 2026. | UTILITY | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | — | — | Belum ada input hari ini | Tarif Rp1.035,78/kWh · Batas harian 4.000 kWh | WBP | — | — | Belum ada input hari ini | Tarif Rp1.553,67/kWh · Batas harian 2.00
+OBS | screenshot | beranda-kosong-390
+OBS | layar kosong utility | Utility | Reading harian per meter. Pratinjau dulu, baru simpan. | Meter | PDAM Produksi | LPG Usage | Solar Usage | Listrik WBP | Listrik LWBP | Satuan m³ · tarif Rp20.000/m³ | Tanggal | Dipilih: 12 Des 2026 | Reading saat ini | Pratinjau | Simpan reading | Meter hari ini | Pilih kartu meter untuk melihat tren 7 hari | PDAM Produksi | Be
+OBS | screenshot | utility-kosong-390
+OBS | layar kosong poc | POC | Hasil produksi harian dalam pcs. Ton terhitung bila berat per pcs diisi. | Ringkasan hari ini | Belum ada POC hari ini. | Tanggal | Dipilih: 12 Des 2026 | Hasil produksi (pcs) | Berat per pcs (kg, opsional) | Simpan POC | Riwayat POC | Belum ada data POC. || hOverflow=0
+OBS | screenshot | poc-kosong-390
+OBS | layar kosong sparepart | Sparepart | Good Issue dari Store Location 4000, menunggu persetujuan Admin Sparepart. | Material | Bearing SLS | Belt Gear | Filter 5 micron | Kode BRG-001 · stok 20 Pcs · harga terakhir Rp150.000 | Jumlah | Alasan pengambilan | Referensi pekerjaan | Kirim permintaan | Riwayat Good Issue | Belum ada permintaan Good Issue. | Stok material
+OBS | screenshot | sparepart-kosong-390
+OBS | layar kosong laporan | Laporan | Ringkasan 7 hari terakhir dan laporan harian per tanggal. | Ringkasan 7 hari | Total biaya utility 7 hari | Rp0 | Total POC 7 hari | 0 pcs | Good Issue menunggu | Rp0 | Good Issue menunggu dihitung dari semua permintaan berstatus Menunggu, karena permintaan tidak mencatat tanggal. | Biaya per hari | 7 hari terakhir | Unduh CSV |
+OBS | screenshot | laporan-kosong-390
+OBS | screenshot | login-desktop
+OBS | desktop main width | {"mainW":480,"win":1280,"sidebar":"flex","bottomNav":"none"}
+OBS | screenshot | beranda-kosong-desktop
+OBS | utility preview kosong | Isi tanggal dan reading dulu, lalu lihat pratinjau.
+OBS | utility preview -5 | Reading lebih kecil dari reading sebelumnya. Periksa lagi angkanya.
+OBS | utility ketik koma 20985,33 | {"value":"2098533","valid":true,"msg":""}
+OBS | utility preview PDAM kemarin | Pratinjau: PDAM Produksi · 11 Des 2026 | Reading sebelumnya | 20.885,33 m³ | Reading saat ini | 20.985,33 m³ | Pemakaian | 100 m³ | Perkiraan biaya | Rp2.000.000 | Status | OK | Batas harian | Dalam batas · 50%
+OBS | utility simpan + lompat scroll | {"scrollBefore":1150,"scrollAfter":0,"msg":"Reading PDAM Produksi tanggal 11 Des 2026 tersimpan. Pemakaian 100 m³, biaya Rp2.000.000.","msgVisibleInViewport":true}
+OBS | utility duplikat 11Des PDAM | Duplikat tanggal+meter ditolak. Data tanggal itu sudah ada.
+OBS | utility reading turun | Reading lebih kecil dari reading sebelumnya. Periksa lagi angkanya.
+OBS | utility PDAM hari ini | Reading PDAM Produksi tanggal 12 Des 2026 tersimpan. Pemakaian 150 m³, biaya Rp3.000.000.
+OBS | utility TANGGAL MASA DEPAN 20Des LPG | Reading LPG Usage tanggal 20 Des 2026 tersimpan. Pemakaian 100 kg, biaya Rp1.927.900.
+OBS | seed Solar 2026-12-10 | 201 {"id":4,"meter_id":3,"name":"Solar Usage","unit":"Liter","date":"2026-12-10","previous":5000,"value":5100,"usage":100,"cost":1550000,"status":"OK","created_by":
+OBS | seed Solar 2026-12-11 | 201 {"id":5,"meter_id":3,"name":"Solar Usage","unit":"Liter","date":"2026-12-11","previous":5100,"value":5200,"usage":100,"cost":1550000,"status":"OK","created_by":
+OBS | utility Solar 999999 preview | Pratinjau: Solar Usage · 12 Des 2026 | Reading sebelumnya | 5.200 Liter | Reading saat ini | 999.999 Liter | Pemakaian | 994.799 Liter | Perkiraan biaya | Rp15.419.384.500 | Status | Perlu dicek | Batas harian | Batas belum ditetapkan | Pemakaian jauh di atas rata-rata. Periksa lagi angka reading.
+OBS | utility Solar 999999 tersimpan? | Reading Solar Usage tanggal 12 Des 2026 tersimpan. Pemakaian 994.799 Liter, biaya Rp15.419.384.500.
+OBS | kartu Solar pill (SUSPECT tapi batas 0) | Solar Usage | Normal | 994.799 Liter | Batas harian belum ditetapkan — verifikasi ORS | Reading 999.999 Liter · tarif Rp15.500/Liter · Biaya hari ini Rp15.419.384.500
+OBS | seed utility meter5 2026-12-11 | 201 {"id":7,"meter_id":5,"name":"Listrik LWBP","unit":"Kwh","date":"2026-12-11","previous":200000,"value":200200,"usage":200,"cost":207156,"status":"OK","created_by":"operator@ess.demo"}
+OBS | seed utility meter5 2026-12-12 | 201 {"id":8,"meter_id":5,"name":"Listrik LWBP","unit":"Kwh","date":"2026-12-12","previous":200200,"value":200500,"usage":300,"cost":310734,"status":"OK","created_by":"operator@ess.demo"}
+OBS | seed utility meter4 2026-12-11 | 201 {"id":9,"meter_id":4,"name":"Listrik WBP","unit":"Kwh","date":"2026-12-11","previous":100000,"value":100200,"usage":200,"cost":310734,"status":"OK","created_by":"operator@ess.demo"}
+OBS | seed utility meter4 2026-12-12 | 201 {"id":10,"meter_id":4,"name":"Listrik WBP","unit":"Kwh","date":"2026-12-12","previous":100200,"value":100300,"usage":100,"cost":155367,"status":"OK","created_by":"operator@ess.demo"}
+OBS | seed utility meter2 2026-12-12 | 201 {"id":11,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-12","previous":1000,"value":1130,"usage":130,"cost":2506270,"status":"OK","created_by":"operator@ess.demo"}
+OBS | refresh di utility: layar aktif | utility hash=#utility
+OBS | BERANDA tren ubox | LWBP / 300 kWh / ↑ +50% / Reading 200.500 kWh · Biaya hari ini Rp310.734 || WBP / 100 kWh / ↓ −50% / Reading 100.300 kWh · Biaya hari ini Rp155.367 || Air PDAM / 150 m³ / ↑ +50% / Reading 21.135,33 m³ · Biaya hari ini Rp3.000.000 || Gas LPG / 130 kg / — / Reading 1.130 kg · Biaya hari ini Rp2.506.270
+OBS | ubox meta terpotong? | [{"t":"Reading 200.500 kWh · Biaya hari ini Rp310.734","sw":222,"cw":62,"trunc":true},{"t":"Reading 100.300 kWh · Biaya hari ini Rp155.367","sw":222,"cw":62,"trunc":true},{"t":"Reading 21.135,33 m³ · Biaya hari ini Rp3.000.000","sw":231,"cw":62,"trunc":true},{"t":"Reading 1.130 kg · Biaya hari ini Rp2.506.270","sw":209,"cw":62,"trunc":tru
+OBS | status hari ini (Solar sudah diisi, 4 meter beranda lengkap) | Utility | 4 dari 4 meter | Selesai | Lihat | POC | Hasil produksi hari ini | Belum diisi | Isi | Sparepart | Tidak ada antrean persetujuan | Menunggu | Lihat sub=1 dari 3 input selesai
+OBS | screenshot | beranda-390
+OBS | screenshot | utility-390
+OBS | POC kosong submit | {"msg":"","validity":"Please fill out this field."}
+OBS | POC -100 via UI | {"msg":"","valid":false,"vm":"Value must be greater than or equal to 0."}
+OBS | POC 0 hari ini | POC tanggal 12 Des 2026 tersimpan: 0 pcs, ton belum terhitung karena berat per pcs kosong. || ringkasan: Hasil produksi hari ini | 0 pcs | Dibanding kemarin | Belum ada pembanding | Biaya per 1.000 pcs | RpInfinity ribu
+OBS | POC simpan lagi form sama (pcs tidak dibersihkan) | {"pcs":"0","msg":"Duplikat POC tanggal ditolak. Data tanggal itu sudah ada."}
+OBS | screenshot | poc-390
+OBS | issue UI qty=0 | {"msg":"Permintaan Bearing SLS sebanyak 0 terkirim, nilai Rp0. Menunggu persetujuan Admin Sparepart.","qtyValid":true}
+OBS | issue UI qty=-2 | {"msg":"Permintaan Bearing SLS sebanyak 0 terkirim, nilai Rp0. Menunggu persetujuan Admin Sparepart.","qtyValid":false}
+OBS | issue UI qty=999 stok20 | {"msg":"Permintaan Bearing SLS sebanyak 999 terkirim, nilai Rp149.850.000. Menunggu persetujuan Admin Sparepart.","qtyValid":true}
+OBS | issue UI qty=1.5 pcs | {"msg":"Permintaan Bearing SLS sebanyak 1,5 terkirim, nilai Rp225.000. Menunggu persetujuan Admin Sparepart.","qtyValid":true}
+OBS | issue UI alasan spasi saja | {"msg":"Alasan pengambilan dan referensi pekerjaan wajib diisi.","qtyValid":true}
+OBS | form issue setelah kirim (dibersihkan?) | {"qty":"2","reason":"   ","job":"WO-SPASI"}
+OBS | issue Enter 3x cepat | sebelum=3 sesudah=4 doubleEnter=1
+OBS | issue UI alasan 150 huruf tanpa spasi | {"msg":"Permintaan Bearing SLS sebanyak 1 terkirim, nilai Rp150.000. Menunggu persetujuan Admin Sparepart.","qtyValid":true}
+OBS | overflow sparepart alasan panjang | {"hOverflow":0,"bodySW":1181}
+OBS | screenshot | sparepart-390
+OBS | operator tombol Setujui di riwayat | 0
+OBS | screenshot | laporan-390
+OBS | laporan teks | Laporan | Ringkasan 7 hari terakhir dan laporan harian per tanggal. | Ringkasan 7 hari | Total biaya utility 7 hari | Rp15.430.974.761 | Total POC 7 hari | 0 pcs | Good Issue menunggu | Rp150.375.000 | Good Issue menunggu dihitung dari semua permintaan berstatus Menunggu, karena permintaan tidak mencatat tanggal. | Biaya per hari | 7 hari
+OBS | CSV isi | Tanggal,Biaya utility (Rp),POC (pcs),Total (Rp) 2026-12-06,0,0,0 2026-12-07,0,0,0 2026-12-08,0,0,0 2026-12-09,0,0,0 2026-12-10,1550000,0,1550000 2026-12-11,4067890,0,4067890 2026-12-12,15425356871,0,15425356871
+OBS | laporan harian 12Des | Laporan 12 Des 2026 | Hasil produksi (POC) | 0 pcs | Meter tercatat | 5 meter | PDAM Produksi | pemakaian 150 m³ | Rp3.000.000 | OK | Solar Usage | pemakaian 994.799 Liter | Rp15.419.384.500 | Perlu dicek | Listrik LWBP | pemakaian 300 kWh | Rp310.734 | OK | Listrik WBP | pemakaian 100 kWh | Rp155.367 | OK | LPG Usage | pemakaian 130 kg |
+OBS | laporan harian masa depan 2027 | Laporan 1 Jan 2027 | Hasil produksi (POC) | belum diisi | Meter tercatat | 0 meter | Belum ada reading utility pada tanggal ini. msg=
+OBS | ganti tab cepat 60ms | beranda
+OBS | tombol Back browser | {"hash":"","logged":false}
+OBS | refresh tengah isi form | {"screen":"sparepart","reason":"","job":""}
+OBS | logout UI | {"logged":false,"email":"operator@ess.demo","pass":"Operator123!"}
+OBS | token lama setelah logout dipakai API | {"status":200,"body":[{"id":1,"name":"PDAM Produksi","unit":"M3","tariff":20000,"initial":20885.33},{"id":2,"name":"LPG Usage","unit":"Kg","tariff":19279,"initial":1000},{"id":3,"name":"Solar Usage","
+OBS | beranda antrean (sparepart) | Bearing SLS, 0 pcs | uji qty nol | Rp0 | Store 4000 | Setujui | Bearing SLS, 999 pcs | uji melebihi stok | Rp149,85 jt | Store 4000 | Setujui | Bearing SLS, 1,5 pcs | bearing pecahan | Rp225 rb | Store 4000 | Setujui | Bearing SLS, 1 pcs | double enter | Rp150 rb | Store 4000 | Setujui | Bearing SLS, 1 pcs | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+OBS | tombol Setujui antrean posisi | {"rect":{"x":1262,"y":400,"w":76,"h":44},"innerH":844,"elementAtCenter":null,"scrollY":1217}
+OBS | screenshot | beranda-antrean-390
+OBS | klik Setujui antrean GAGAL (di luar viewport) | TimeoutError: locator.click: Timeout 8000ms exceeded. Call log:   - waiting for locator('#queueList [data-approve]').first()     - locator resolved to <button type="button" class="btn small" data-appr
+OBS | approve dari Beranda: feedback terlihat? | {"screen":"beranda","sMsg":"Permintaan Bearing SLS disetujui. Sisa stok sekarang 20.","sMsgVisible":false,"visibleMsgs":[],"scrollY":0}
+OBS | issues state | [{"id":13,"qty":0,"status":"APPROVED","by":"operator@ess.demo"},{"id":14,"qty":999,"status":"PENDING","by":"operator@ess.demo"},{"id":15,"qty":1.5,"status":"PENDING","by":"operator@ess.demo"},{"id":16,"qty":1,"status":"PENDING","by":"operator@ess.demo"},{"id":17,"qty":1,"status":"PENDING","by":"operator@ess.demo"}]
+OBS | approve qty999 stok kurang | Stok tidak cukup untuk permintaan ini.
+OBS | issue UI sparepart buat sendiri | {"msg":"Permintaan Bearing SLS sebanyak 1 terkirim, nilai Rp150.000. Menunggu persetujuan Admin Sparepart.","qtyValid":true}
+OBS | tombol setujui untuk issue sendiri tampil? | true
+OBS | self-approval klik | Tidak bisa menyetujui permintaan sendiri. Minta Admin Sparepart lain untuk menyetujui.
+OBS | screenshot | sparepart-sparepart-390
+OBS | desktop beranda | {"hOverflow":0,"mainW":480}
+OBS | screenshot | beranda-desktop
+OBS | desktop utility | {"hOverflow":0,"mainW":480}
+OBS | screenshot | utility-desktop
+OBS | desktop poc | {"hOverflow":0,"mainW":480}
+OBS | screenshot | poc-desktop
+OBS | desktop sparepart | {"hOverflow":0,"mainW":480}
+OBS | screenshot | sparepart-desktop
+OBS | desktop laporan | {"hOverflow":0,"mainW":480}
+OBS | screenshot | laporan-desktop
+OBS | 390 overflow beranda | 0
+OBS | 390 overflow utility | 0
+OBS | 390 overflow poc | 0
+OBS | 390 overflow sparepart | 0
+OBS | 390 overflow laporan | 0
+OBS | target sentuh <44px (beranda) | [{"t":"Lihat semua","h":32,"w":78},{"t":"Proses","h":32,"w":43}]
+OBS | API utility tanggal invalid | 201 {"id":19,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"bukan-tanggal","previous":1100,"value":1200,"usage":100,"cost":1927900,"status":"OK","created_by":"operator@ess.demo"}
+OBS | API utility tanggal kosong | 201 {"id":20,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"","previous":1000,"value":1200,"usage":200,"cost":3855800,"status":"OK","created_by":"operator@ess.demo"}
+OBS | API utility tanggal 2026-13-40 | 201 {"id":21,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-13-40","previous":1100,"value":1200,"usage":100,"cost":1927900,"status":"OK","created_by":"operator@ess.demo"}
+OBS | API utility backdate 11Des LPG 1200 > hari ini 1130 | 201 {"id":22,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-11","previous":1200,"value":1200,"usage":0,"cost":0,"status":"OK","created_by":"operator@ess.demo"}
+OBS | API utility value 1e308 Solar 13Des | 201 ""
+OBS | API preview value=abc | 400 {"error":"reading turun ditolak: 0 < sebelumnya 21135.33 M3"}
+OBS | API preview meter 999 | 400 {"error":"meter tidak ditemukan"}
+OBS | API POC negatif | 201 {"id":24,"date":"2026-12-10","pcs":-500,"weight":null,"ton":null,"created_by":"operator@ess.demo"}
+OBS | API POC weight negatif | 201 {"id":25,"date":"2026-12-09","pcs":1000,"weight":-2,"ton":-2,"created_by":"operator@ess.demo","warning":"POC tanpa reading utility"}
+OBS | API POC masa depan 2027 | 201 {"id":26,"date":"2027-06-01","pcs":999999999,"weight":1000,"ton":999999999,"created_by":"operator@ess.demo","warning":"POC tanpa reading utility"}
+OBS | API POC tanggal kosong pcs0 | 201 {"id":27,"date":"","pcs":0,"weight":null,"ton":null,"created_by":"operator@ess.demo"}
+OBS | API POC pcs desimal 1.5 (malformed int) | 201 {"id":28,"date":"2026-12-08","pcs":0,"weight":null,"ton":null,"created_by":"operator@ess.demo","warning":"POC tanpa reading utility"}
+OBS | API POC JSON rusak | 409 {"error":"duplikat POC tanggal ditolak"}
+OBS | API issue qty negatif | 201 {"id":29,"material_id":1,"material":"Bearing SLS","qty":-5,"price":150000,"amount":-750000,"store":"4000","reason":"negatif api","job_ref":"WO-API-NEG","status":"PENDING","requested_by":"operator@ess.demo"}
+OBS | API issue qty 1e9 | 201 {"id":30,"material_id":1,"material":"Bearing SLS","qty":1000000000,"price":150000,"amount":150000000000000,"store":"4000","reason":"huge","job_ref":"WO-HUGE","status":"PENDING","requested_by":"operator@ess.demo"}
+OBS | API issue material 999 | 404 {"error":"material tidak ditemukan"}
+OBS | API issue alasan spasi API | 201 {"id":31,"material_id":1,"material":"Bearing SLS","qty":1,"price":150000,"amount":150000,"store":"4000","reason":"   ","job_ref":"   ","status":"PENDING","requested_by":"operator@ess.demo"}
+OBS | API operator approve API | 403 {"error":"hanya Admin Sparepart yang bisa approve"}
+OBS | API report tanggal invalid | 200 {"date":"xyz","poc":null,"utility":[],"warnings":[]}
+OBS | API tanpa token | 401 {"error":"login required"}
+OBS | API token palsu | 401 {"error":"login required"}
+OBS | API DELETE /api/utility (method salah) | 201 {"id":32,"meter_id":4,"name":"Listrik WBP","unit":"Kwh","date":"2026-12-13","previous":100300,"value":100400,"usage":100,"cost":155367,"status":"OK","created_by":"operator@ess.demo"}
+OBS | API POST /api/meters (method salah) | 200 [{"id":1,"name":"PDAM Produksi","unit":"M3","tariff":20000,"initial":20885.33},{"id":2,"name":"LPG Usage","unit":"Kg","tariff":19279,"initial":1000},{"id":3,"name":"Solar Usage","unit":"Liter","tariff":15500,"initial":5000},{"id":4,"name":"Listrik WBP","unit":
+OBS | approve qty -5: stok | sebelum=20 sesudah=25 resp=200 {"id":29,"material_id":1,"material":"Bearing SLS","qty":-5,"price":150000,"amount":-750000,"store":"4000","reason":"negatif api","job_ref":"WO-API-NEG","status":"APPROVED","requested_by":"operator@ess
+OBS | approve dua kali (negatif lagi) | {"status":409,"body":{"error":"status bukan PENDING"},"raw":"{\"error\":\"status bukan PENDING\"}\n"}
+OBS | GET approve issue 16 | {"status":200,"body":{"id":16,"material_id":1,"material":"Bearing SLS","qty":1,"price":150000,"amount":150000,"store":"4000","reason":"double enter","job_ref":"WO-DBL","status":"APPROVED","requested_by":"operator@ess.dem
+OBS | login benar setelah 10x salah | 200
+OBS | header halaman | {"content-type":"text/html; charset=utf-8","date":"Sat, 12 Dec 2026 01:42:21 GMT","transfer-encoding":"chunked"}
+OBS | CONSOLE/NETWORK ERRORS | ["HTTP 401 http://127.0.0.1:3327/api/login","Failed to load resource: the server responded with a status of 401 (Unauthorized)","HTTP 400 http://127.0.0.1:3327/api/utility/preview?meter_id=1&date=2026-12-12&value=-5","Failed to load resource: the server responded with a status of 400 (Bad Request)","HTTP 400 http://127.0.0.1:3327/api/util
+DONE 125 observasi

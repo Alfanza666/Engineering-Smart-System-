@@ -1,0 +1,62 @@
+{
+  "binary": "/home/hatch/workspace/goals/engineering-smart-system-build/ess-go/ess-go-fase4",
+  "date_wita": "2026-12-13",
+  "results": [
+    {
+      "id": "G5-1",
+      "ok": true
+    },
+    {
+      "id": "G5-2",
+      "ok": true
+    },
+    {
+      "id": "G5-3",
+      "ok": true
+    },
+    {
+      "id": "G5-4",
+      "ok": true
+    },
+    {
+      "id": "G5-5",
+      "ok": true
+    },
+    {
+      "id": "G5-6",
+      "ok": true
+    },
+    {
+      "id": "G5-7",
+      "ok": true
+    },
+    {
+      "id": "G5-8",
+      "ok": true
+    },
+    {
+      "id": "G5-9",
+      "ok": true
+    },
+    {
+      "id": "G5-10",
+      "ok": true
+    },
+    {
+      "id": "G5-11",
+      "ok": true
+    },
+    {
+      "id": "G5-12",
+      "ok": true
+    },
+    {
+      "id": "G5-13",
+      "ok": true
+    },
+    {
+      "id": "G5-14",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+PASS login tampil 
+PASS login salah ditolak Email atau kata sandi salah. Periksa lagi, lalu coba masuk.
+PASS beranda belum tampil setelah login salah 
+PASS login operator berhasil, beranda aktif 
+PASS sapaan berbahasa Indonesia + nama peran Selamat pagi, Operator
+PASS urutan seksi Beranda = v0 (7 seksi) Selamat pagi, Operator | Perawatan & Work Order | Utility hari ini | Biaya Sparepart | Status hari ini | Biaya utility 7 hari | Good Issue menunggu | Aksi cepat
+PASS KPI 4 kartu 
+PASS KPI angka "—" semua (tanpa data palsu) —,—,—,—
+PASS KPI bertanda "Segera hadir" Segera hadir — PM | Segera hadir — CM | Segera hadir — WO | Segera hadir — WO
+PASS KPI label PM/CM/WO PM Terjadwal,CM Terbuka,WO Aktif,WO Selesai
+PASS Utility 4 kotak 
+PASS Utility = LWBP/WBP/Air PDAM/Gas LPG Listrik LWBP,Listrik WBP,Air (PDAM),Gas (LPG)
+FAIL Solar TIDAK di Beranda 
+PASS bottom nav 5 item Beranda,Utility,POC,Sparepart
+1,Laporan
+PASS overflow horizontal 0 di 390px 0
+PASS layar Utility aktif 
+PASS modul Utility memuat 5 meter incl Solar PDAM Produksi | LPG Usage | Solar Usage | Listrik WBP | Listrik LWBP
+FAIL preview Utility tampil (angka + Rp) 
+FAIL Utility PDAM tersimpan Duplikat tanggal+meter ditolak. Data tanggal itu sudah ada.
+PASS kotak Air PDAM terisi setelah simpan (bukan "—") Listrik LWBP | Belum diisi | — | Belum ada reading hari ini | Tarif Rp1.035,78/kWh · Batas harian 4.000 kWh | Listrik WBP | Belum diisi | — | Belum ada reading hari ini | Tarif Rp1.553,67/kWh · Batas 
+FAIL POC tersimpan Duplikat POC tanggal ditolak. Data tanggal itu sudah ada.
+PASS Good Issue menunggu persetujuan Permintaan Bearing SLS sebanyak 2 terkirim, nilai Rp300.000. Menunggu persetujuan Admin Sparepart.
+PASS laporan harian tampil Laporan 12 Des 2026 | Hasil produksi (POC) | 100.676 pcs | Meter tercatat | 1 meter | PDAM Produksi | pemakaian 100 m³ | Rp2.000.000 | OK | Total biaya utility | Rp2.000.000
+PASS CSV laporan terunduh laporan-7-hari.csv
+PASS tombol Setujui tampil (sparepart) 2
+PASS approve berhasil, stok berkurang Permintaan Bearing SLS disetujui. Sisa stok sekarang 18.
+PASS tanpa "tanpa shift" 
+PASS tanpa "trial" 
+PASS tanpa JSON <pre> mentah 
+PASS tanpa data palsu "Alex"/"2024" di HTML 
+PASS tanpa "tanpa shift" di teks render 
+PASS warna primer merah Sari Roti #E30613 rgb(227, 6, 19)
+FAIL latar putih bersih rgb(247, 247, 248)
+FAIL console error 0 (mobile) Failed to load resource: the server responded with a status of 400 (Bad Request); Failed to load resource: the server responded with a status of 400 (Bad Request); Failed to load resource: the server 
+PASS sidebar desktop tampil 
+PASS overflow horizontal 0 di desktop 0
+FAIL console error 0 (total) Failed to load resource: the server responded with a status of 400 (Bad Request); Failed to load resource: the server responded with a status of 400 (Bad Request); Failed to load resource: the server 
+30/37 PASS

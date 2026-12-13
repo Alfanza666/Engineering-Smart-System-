@@ -1,0 +1,82 @@
+[
+  {
+    "n": "nav Beranda Monitoring Input Peringatan Lainnya",
+    "ok": true,
+    "d": "Beranda|Monitoring|Input|Peringatan3|Lainnya"
+  },
+  {
+    "n": "KPI 4 sejajar satu baris",
+    "ok": true,
+    "d": "{\"top\":[211,211,211,211],\"n\":4}"
+  },
+  {
+    "n": "font hero<=20 kpi<=20 body>=14",
+    "ok": true,
+    "d": "{\"hero\":20,\"kpi\":18,\"body\":14}"
+  },
+  {
+    "n": "quick action 2 item utility+pemakaian",
+    "ok": true,
+    "d": "Input utilityListrik, air, gas|Pemakaian sparepartPermintaan "
+  },
+  {
+    "n": "quick -> Input Utility",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "duplikat banner + field terkunci",
+    "ok": true,
+    "d": "Tanggal 11 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Listrik WBP, Listrik"
+  },
+  {
+    "n": "Input Stok terkunci operator",
+    "ok": true,
+    "d": "{\"locked\":true,\"form\":true}"
+  },
+  {
+    "n": "laporan section utility",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "laporan section poc",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "laporan section sparepart",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "tanpa overflow horizontal",
+    "ok": true,
+    "d": "overflow=0"
+  },
+  {
+    "n": "console error operator 0",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "overview management lengkap",
+    "ok": true,
+    "d": "{\"hidden\":false,\"tiles\":8,\"meters\":5,\"text\":\"Ringkasan Management\\nBiaya, produksi, sparepart, dan stok tercatat\\nBiaya utility hari ini\\nRp0\\n0 dari 5 meter te"
+  },
+  {
+    "n": "console error management 0",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Input Stok tampil Admin Sparepart",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "sidebar grouping halaman terpisah",
+    "ok": true,
+    "d": "Input cepat|Utama|Beranda|Monitoring|Laporan|Peringatan|3|Utility|Input Utility|Riwayat Utility|Sparepart|Stok Sparepart|Pemakaian|Riwayat Pemakaian|1|Operasion"
+  }
+]

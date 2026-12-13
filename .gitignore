@@ -1,0 +1,21 @@
+# Rahasia & data operasional — jangan pernah commit
+ess-data.json
+*-data.json
+admin-credential.txt
+*credential*
+*.env
+.env*
+
+# Binary hasil build
+ess-go
+ess-go-*
+*.gz
+*.bak-*
+main.go.bak-*
+
+# Screenshot & media QA (besar, bukan kode)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4

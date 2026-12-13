@@ -1,0 +1,152 @@
+{
+  "base": "http://127.0.0.1:3210",
+  "results": [
+    {
+      "name": "login tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login salah ditolak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "beranda aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bottom nav 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "daftar meter 5 tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada Rp0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kata Belum ada tidak berulang",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "font beranda maks <=17px",
+      "ok": true,
+      "detail": "17"
+    },
+    {
+      "name": "overflow horizontal 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "ruang di atas bottom nav >=12px",
+      "ok": true,
+      "detail": "23"
+    },
+    {
+      "name": "satu layar aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "info tarif terpisah",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "label tanggal Indonesia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pratinjau 100 m3 Rp2.000.000",
+      "ok": true,
+      "detail": "Pratinjau: PDAM Produksi · 10 Des 2026 | Reading sebelumnya | 20.885,33 m³ | Reading saat ini | 20.985,33 m³ | Pemakaian | 100 m³ | Perkiraan biaya | Rp2.000.000 | Status | OK"
+    },
+    {
+      "name": "utility tersimpan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POC tersimpan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Good Issue menunggu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "badge antrean",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laporan Rp2.000.000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tombol Setujui tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Setujui terlihat di viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve stok 18",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS disetujui. Sisa stok sekarang 18."
+    },
+    {
+      "name": "sidebar desktop tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Setujui desktop tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve desktop berhasil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa shift 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa JSON pre",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console error 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pass": 29,
+  "total": 29
+}

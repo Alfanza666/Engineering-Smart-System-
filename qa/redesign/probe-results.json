@@ -1,0 +1,393 @@
+{
+ "total": 77,
+ "pass": 77,
+ "fail": 0,
+ "results": [
+  {
+   "name": "notifikasi administrator=1000",
+   "ok": true,
+   "detail": "count=1000"
+  },
+  {
+   "name": "notifikasi 1001=1000",
+   "ok": true,
+   "detail": "count=1000"
+  },
+  {
+   "name": "notifikasi 1002=998",
+   "ok": true,
+   "detail": "count=998"
+  },
+  {
+   "name": "notifikasi 1003=998",
+   "ok": true,
+   "detail": "count=998"
+  },
+  {
+   "name": "notifikasi 1004=994",
+   "ok": true,
+   "detail": "count=994"
+  },
+  {
+   "name": "notifikasi 1005=1000",
+   "ok": true,
+   "detail": "count=1000"
+  },
+  {
+   "name": "kebasian tampil (stale)",
+   "ok": true,
+   "detail": "{\"date\":\"2026-12-13\",\"items\":[{\"meter_id\":1,\"name\":\"Air PDAM\",\"last_date\":\"2026-12-10\",\"days_since\":3,\"missing_today\":true,\"stale\":true},{\"meter_id\":2,\"name\":\"G"
+  },
+  {
+   "name": "meter mundur ditolak",
+   "ok": true,
+   "detail": "status=400 {\"code\":\"UTILITY_DUPLICATE\",\"error\":\"Tidak ada yang disimpan: angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunak"
+  },
+  {
+   "name": "POC negatif ditolak",
+   "ok": true,
+   "detail": "status=400"
+  },
+  {
+   "name": "duplikat tanggal ditolak",
+   "ok": true,
+   "detail": "status=400 {\"code\":\"UTILITY_DUPLICATE\",\"error\":\"Tidak ada yang disimpan: Listrik LWBP tanggal 2026-12-10 sudah terisi (850,74 Kwh), jadi isian ini ditolak supaya tidak dob"
+  },
+  {
+   "name": "overview angka kunci ada",
+   "ok": true,
+   "detail": "utility_month=125276420.9"
+  },
+  {
+   "name": "beranda baris perhatian total persis",
+   "ok": true,
+   "detail": "Minggu, 13 Des 2026 · Plant Banjarmasin||Belum lengkap|Selamat sore, Operator|1.000 item perlu perhatian · 6 input terlambat diisi · 8 alat kalibrasi terlambat||Kelengkapan input hari ini|"
+  },
+  {
+   "name": "beranda hero operator",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "beranda operator tanpa donut/biaya sparepart",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "badge lonceng 99+",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tanpa hamburger",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "attn satu baris (tinggi<=64)",
+   "ok": true,
+   "detail": "h=51"
+  },
+  {
+   "name": "lonceng ke #peringatan",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "peringatan total+kelompok",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kode kalibrasi maks 3 +N",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pantau monitoring-utility aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=monitoring-utility forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 monitoring-utility",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau monitoring-sparepart aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=monitoring-sparepart forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 monitoring-sparepart",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau sparepart aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=sparepart forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 sparepart",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau kalibrasi aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=kalibrasi forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 kalibrasi",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau laporan aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=laporan forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 laporan",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau laporan-utility aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=laporan-utility forms=1 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 laporan-utility",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau laporan-poc aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=laporan-poc forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 laporan-poc",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau laporan-sparepart aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=laporan-sparepart forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 laporan-sparepart",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau utility-riwayat aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=utility-riwayat forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 utility-riwayat",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau poc-riwayat aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=poc-riwayat forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 poc-riwayat",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "pantau sparepart-riwayat aktif+tanpa form input",
+   "ok": true,
+   "detail": "active=sparepart-riwayat forms=0 inputBtns=0"
+  },
+  {
+   "name": "overflow 360 sparepart-riwayat",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "stok ringkasan satu baris",
+   "ok": true,
+   "detail": "Stok Sparepart|Stok Gudang 4000.|Semua|Stok habis|Stok menipis|"
+  },
+  {
+   "name": "chip Stok habis tidak berulang",
+   "ok": true,
+   "detail": "pills=0"
+  },
+  {
+   "name": "alias #monitoring",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alias #monitoring?tab=sparepart",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alias #utility",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alias #laporan?tab=poc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nav Stok sorot Lainnya",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nav Input POC sorot Input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "redaksi Pembacaan terakhir terkunci",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "grafik keyboard panah ganti hari",
+   "ok": true,
+   "detail": "Kamis, 10 Des 2026 — Rp12.914.265 -> Rabu, 9 Des 2026 — Rp12.083.431"
+  },
+  {
+   "name": "tabel laporan 360 tanpa geser",
+   "ok": true,
+   "detail": "ovf=0"
+  },
+  {
+   "name": "hari kosong Belum diisi bukan Rp0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sheet unduh terbuka",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "semua modul label IA",
+   "ok": true,
+   "detail": "Semua modul|Tutup|RINGKASAN|Beranda|Keadaan dan tugas hari ini|Perlu perhatian|Yang menunggu tindakan|1000|PANTAU|Monitoring Utility|Meter dan tren hari ini, hanya dibaca|Monitoring Sparepart|Stok habis dan menipis, hanya dibaca|Stok Sparepart|Daftar material Gudang 4000|Kalibrasi|Jadwal dan daftar alat|INPUT|Input Utility|Angka meter hari ini"
+  },
+  {
+   "name": "management tanpa tombol Input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "management nav Stok ada",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hero management biaya",
+   "ok": true,
+   "detail": "Minggu, 13 Des 2026 · Plant Banjarmasin||Belum lengkap|Selamat sore, Management|1.000 item perlu perhatian · 6 input terlambat diisi · 8 alat kalibrasi terlambat||Biaya per 1.000 pcs bulan ini||Rp962.332|"
+  },
+  {
+   "name": "nav management Stok tersorot",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hero admin sparepart antrean",
+   "ok": true,
+   "detail": "Minggu, 13 Des 2026 · Plant Banjarmasin||Belum lengkap|Selamat sore, Admin|994 item perlu perhatian · 8 alat kalibrasi terlambat · 2 pemakaian menunggu persetujuan||Antrean persetujuan, Gudang 4000||2 pemakaian menunggu|"
+  },
+  {
+   "name": "beranda sparepart tanpa utility",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "donut laporan sparepart <=96 + basis",
+   "ok": true,
+   "detail": "w=88"
+  },
+  {
+   "name": "barang masuk satu form",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "penyesuaian halaman sendiri",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "riwayat barang masuk isi",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kamus Disetujui + impor lama",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengguna",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengguna-baru",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengguna-impor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengaturan",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengaturan-meter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengaturan-anggaran",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute pengaturan-tarif",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute audit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "admin rute import",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tanpa error JS",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

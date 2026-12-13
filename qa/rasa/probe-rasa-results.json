@@ -1,0 +1,2407 @@
+{
+  "results": [
+    {
+      "n": "operator 390 sapaan 15-18px",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "operator 390 sapaan <= angka utama",
+      "ok": true,
+      "d": "sapaan=16 angka=17"
+    },
+    {
+      "n": "operator 390 sapaan tidak > judul+3 sambil berwarna aksen",
+      "ok": true,
+      "d": "sapaan=16 judul=15 warna=rgb(20, 33, 61) ink=true"
+    },
+    {
+      "n": "operator 390 judul blok 14-15px",
+      "ok": true,
+      "d": "15"
+    },
+    {
+      "n": "operator 390 angka utama 17-21px",
+      "ok": true,
+      "d": "kpi=17 util=17 cost=17"
+    },
+    {
+      "n": "operator 390 rasio angka:label >=1,35",
+      "ok": true,
+      "d": "17/12=1.42"
+    },
+    {
+      "n": "operator 390 label/sub >=12px",
+      "ok": true,
+      "d": "label=12 sub=12"
+    },
+    {
+      "n": "operator 390 blok sapaan <=64px",
+      "ok": true,
+      "d": "46"
+    },
+    {
+      "n": "operator 390 napas teks kartu >=10px dua sisi",
+      "ok": true,
+      "d": "min=11.3 sempit=[]"
+    },
+    {
+      "n": "operator 390 padding horizontal kartu blok >=12px",
+      "ok": true,
+      "d": "16,16"
+    },
+    {
+      "n": "operator 390 ukuran ikon <=4 tingkat",
+      "ok": true,
+      "d": "14,20,22"
+    },
+    {
+      "n": "operator 390 stroke efektif ikon 1,05-1,55px",
+      "ok": true,
+      "d": "min=1.38 maks=1.51 n=23"
+    },
+    {
+      "n": "operator 390 rasio stroke efektif maks/min <=1,4",
+      "ok": true,
+      "d": "1.51/1.38=1.09"
+    },
+    {
+      "n": "operator 390 ikon stroke-only cap/join round",
+      "ok": true,
+      "d": "[]"
+    },
+    {
+      "n": "operator 390 ring persen berlabel terlihat atau tidak tampil saat anggaran belum diatur",
+      "ok": true,
+      "d": "ring=81% belumDiatur=false captionJelas=false teks=\"Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail\""
+    },
+    {
+      "n": "operator 390 keluarga hue Beranda <=6",
+      "ok": true,
+      "d": "0,30,120,210"
+    },
+    {
+      "n": "operator 390 latar chip ikon <=6 warna",
+      "ok": true,
+      "d": "rgb(227, 233, 250) | rgb(253, 236, 228) | rgb(0, 38, 140) | rgb(255, 244, 214) | rgb(228, 242, 233)"
+    },
+    {
+      "n": "operator 390 tinta ikon chip <=6 warna",
+      "ok": true,
+      "d": "rgb(0, 38, 140) | rgb(180, 74, 34) | rgb(233, 180, 76) | rgb(154, 98, 6) | rgb(30, 122, 70)"
+    },
+    {
+      "n": "operator 390 warna teks/latar dari token :root",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 390 padding kartu di skala 4/8/12/16/24",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 390 radius <=3 nilai",
+      "ok": true,
+      "d": "16px,12px,20px"
+    },
+    {
+      "n": "operator 390 ukuran font Beranda <=6 tingkat",
+      "ok": true,
+      "d": "12,12.5,15,16,17"
+    },
+    {
+      "n": "operator 390 famili font <=2",
+      "ok": true,
+      "d": "Inter | Space Grotesk"
+    },
+    {
+      "n": "operator 390 tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 390 overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "operator 390 kontras teks WCAG AA",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 390 tinggi Beranda <=1200 (boleh scroll, jangan dipadatkan)",
+      "ok": true,
+      "d": "963"
+    },
+    {
+      "n": "operator 390 konten terakhir tidak tertutup bottom nav",
+      "ok": true,
+      "d": "scrollH=963 lastBottom=891 navH=56"
+    },
+    {
+      "n": "operator console error 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management 390 sapaan 15-18px",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "management 390 sapaan <= angka utama",
+      "ok": true,
+      "d": "sapaan=16 angka=17"
+    },
+    {
+      "n": "management 390 sapaan tidak > judul+3 sambil berwarna aksen",
+      "ok": true,
+      "d": "sapaan=16 judul=15 warna=rgb(20, 33, 61) ink=true"
+    },
+    {
+      "n": "management 390 judul blok 14-15px",
+      "ok": true,
+      "d": "15"
+    },
+    {
+      "n": "management 390 angka utama 17-21px",
+      "ok": true,
+      "d": "kpi=17 util=17 cost=17"
+    },
+    {
+      "n": "management 390 rasio angka:label >=1,35",
+      "ok": true,
+      "d": "17/12=1.42"
+    },
+    {
+      "n": "management 390 label/sub >=12px",
+      "ok": true,
+      "d": "label=12 sub=12"
+    },
+    {
+      "n": "management 390 blok sapaan <=64px",
+      "ok": true,
+      "d": "46"
+    },
+    {
+      "n": "management 390 napas teks kartu >=10px dua sisi",
+      "ok": true,
+      "d": "min=11.3 sempit=[]"
+    },
+    {
+      "n": "management 390 padding horizontal kartu blok >=12px",
+      "ok": true,
+      "d": "16,16"
+    },
+    {
+      "n": "management 390 ukuran ikon <=4 tingkat",
+      "ok": true,
+      "d": "14,20,22"
+    },
+    {
+      "n": "management 390 stroke efektif ikon 1,05-1,55px",
+      "ok": true,
+      "d": "min=1.38 maks=1.51 n=23"
+    },
+    {
+      "n": "management 390 rasio stroke efektif maks/min <=1,4",
+      "ok": true,
+      "d": "1.51/1.38=1.09"
+    },
+    {
+      "n": "management 390 ikon stroke-only cap/join round",
+      "ok": true,
+      "d": "[]"
+    },
+    {
+      "n": "management 390 ring persen berlabel terlihat atau tidak tampil saat anggaran belum diatur",
+      "ok": true,
+      "d": "ring=81% belumDiatur=false captionJelas=false teks=\"Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail\""
+    },
+    {
+      "n": "management 390 keluarga hue Beranda <=6",
+      "ok": true,
+      "d": "0,30,120,210"
+    },
+    {
+      "n": "management 390 latar chip ikon <=6 warna",
+      "ok": true,
+      "d": "rgb(227, 233, 250) | rgb(253, 236, 228) | rgb(0, 38, 140) | rgb(255, 244, 214) | rgb(228, 242, 233)"
+    },
+    {
+      "n": "management 390 tinta ikon chip <=6 warna",
+      "ok": true,
+      "d": "rgb(0, 38, 140) | rgb(180, 74, 34) | rgb(233, 180, 76) | rgb(154, 98, 6) | rgb(30, 122, 70)"
+    },
+    {
+      "n": "management 390 warna teks/latar dari token :root",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management 390 padding kartu di skala 4/8/12/16/24",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management 390 radius <=3 nilai",
+      "ok": true,
+      "d": "16px,12px,20px"
+    },
+    {
+      "n": "management 390 ukuran font Beranda <=6 tingkat",
+      "ok": true,
+      "d": "12,12.5,15,16,17"
+    },
+    {
+      "n": "management 390 famili font <=2",
+      "ok": true,
+      "d": "Inter | Space Grotesk"
+    },
+    {
+      "n": "management 390 tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management 390 overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "management 390 kontras teks WCAG AA",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management 390 tinggi Beranda <=1200 (boleh scroll, jangan dipadatkan)",
+      "ok": true,
+      "d": "963"
+    },
+    {
+      "n": "management 390 konten terakhir tidak tertutup bottom nav",
+      "ok": true,
+      "d": "scrollH=963 lastBottom=891 navH=56"
+    },
+    {
+      "n": "management console error 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 light sapaan 15-18px",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "operator 360 light sapaan <= angka utama",
+      "ok": true,
+      "d": "sapaan=16 angka=17"
+    },
+    {
+      "n": "operator 360 light sapaan tidak > judul+3 sambil berwarna aksen",
+      "ok": true,
+      "d": "sapaan=16 judul=15 warna=rgb(20, 33, 61) ink=true"
+    },
+    {
+      "n": "operator 360 light judul blok 14-15px",
+      "ok": true,
+      "d": "15"
+    },
+    {
+      "n": "operator 360 light angka utama 17-21px",
+      "ok": true,
+      "d": "kpi=17 util=17 cost=17"
+    },
+    {
+      "n": "operator 360 light rasio angka:label >=1,35",
+      "ok": true,
+      "d": "17/12=1.42"
+    },
+    {
+      "n": "operator 360 light label/sub >=12px",
+      "ok": true,
+      "d": "label=12 sub=12"
+    },
+    {
+      "n": "operator 360 light blok sapaan <=64px",
+      "ok": true,
+      "d": "46"
+    },
+    {
+      "n": "operator 360 light napas teks kartu >=10px dua sisi",
+      "ok": true,
+      "d": "min=10.8 sempit=[]"
+    },
+    {
+      "n": "operator 360 light padding horizontal kartu blok >=12px",
+      "ok": true,
+      "d": "16,12"
+    },
+    {
+      "n": "operator 360 light ukuran ikon <=4 tingkat",
+      "ok": true,
+      "d": "14,20,22"
+    },
+    {
+      "n": "operator 360 light stroke efektif ikon 1,05-1,55px",
+      "ok": true,
+      "d": "min=1.38 maks=1.51 n=23"
+    },
+    {
+      "n": "operator 360 light rasio stroke efektif maks/min <=1,4",
+      "ok": true,
+      "d": "1.51/1.38=1.09"
+    },
+    {
+      "n": "operator 360 light ikon stroke-only cap/join round",
+      "ok": true,
+      "d": "[]"
+    },
+    {
+      "n": "operator 360 light ring persen berlabel terlihat atau tidak tampil saat anggaran belum diatur",
+      "ok": true,
+      "d": "ring=81% belumDiatur=false captionJelas=false teks=\"Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail\""
+    },
+    {
+      "n": "operator 360 light keluarga hue Beranda <=6",
+      "ok": true,
+      "d": "0,30,120,210"
+    },
+    {
+      "n": "operator 360 light latar chip ikon <=6 warna",
+      "ok": true,
+      "d": "rgb(227, 233, 250) | rgb(253, 236, 228) | rgb(0, 38, 140) | rgb(255, 244, 214) | rgb(228, 242, 233)"
+    },
+    {
+      "n": "operator 360 light tinta ikon chip <=6 warna",
+      "ok": true,
+      "d": "rgb(0, 38, 140) | rgb(180, 74, 34) | rgb(233, 180, 76) | rgb(154, 98, 6) | rgb(30, 122, 70)"
+    },
+    {
+      "n": "operator 360 light warna teks/latar dari token :root",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 light padding kartu di skala 4/8/12/16/24",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 light radius <=3 nilai",
+      "ok": true,
+      "d": "16px,12px,20px"
+    },
+    {
+      "n": "operator 360 light ukuran font Beranda <=6 tingkat",
+      "ok": true,
+      "d": "12,12.5,15,16,17"
+    },
+    {
+      "n": "operator 360 light famili font <=2",
+      "ok": true,
+      "d": "Inter | Space Grotesk"
+    },
+    {
+      "n": "operator 360 light tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 light overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "operator 360 light kontras teks WCAG AA",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 light tinggi Beranda <=1300 (boleh scroll, jangan dipadatkan)",
+      "ok": true,
+      "d": "955"
+    },
+    {
+      "n": "operator 360 light konten terakhir tidak tertutup bottom nav",
+      "ok": true,
+      "d": "scrollH=955 lastBottom=883 navH=56"
+    },
+    {
+      "n": "operator 360 light console error 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 dark sapaan 15-18px",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "operator 360 dark sapaan <= angka utama",
+      "ok": true,
+      "d": "sapaan=16 angka=17"
+    },
+    {
+      "n": "operator 360 dark sapaan tidak > judul+3 sambil berwarna aksen",
+      "ok": true,
+      "d": "sapaan=16 judul=15 warna=rgb(232, 238, 247) ink=true"
+    },
+    {
+      "n": "operator 360 dark judul blok 14-15px",
+      "ok": true,
+      "d": "15"
+    },
+    {
+      "n": "operator 360 dark angka utama 17-21px",
+      "ok": true,
+      "d": "kpi=17 util=17 cost=17"
+    },
+    {
+      "n": "operator 360 dark rasio angka:label >=1,35",
+      "ok": true,
+      "d": "17/12=1.42"
+    },
+    {
+      "n": "operator 360 dark label/sub >=12px",
+      "ok": true,
+      "d": "label=12 sub=12"
+    },
+    {
+      "n": "operator 360 dark blok sapaan <=64px",
+      "ok": true,
+      "d": "46"
+    },
+    {
+      "n": "operator 360 dark napas teks kartu >=10px dua sisi",
+      "ok": true,
+      "d": "min=10.3 sempit=[]"
+    },
+    {
+      "n": "operator 360 dark padding horizontal kartu blok >=12px",
+      "ok": true,
+      "d": "16,12"
+    },
+    {
+      "n": "operator 360 dark ukuran ikon <=4 tingkat",
+      "ok": true,
+      "d": "14,20,22"
+    },
+    {
+      "n": "operator 360 dark stroke efektif ikon 1,05-1,55px",
+      "ok": true,
+      "d": "min=1.38 maks=1.51 n=23"
+    },
+    {
+      "n": "operator 360 dark rasio stroke efektif maks/min <=1,4",
+      "ok": true,
+      "d": "1.51/1.38=1.09"
+    },
+    {
+      "n": "operator 360 dark ikon stroke-only cap/join round",
+      "ok": true,
+      "d": "[]"
+    },
+    {
+      "n": "operator 360 dark ring persen berlabel terlihat atau tidak tampil saat anggaran belum diatur",
+      "ok": true,
+      "d": "ring=81% belumDiatur=false captionJelas=false teks=\"Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail\""
+    },
+    {
+      "n": "operator 360 dark keluarga hue Beranda <=6",
+      "ok": true,
+      "d": "0,30,120,150,210"
+    },
+    {
+      "n": "operator 360 dark latar chip ikon <=6 warna",
+      "ok": true,
+      "d": "rgb(29, 44, 82) | rgb(61, 33, 23) | rgb(43, 75, 196) | rgb(58, 47, 20) | rgb(18, 53, 39)"
+    },
+    {
+      "n": "operator 360 dark tinta ikon chip <=6 warna",
+      "ok": true,
+      "d": "rgb(157, 184, 245) | rgb(240, 163, 126) | rgb(233, 180, 76) | rgb(242, 206, 132) | rgb(76, 195, 138)"
+    },
+    {
+      "n": "operator 360 dark warna teks/latar dari token :root",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 dark padding kartu di skala 4/8/12/16/24",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 dark radius <=3 nilai",
+      "ok": true,
+      "d": "16px,12px,20px"
+    },
+    {
+      "n": "operator 360 dark ukuran font Beranda <=6 tingkat",
+      "ok": true,
+      "d": "12,12.5,15,16,17"
+    },
+    {
+      "n": "operator 360 dark famili font <=2",
+      "ok": true,
+      "d": "Inter | Space Grotesk"
+    },
+    {
+      "n": "operator 360 dark tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 dark overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "operator 360 dark kontras teks WCAG AA",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator 360 dark tinggi Beranda <=1300 (boleh scroll, jangan dipadatkan)",
+      "ok": true,
+      "d": "961"
+    },
+    {
+      "n": "operator 360 dark konten terakhir tidak tertutup bottom nav",
+      "ok": true,
+      "d": "scrollH=961 lastBottom=889 navH=56"
+    },
+    {
+      "n": "operator 360 dark console error 0",
+      "ok": true,
+      "d": ""
+    }
+  ],
+  "measures": {
+    "operator-390": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "left": 14,
+        "right": 376,
+        "h": 46,
+        "w": 362
+      },
+      "fonts": {
+        "sapaan": 16,
+        "sapaanColor": "rgb(20, 33, 61)",
+        "sapaanWeight": "600",
+        "judul": 15,
+        "angkaKpi": 17,
+        "angkaUtil": 17,
+        "angkaCost": 17,
+        "labelMin": 12,
+        "subMin": 12,
+        "angkaUtama": 17,
+        "sapaanIsInk": true
+      },
+      "inkToken": "#14213D",
+      "napasMin": 11.3,
+      "napasSempit": [],
+      "napas": [
+        {
+          "teks": "Utility",
+          "kiri": 12,
+          "kanan": 47.2
+        },
+        {
+          "teks": "5/5",
+          "kiri": 12,
+          "kanan": 47.5
+        },
+        {
+          "teks": "lengkap",
+          "kiri": 12,
+          "kanan": 28.5
+        },
+        {
+          "teks": "Pemakaian",
+          "kiri": 12,
+          "kanan": 18.1
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 63.2
+        },
+        {
+          "teks": "antrean",
+          "kiri": 12,
+          "kanan": 29.5
+        },
+        {
+          "teks": "Stok habis",
+          "kiri": 12,
+          "kanan": 24.1
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 63.2
+        },
+        {
+          "teks": "dari 4",
+          "kiri": 12,
+          "kanan": 40.5
+        },
+        {
+          "teks": "POC",
+          "kiri": 12,
+          "kanan": 50.4
+        },
+        {
+          "teks": "48.250",
+          "kiri": 12,
+          "kanan": 17.6
+        },
+        {
+          "teks": "pcs",
+          "kiri": 12,
+          "kanan": 53.5
+        },
+        {
+          "teks": "Listrik",
+          "kiri": 13,
+          "kanan": 32.9
+        },
+        {
+          "teks": "2.480kWh",
+          "kiri": 13,
+          "kanan": 17.2
+        },
+        {
+          "teks": "W·1.520\nL·960",
+          "kiri": 13,
+          "kanan": 16.2
+        },
+        {
+          "teks": "2,4%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Air PDAM",
+          "kiri": 13,
+          "kanan": 11.3
+        },
+        {
+          "teks": "186m³",
+          "kiri": 13,
+          "kanan": 32.5
+        },
+        {
+          "teks": "1,1%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Gas LPG",
+          "kiri": 13,
+          "kanan": 18.9
+        },
+        {
+          "teks": "200kg",
+          "kiri": 13,
+          "kanan": 32.5
+        },
+        {
+          "teks": "8,7 Mmbtu",
+          "kiri": 13,
+          "kanan": 25.7
+        },
+        {
+          "teks": "4,7%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Solar",
+          "kiri": 13,
+          "kanan": 36.9
+        },
+        {
+          "teks": "1.240Liter",
+          "kiri": 13,
+          "kanan": 17.2
+        },
+        {
+          "teks": "3,1%",
+          "kiri": 13,
+          "kanan": 16.5
+        }
+      ],
+      "icons": [
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "op-pill"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-util"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-tunggu"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-stok"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-poc"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic lg cat-solid"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "ttl"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-listrik"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-air"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-gas"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend up"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-solar"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "active"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "circ"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        }
+      ],
+      "iconSizes": [
+        14,
+        20,
+        22
+      ],
+      "effMin": 1.38,
+      "effMax": 1.51,
+      "costText": "Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail",
+      "ringPct": "81%",
+      "anggaranBelum": false,
+      "captionJelas": false,
+      "clipped": [],
+      "hues": [
+        0,
+        30,
+        120,
+        210
+      ],
+      "chipBg": [
+        "rgb(227, 233, 250)",
+        "rgb(253, 236, 228)",
+        "rgb(0, 38, 140)",
+        "rgb(255, 244, 214)",
+        "rgb(228, 242, 233)"
+      ],
+      "iconInk": [
+        "rgb(0, 38, 140)",
+        "rgb(180, 74, 34)",
+        "rgb(233, 180, 76)",
+        "rgb(154, 98, 6)",
+        "rgb(30, 122, 70)"
+      ],
+      "nonToken": [],
+      "kontrasBuruk": [],
+      "offScale": [],
+      "radii": [
+        "16px",
+        "12px",
+        "20px"
+      ],
+      "fontSizes": [
+        12,
+        12.5,
+        15,
+        16,
+        17
+      ],
+      "families": [
+        "Inter",
+        "Space Grotesk"
+      ],
+      "navH": 56,
+      "lastBottom": 891,
+      "uboxW": [
+        78,
+        78,
+        78,
+        78
+      ],
+      "cardPadX": [
+        16,
+        16
+      ]
+    },
+    "management-390": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "left": 14,
+        "right": 376,
+        "h": 46,
+        "w": 362
+      },
+      "fonts": {
+        "sapaan": 16,
+        "sapaanColor": "rgb(20, 33, 61)",
+        "sapaanWeight": "600",
+        "judul": 15,
+        "angkaKpi": 17,
+        "angkaUtil": 17,
+        "angkaCost": 17,
+        "labelMin": 12,
+        "subMin": 12,
+        "angkaUtama": 17,
+        "sapaanIsInk": true
+      },
+      "inkToken": "#14213D",
+      "napasMin": 11.3,
+      "napasSempit": [],
+      "napas": [
+        {
+          "teks": "Utility",
+          "kiri": 12,
+          "kanan": 47.2
+        },
+        {
+          "teks": "5/5",
+          "kiri": 12,
+          "kanan": 47.5
+        },
+        {
+          "teks": "lengkap",
+          "kiri": 12,
+          "kanan": 28.5
+        },
+        {
+          "teks": "Pemakaian",
+          "kiri": 12,
+          "kanan": 18.1
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 63.2
+        },
+        {
+          "teks": "antrean",
+          "kiri": 12,
+          "kanan": 29.5
+        },
+        {
+          "teks": "Stok habis",
+          "kiri": 12,
+          "kanan": 24.1
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 63.2
+        },
+        {
+          "teks": "dari 4",
+          "kiri": 12,
+          "kanan": 40.5
+        },
+        {
+          "teks": "POC",
+          "kiri": 12,
+          "kanan": 50.4
+        },
+        {
+          "teks": "48.250",
+          "kiri": 12,
+          "kanan": 17.6
+        },
+        {
+          "teks": "pcs",
+          "kiri": 12,
+          "kanan": 53.5
+        },
+        {
+          "teks": "Listrik",
+          "kiri": 13,
+          "kanan": 32.9
+        },
+        {
+          "teks": "2.480kWh",
+          "kiri": 13,
+          "kanan": 17.2
+        },
+        {
+          "teks": "W·1.520\nL·960",
+          "kiri": 13,
+          "kanan": 16.2
+        },
+        {
+          "teks": "2,4%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Air PDAM",
+          "kiri": 13,
+          "kanan": 11.3
+        },
+        {
+          "teks": "186m³",
+          "kiri": 13,
+          "kanan": 32.5
+        },
+        {
+          "teks": "1,1%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Gas LPG",
+          "kiri": 13,
+          "kanan": 18.9
+        },
+        {
+          "teks": "200kg",
+          "kiri": 13,
+          "kanan": 32.5
+        },
+        {
+          "teks": "8,7 Mmbtu",
+          "kiri": 13,
+          "kanan": 25.7
+        },
+        {
+          "teks": "4,7%",
+          "kiri": 13,
+          "kanan": 16.5
+        },
+        {
+          "teks": "Solar",
+          "kiri": 13,
+          "kanan": 36.9
+        },
+        {
+          "teks": "1.240Liter",
+          "kiri": 13,
+          "kanan": 17.2
+        },
+        {
+          "teks": "3,1%",
+          "kiri": 13,
+          "kanan": 16.5
+        }
+      ],
+      "icons": [
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "op-pill"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-util"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-tunggu"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-stok"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-poc"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic lg cat-solid"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "ttl"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-listrik"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-air"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-gas"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend up"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-solar"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "active"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "circ"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        }
+      ],
+      "iconSizes": [
+        14,
+        20,
+        22
+      ],
+      "effMin": 1.38,
+      "effMax": 1.51,
+      "costText": "Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail",
+      "ringPct": "81%",
+      "anggaranBelum": false,
+      "captionJelas": false,
+      "clipped": [],
+      "hues": [
+        0,
+        30,
+        120,
+        210
+      ],
+      "chipBg": [
+        "rgb(227, 233, 250)",
+        "rgb(253, 236, 228)",
+        "rgb(0, 38, 140)",
+        "rgb(255, 244, 214)",
+        "rgb(228, 242, 233)"
+      ],
+      "iconInk": [
+        "rgb(0, 38, 140)",
+        "rgb(180, 74, 34)",
+        "rgb(233, 180, 76)",
+        "rgb(154, 98, 6)",
+        "rgb(30, 122, 70)"
+      ],
+      "nonToken": [],
+      "kontrasBuruk": [],
+      "offScale": [],
+      "radii": [
+        "16px",
+        "12px",
+        "20px"
+      ],
+      "fontSizes": [
+        12,
+        12.5,
+        15,
+        16,
+        17
+      ],
+      "families": [
+        "Inter",
+        "Space Grotesk"
+      ],
+      "navH": 56,
+      "lastBottom": 891,
+      "uboxW": [
+        78,
+        78,
+        78,
+        78
+      ],
+      "cardPadX": [
+        16,
+        16
+      ]
+    },
+    "operator-360-light": {
+      "scrollH": 955,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "left": 10,
+        "right": 350,
+        "h": 46,
+        "w": 340
+      },
+      "fonts": {
+        "sapaan": 16,
+        "sapaanColor": "rgb(20, 33, 61)",
+        "sapaanWeight": "600",
+        "judul": 15,
+        "angkaKpi": 17,
+        "angkaUtil": 17,
+        "angkaCost": 17,
+        "labelMin": 12,
+        "subMin": 12,
+        "angkaUtama": 17,
+        "sapaanIsInk": true
+      },
+      "inkToken": "#14213D",
+      "napasMin": 10.8,
+      "napasSempit": [],
+      "napas": [
+        {
+          "teks": "Utility",
+          "kiri": 12,
+          "kanan": 41.7
+        },
+        {
+          "teks": "5/5",
+          "kiri": 12,
+          "kanan": 42
+        },
+        {
+          "teks": "lengkap",
+          "kiri": 12,
+          "kanan": 23
+        },
+        {
+          "teks": "Pemakaian",
+          "kiri": 12,
+          "kanan": 12.6
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 57.7
+        },
+        {
+          "teks": "antrean",
+          "kiri": 12,
+          "kanan": 24
+        },
+        {
+          "teks": "Stok habis",
+          "kiri": 12,
+          "kanan": 18.6
+        },
+        {
+          "teks": "1",
+          "kiri": 12,
+          "kanan": 57.7
+        },
+        {
+          "teks": "dari 4",
+          "kiri": 12,
+          "kanan": 35
+        },
+        {
+          "teks": "POC",
+          "kiri": 12,
+          "kanan": 44.9
+        },
+        {
+          "teks": "48.250",
+          "kiri": 12,
+          "kanan": 12.1
+        },
+        {
+          "teks": "pcs",
+          "kiri": 12,
+          "kanan": 48
+        },
+        {
+          "teks": "Listrik",
+          "kiri": 13,
+          "kanan": 32.4
+        },
+        {
+          "teks": "2.480kWh",
+          "kiri": 13,
+          "kanan": 16.7
+        },
+        {
+          "teks": "W·1.520\nL·960",
+          "kiri": 13,
+          "kanan": 15.7
+        },
+        {
+          "teks": "2,4%",
+          "kiri": 13,
+          "kanan": 16
+        },
+        {
+          "teks": "Air PDAM",
+          "kiri": 13,
+          "kanan": 10.8
+        },
+        {
+          "teks": "186m³",
+          "kiri": 13,
+          "kanan": 32
+        },
+        {
+          "teks": "1,1%",
+          "kiri": 13,
+          "kanan": 16
+        },
+        {
+          "teks": "Gas LPG",
+          "kiri": 13,
+          "kanan": 18.4
+        },
+        {
+          "teks": "200kg",
+          "kiri": 13,
+          "kanan": 32
+        },
+        {
+          "teks": "8,7 Mmbtu",
+          "kiri": 13,
+          "kanan": 25.2
+        },
+        {
+          "teks": "4,7%",
+          "kiri": 13,
+          "kanan": 16
+        },
+        {
+          "teks": "Solar",
+          "kiri": 13,
+          "kanan": 36.4
+        },
+        {
+          "teks": "1.240Liter",
+          "kiri": 13,
+          "kanan": 16.7
+        },
+        {
+          "teks": "3,1%",
+          "kiri": 13,
+          "kanan": 16
+        }
+      ],
+      "icons": [
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "op-pill"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-util"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-tunggu"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-stok"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-poc"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic lg cat-solid"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "ttl"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-listrik"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-air"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-gas"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend up"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-solar"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "active"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "circ"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        }
+      ],
+      "iconSizes": [
+        14,
+        20,
+        22
+      ],
+      "effMin": 1.38,
+      "effMax": 1.51,
+      "costText": "Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail",
+      "ringPct": "81%",
+      "anggaranBelum": false,
+      "captionJelas": false,
+      "clipped": [],
+      "hues": [
+        0,
+        30,
+        120,
+        210
+      ],
+      "chipBg": [
+        "rgb(227, 233, 250)",
+        "rgb(253, 236, 228)",
+        "rgb(0, 38, 140)",
+        "rgb(255, 244, 214)",
+        "rgb(228, 242, 233)"
+      ],
+      "iconInk": [
+        "rgb(0, 38, 140)",
+        "rgb(180, 74, 34)",
+        "rgb(233, 180, 76)",
+        "rgb(154, 98, 6)",
+        "rgb(30, 122, 70)"
+      ],
+      "nonToken": [],
+      "kontrasBuruk": [],
+      "offScale": [],
+      "radii": [
+        "16px",
+        "12px",
+        "20px"
+      ],
+      "fontSizes": [
+        12,
+        12.5,
+        15,
+        16,
+        17
+      ],
+      "families": [
+        "Inter",
+        "Space Grotesk"
+      ],
+      "navH": 56,
+      "lastBottom": 883,
+      "uboxW": [
+        77,
+        77,
+        77,
+        77
+      ],
+      "cardPadX": [
+        16,
+        12
+      ]
+    },
+    "operator-360-dark": {
+      "scrollH": 961,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "left": 10,
+        "right": 350,
+        "h": 46,
+        "w": 340
+      },
+      "fonts": {
+        "sapaan": 16,
+        "sapaanColor": "rgb(232, 238, 247)",
+        "sapaanWeight": "600",
+        "judul": 15,
+        "angkaKpi": 17,
+        "angkaUtil": 17,
+        "angkaCost": 17,
+        "labelMin": 12,
+        "subMin": 12,
+        "angkaUtama": 17,
+        "sapaanIsInk": true
+      },
+      "inkToken": "#E8EEF7",
+      "napasMin": 10.3,
+      "napasSempit": [],
+      "napas": [
+        {
+          "teks": "Utility",
+          "kiri": 13,
+          "kanan": 40.7
+        },
+        {
+          "teks": "5/5",
+          "kiri": 13,
+          "kanan": 41
+        },
+        {
+          "teks": "lengkap",
+          "kiri": 13,
+          "kanan": 22
+        },
+        {
+          "teks": "Pemakaian",
+          "kiri": 13,
+          "kanan": 11.6
+        },
+        {
+          "teks": "1",
+          "kiri": 13,
+          "kanan": 56.7
+        },
+        {
+          "teks": "antrean",
+          "kiri": 13,
+          "kanan": 23
+        },
+        {
+          "teks": "Stok habis",
+          "kiri": 13,
+          "kanan": 17.6
+        },
+        {
+          "teks": "1",
+          "kiri": 13,
+          "kanan": 56.7
+        },
+        {
+          "teks": "dari 4",
+          "kiri": 13,
+          "kanan": 34
+        },
+        {
+          "teks": "POC",
+          "kiri": 13,
+          "kanan": 43.9
+        },
+        {
+          "teks": "48.250",
+          "kiri": 13,
+          "kanan": 11.1
+        },
+        {
+          "teks": "pcs",
+          "kiri": 13,
+          "kanan": 47
+        },
+        {
+          "teks": "Listrik",
+          "kiri": 13,
+          "kanan": 31.9
+        },
+        {
+          "teks": "2.480kWh",
+          "kiri": 13,
+          "kanan": 16.2
+        },
+        {
+          "teks": "W·1.520\nL·960",
+          "kiri": 13,
+          "kanan": 15.2
+        },
+        {
+          "teks": "2,4%",
+          "kiri": 13,
+          "kanan": 15.5
+        },
+        {
+          "teks": "Air PDAM",
+          "kiri": 13,
+          "kanan": 10.3
+        },
+        {
+          "teks": "186m³",
+          "kiri": 13,
+          "kanan": 31.5
+        },
+        {
+          "teks": "1,1%",
+          "kiri": 13,
+          "kanan": 15.5
+        },
+        {
+          "teks": "Gas LPG",
+          "kiri": 13,
+          "kanan": 17.9
+        },
+        {
+          "teks": "200kg",
+          "kiri": 13,
+          "kanan": 31.5
+        },
+        {
+          "teks": "8,7 Mmbtu",
+          "kiri": 13,
+          "kanan": 24.7
+        },
+        {
+          "teks": "4,7%",
+          "kiri": 13,
+          "kanan": 15.5
+        },
+        {
+          "teks": "Solar",
+          "kiri": 13,
+          "kanan": 35.9
+        },
+        {
+          "teks": "1.240Liter",
+          "kiri": 13,
+          "kanan": 16.2
+        },
+        {
+          "teks": "3,1%",
+          "kiri": 13,
+          "kanan": 15.5
+        }
+      ],
+      "icons": [
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "iconbtn"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "op-pill"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-util"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-tunggu"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-stok"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-poc"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic lg cat-solid"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "ttl"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-listrik"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-air"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-gas"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend up"
+        },
+        {
+          "w": 20,
+          "h": 20,
+          "attr": 1.65,
+          "efektif": 1.38,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "kpi-ic  cat-solar"
+        },
+        {
+          "w": 14,
+          "h": 14,
+          "attr": 2.4,
+          "efektif": 1.4,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "utrend down"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "active"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "circ"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        },
+        {
+          "w": 22,
+          "h": 22,
+          "attr": 1.65,
+          "efektif": 1.51,
+          "fill": "none",
+          "cap": "round",
+          "join": "round",
+          "konteks": "bottomnav"
+        }
+      ],
+      "iconSizes": [
+        14,
+        20,
+        22
+      ],
+      "effMin": 1.38,
+      "effMax": 1.51,
+      "costText": "Biaya Sparepart Desember 2026 Disetujui Rp640.000 bulan ini 81% dari permintaan bulan ini disetujui Menunggu Rp150.000 1 permintaan Anggaran bulanan belum diatur. 7 hari terakhir Lihat detail",
+      "ringPct": "81%",
+      "anggaranBelum": false,
+      "captionJelas": false,
+      "clipped": [],
+      "hues": [
+        0,
+        30,
+        120,
+        150,
+        210
+      ],
+      "chipBg": [
+        "rgb(29, 44, 82)",
+        "rgb(61, 33, 23)",
+        "rgb(43, 75, 196)",
+        "rgb(58, 47, 20)",
+        "rgb(18, 53, 39)"
+      ],
+      "iconInk": [
+        "rgb(157, 184, 245)",
+        "rgb(240, 163, 126)",
+        "rgb(233, 180, 76)",
+        "rgb(242, 206, 132)",
+        "rgb(76, 195, 138)"
+      ],
+      "nonToken": [],
+      "kontrasBuruk": [],
+      "offScale": [],
+      "radii": [
+        "16px",
+        "12px",
+        "20px"
+      ],
+      "fontSizes": [
+        12,
+        12.5,
+        15,
+        16,
+        17
+      ],
+      "families": [
+        "Inter",
+        "Space Grotesk"
+      ],
+      "navH": 56,
+      "lastBottom": 889,
+      "uboxW": [
+        77,
+        77,
+        77,
+        77
+      ],
+      "cardPadX": [
+        16,
+        12
+      ]
+    }
+  }
+}

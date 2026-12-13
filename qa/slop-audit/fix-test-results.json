@@ -1,0 +1,117 @@
+[
+  {
+    "n": "login operator",
+    "ok": true,
+    "d": "Selamat sore, QA Operator"
+  },
+  {
+    "n": "login spv",
+    "ok": true,
+    "d": "Selamat sore, QA SPV"
+  },
+  {
+    "n": "login shiftleader",
+    "ok": true,
+    "d": "Selamat sore, QA Shift Leader"
+  },
+  {
+    "n": "login sparepart",
+    "ok": true,
+    "d": "Selamat sore, QA Admin Sparepart"
+  },
+  {
+    "n": "login management",
+    "ok": true,
+    "d": "Selamat sore, QA Management"
+  },
+  {
+    "n": "login administrator",
+    "ok": true,
+    "d": "Selamat sore, QA Administrator"
+  },
+  {
+    "n": "konsumsi listrik terhitung",
+    "ok": true,
+    "d": "Konsumsi310.000 kWhWBP 140.000, LWBP 170.000 kWh, Biaya Rp393.596.400"
+  },
+  {
+    "n": "utility tersimpan",
+    "ok": true,
+    "d": "4 meter tanggal 12 Des 2026 tersimpan. Total biaya Rp398.411.400."
+  },
+  {
+    "n": "console error utility 0",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "POC tersimpan",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Barang Masuk tersembunyi untuk operator",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "pencarian material tampil",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "total nilai terhitung",
+    "ok": true,
+    "d": "Rp300.000"
+  },
+  {
+    "n": "Good Issue terkirim",
+    "ok": true,
+    "d": "Permintaan Bearing QA 6204 sebanyak 2 terkirim, nilai Rp300.000. Menunggu persetujuan Admin Sparepart."
+  },
+  {
+    "n": "API Barang Masuk ditolak non-Admin-Sparepart",
+    "ok": true,
+    "d": "status=403"
+  },
+  {
+    "n": "Barang Masuk tampil untuk Admin Sparepart",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "antrean persetujuan ada",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Barang Masuk tersimpan",
+    "ok": true,
+    "d": "Barang masuk Bearing QA 6204 tersimpan. Stok sekarang 23 Pcs."
+  },
+  {
+    "n": "console error sparepart 0",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "laporan tampil",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "unduh Excel laporan",
+    "ok": true,
+    "d": "laporan-daily-2026-12-12.xlsx"
+  },
+  {
+    "n": "console error management 0",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "management mode pantau utility",
+    "ok": true,
+    "d": "{\"stickyHidden\":true,\"inputDisabled\":true}"
+  }
+]

@@ -1,0 +1,99 @@
+PASS | health v1.0.0 | {"app":"ess-go","status":"ok","version":"v1.0.0"}
+PASS | akun demo ditolak 401 | status 401
+PASS | login administrator (kredensial laporan) | role admin/Administrator
+PASS | awal kosong jujur: utility | len 0
+PASS | awal kosong jujur: poc | len 0
+PASS | awal kosong jujur: materials | len 0
+PASS | awal kosong jujur: issues | len 0
+PASS | config: faktor gas belum ditetapkan
+PASS | meter LPG M3 billing Kg initial null | {"id":2,"name":"LPG Usage","unit":"M3","tariff":19279,"initial":null,"billing_unit":"Kg"}
+PASS | users: hanya administrator, tanpa pass_hash
+PASS | login username tampil
+SHOT 01-login-390
+PASS | UI login -> Beranda
+PASS | Beranda kosong jujur | Selamat pagi  Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini.  Utility hari ini Pemakaian hari ini terhadap batas harian Lihat semua LWBP Belum diisi WBP Belum diisi Air PDAM Belum diisi Gas 
+PASS | kartu Pengelolaan Administrator tampil
+SHOT 02-beranda-kosong-390
+PASS | pengaturan: faktor belum ditetapkan jujur
+SHOT 03-pengaturan-awal-390
+PASS | faktor gas uji tersimpan | Faktor gas tersimpan.
+PASS | state faktor tampil + sumber
+PASS | baseline gas tersimpan | Angka awal meter tersimpan.
+SHOT 04-pengaturan-faktor-390
+PASS | hint gas faktor+harga
+PASS | pratinjau gas 5 m³ -> 10 kg -> Rp192.790 | Pratinjau: Gas LPG · 12 Des 2026 Angka sebelumnya 1.000 m³ Angka saat ini 1.005 m³ Pemakaian 5 m³ Pemakaian (kg) 10 kg Faktor konversi 2 kg/m³ Perkiraan biaya Rp192.790 Status Normal Batas harian Dalam batas · 8%
+SHOT 05-utility-gas-pratinjau-390
+PASS | gas tersimpan + pesan kg/biaya | Angka meter Gas LPG tanggal 12 Des 2026 tersimpan. Pemakaian 5 m³ = 10 kg, biaya Rp192.790.
+PASS | pratinjau BASELINE air | Pratinjau: Air PDAM · 12 Des 2026 Angka sebelumnya 500 m³ Angka saat ini 500 m³ Pemakaian 0 m³ Perkiraan biaya Rp0 Status Baseline Batas harian Baseline, belum dinilai  Ini angka awal (baseline) meter ini, jadi pemakaian
+PASS | baseline air tersimpan | Angka meter Air PDAM tanggal 12 Des 2026 tersimpan. Pemakaian 0 m³, biaya Rp0.
+SHOT 06-utility-390
+PASS | POC tersimpan 100.676 pcs / ton | POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, setara 45,3 ton.
+SHOT 07-poc-390
+PASS | sparepart kosong jujur
+SHOT 08-sparepart-kosong-390
+PASS | unduh template material
+PASS | pratinjau import material
+PASS | import material 2 sukses | Hasil import Material: 2 sukses, 0 dilewati, 0 gagal
+Baris 2
+QA-001 Bearing QA uji
+sukses
+Baris 3
+QA-002 Belt QA uji
+sukses
+SHOT 09-import-material-390
+PASS | import utility 2 sukses | Hasil import Utility: 2 sukses, 0 dilewati, 0 gagal
+Baris 2
+Listrik LWBP 2026-12-11 pemakaian 1.000
+sukses
+Baris 3
+LPG Usage 2026-12-11 pemakaian 0
+sukses
+PASS | import ulang idempoten dilewati | {"dilewati":1,"gagal":0,"kind":"utility","results":[{"row":2,"status":"dilewati","detail":"duplikat meter+tanggal sudah ada (idempoten)"}],"sukses":0}
+PASS | import POC 1 sukses | Hasil import POC: 1 sukses, 0 dilewati, 0 gagal
+Baris 2
+POC 2026-12-11 99.000 pcs
+sukses
+SHOT 10-import-390
+PASS | daftar pengguna administrator
+PASS | buat user Operator | Pengguna operator.qa (Operator) dibuat. Sampaikan kata sandi awal langsung ke pengguna.
+PASS | buat user Admin Sparepart | Pengguna sparepart.qa (Admin Sparepart) dibuat. Sampaikan kata sandi awal langsung ke pengguna.
+PASS | daftar 3 pengguna + peran
+SHOT 11-pengguna-390
+PASS | stok material tampil
+PASS | Good Issue terkirim menunggu | Permintaan Bearing QA uji sebanyak 2 terkirim, nilai Rp100.000. Menunggu persetujuan Admin Sparepart.
+PASS | permintaan sendiri tidak bisa approve UI
+SHOT 12-sparepart-390
+SHOT 13-laporan-390
+PASS | export CSV harian isi gas+biaya | ﻿Laporan Harian ESS 2026-12-12 | Meter;Satuan meter;Pemakaian;Pemakaian (kg);Biaya;Status | PDAM Produksi;M3;0;;Rp0;BASELINE | LPG Usage;M3;5;10;Rp192.790;OK | Solar Usage;Liter;belum diisi;;;BELUM_DIISI | Listrik WBP;Kw
+PASS | export XLSX magic zip + ukuran | 2100 byte
+PASS | export PDF header + isi | 1184 byte
+PASS | export CSV bulanan | ﻿Laporan Bulanan ESS 2026-12 | Meter;Satuan meter;Total pemakaian;Total (kg);Hari tercatat;Biaya;Biaya bulan lalu;Perubahan % | PDAM Produksi;M3;0;;1;Rp0;Rp0; | LPG Usage;M3;5;10;2;Rp192.790;Rp0; | Solar Usag
+PASS | laporan harian UI total tanpa... gas terhitung | Laporan 12 Des 2026 Hasil produksi (POC) 100.676 pcs, 45,3 ton Meter tercatat 2 dari 5 meter Gas LPG pemakaian 5 m³ = 10 kg Rp192.790 Normal Air PDAM pemakaian 0 m³ Rp0 Baseline Total biaya utility Rp192.790
+PASS | dialog koreksi terbuka
+SHOT 14-koreksi-dialog-390
+PASS | koreksi tersimpan | Koreksi Gas LPG tanggal 12 Des 2026 tersimpan.
+PASS | hasil koreksi 6 m³=12 kg=Rp231.348 | {"id":4,"meter_id":2,"name":"LPG Usage","unit":"M3","date":"2026-12-12","previous":1000,"value":1006,"usage":6,"usage_m3":6,"usage_kg":12,"gas_factor_kg_per_m3":2,"cost_status":"ok","cost":231348,"status":"OK","created_b
+PASS | audit koreksi tampil + alasan
+SHOT 15-audit-390
+PASS | audit before/after koreksi
+PASS | audit faktor+import+user tercatat
+PASS | Beranda gas 12 kg tampil | Selamat pagi  Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini.  Utility hari ini Pemakaian hari ini terhadap batas harian Lihat semua LWBP Belum diisi WBP Belum diisi Air PDAM 0 m³ — Angka awal (baseline) Gas LPG
+SHOT 16-beranda-390
+PASS | overflow 390 | {"sw":390,"iw":390}
+PASS | login Admin Sparepart, tanpa kartu admin
+PASS | approve Good Issue + sisa stok 8 | Permintaan Bearing QA uji disetujui. Sisa stok sekarang 8.
+SHOT 17-sparepart-approve-390
+PASS | login Operator tanpa kartu admin
+PASS | Operator diarahkan dari layar admin
+SHOT 18-beranda-operator-390
+PASS | Operator GET users 403 | status 403
+PASS | Operator set faktor 403 | status 403
+PASS | Operator import 403 | status 403
+PASS | desktop sidenav 9 item Administrator | count 9
+SHOT 19-beranda-desktop
+SHOT 20-pengguna-desktop
+SHOT 21-laporan-desktop
+PASS | overflow desktop | {"sw":1280,"iw":1280}
+PASS | console/page/HTTP error 0
+
+TOTAL 61 PASS 61 FAIL 0 consoleErrors 0

@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "name": "login admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "beranda KPI",
+      "ok": true,
+      "detail": "Sabtu, 12 Des 2026||Selamat malam, Administrator||Ini yang terjadi di plant hari ini.||Isian belum lengkap|Utility tercatat hari ini|0/5|Meter belum lengkap|Good Issue menunggu|0|Tidak ada antrean|Mat"
+    },
+    {
+      "name": "beranda tanpa PM/WO",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "beranda biaya sparepart ring",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "utility period tabs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "utility bulan ini data ORS",
+      "ok": true,
+      "detail": "Listrik|30.800 kWh|WBP 4.800 | LWBP 26.000|↓ −63,3% vs bulan lalu|Air PDAM|96,45 m³|↓ −69,8% vs bulan lalu|Gas LPG|2.308,45 kg|100,43 Mmbtu|↓ −64,7% vs bulan lalu|Solar|489,51 Liter|↓ −79,4% vs bulan lalu"
+    },
+    {
+      "name": "notifikasi panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pencarian global",
+      "ok": true,
+      "detail": "BEARING 6005 SKF\nG5100447 · stok 0 PCS"
+    },
+    {
+      "name": "utility form terpadu 5 field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "calc gas langsung",
+      "ok": true,
+      "detail": "Biaya Rp4.058.230 · 9,16 Mmbtu"
+    },
+    {
+      "name": "pratinjau terpadu",
+      "ok": true,
+      "detail": "Pratinjau pemakaian|Gas LPG|Pemakaian 210,5 kg · 9,16 Mmbtu|Rp4.058.230|Normal|Solar|Pemakaian 120 Liter|Rp1.860.000|Normal|Total biaya|Rp5.918.230"
+    },
+    {
+      "name": "simpan terpadu 2 meter",
+      "ok": true,
+      "detail": "2 meter tanggal 11 Des 2026 tersimpan. Total biaya Rp5.918.230."
+    },
+    {
+      "name": "admin tidak lihat barang masuk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laporan 10 Des ORS",
+      "ok": true,
+      "detail": "Laporan 10 Des 2026|Hasil produksi (POC)|82.942 pcs|Meter tercatat|4 dari 5 meter|Air PDAM|pemakaian 10,06 m³|Rp201.200|Normal|Listrik WBP|pemakaian 510 kWh|Rp792.372|Normal|Listrik LWBP|pemakaian 2.590 kWh|Rp2.682.670|N"
+    },
+    {
+      "name": "halaman kalibrasi tanpa overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "halaman pengguna tanpa overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "halaman import tanpa overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "halaman pengaturan tanpa overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "halaman audit tanpa overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "operator tidak lihat barang masuk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sparepart lihat barang masuk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "preview stok masuk",
+      "ok": true,
+      "detail": "Stok menjadi 3 PCS · nilai masuk Rp1.449.000."
+    },
+    {
+      "name": "simpan barang masuk",
+      "ok": true,
+      "detail": "Barang masuk MOTOR CIRCUIT BREAKER GV2ME07 tersimpan. Stok sekarang 3 PCS."
+    },
+    {
+      "name": "sidebar grouping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sidebar collapsed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console/page error 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

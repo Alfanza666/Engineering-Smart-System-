@@ -1,0 +1,28 @@
+# staging a http://127.0.0.1:3341 versi v1.6.0 data /tmp/ess-hana-g1-a-yz3LdS
+PASS G1-5a login sandi awal mengembalikan must_change_password=true — must_change=true
+PASS G1-5b API selain ganti-sandi ditolak 403 sebelum sandi diganti — GET /api/utility -> 403 {"error":"wajib ganti kata sandi awal dulu"}
+PASS G1-5c dialog "Wajib ganti kata sandi" tampil saat login pertama, tombol batal disembunyikan — {"open":true,"text":"Wajib ganti kata sandi\n\nIni login pertama dengan kata sandi awal dari Administrator. Buat kata sandi baru Anda sendiri (minimal 10 karakter) untuk melanjutkan.\n","cancelHidden":true}
+PASS G1-5d dialog tidak bisa dilewati dengan Escape / pindah layar — dlg.open=true
+PASS G1-5e sesudah ganti sandi di UI dialog tutup dan Beranda termuat — {"open":false,"kpi":4}
+PASS G1-1a SERVER POST /api/utility meter 466,3->100 ditolak 4xx — status=400 {"error":"angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter diganti dengan alasan"}
+PASS G1-1b SERVER POST /api/utility/batch meter mundur ditolak 4xx (atomik, tidak ada tersimpan) — status=400 {"code":"UTILITY_DUPLICATE","error":"Tidak ada yang disimpan: angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter digant
+PASS G1-1c SERVER GET /api/utility/preview meter mundur ditolak 4xx — status=400 {"error":"angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter diganti dengan alasan"}
+PASS G1-1d tidak ada reading meter 1 tanggal hari ini yang tersimpan dari percobaan mundur — readings meter1: 2026-12-12=466.3
+PASS G1-1e KLIEN memblokir meter mundur SEBELUM request (0 request /api/utility saat Simpan) — request terkirim: tidak ada; calc="Angka lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan."
+PASS G1-1f KLIEN menampilkan pesan penolakan yang jelas di form — uMsg="Air PDAM lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter; bila meter diganti atau direset, hubungi Administrator." calc="Angka lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan."
+PASS G1-2a SERVER POST /api/poc pcs=-5 ditolak 4xx — status=400 {"error":"hasil produksi harus lebih dari 0 dan wajar"}
+PASS G1-2b IMPORT POC -5 tidak tersimpan (baris gagal/dilewati) — import status=200 {"dilewati":0,"diterima":0,"ditolak":1,"dry_run":false,"duplikat":0,"gagal":1,"kind":"poc","preview":false,"preview_token":"e4b5e7e0bb6a86caa175284ca7faaa48f5c7efd136a70c5998f199ca2a5d7299","results":
+PASS G1-2c KLIEN memblokir POC -5 sebelum request + pesan jelas — request: tidak ada; pMsg="Hasil produksi harus bilangan bulat lebih dari 0 pcs."
+PASS G1-6 sapaan pukul 10.45 WITA adalah "Selamat pagi" — greetTitle="Selamat pagi, Hana"
+# staging b http://127.0.0.1:3342 versi v1.6.0 data /tmp/ess-hana-g1-b-UM574x
+# jadwal bulan lalu diimpor, periode 2026-11 (hari ini 2026-12-13)
+PASS G1-3a angka lonceng = jumlah ITEM terlambat (2), bukan jumlah grup (1/0) — {"bell":"2","bellHidden":false,"alertHidden":false,"alertText":"QA-CAL-001 kalibrasi terlambat 13 hari\nTimbangan QA Satu, periode November 2026, jatuh tempo 30 Nov 2026\nQA-CAL-002 kalibrasi terlambat 13 hari\nTimer QA Dua, periode November 2026, jatuh tempo 30 Nov 2026"}
+PASS G1-3b Beranda menampilkan peringatan kalibrasi "Terlambat" untuk jadwal bulan lalu — alertCard.hidden=false teks="QA-CAL-001 kalibrasi terlambat 13 hari | Timbangan QA Satu, periode November 2026, jatuh tempo 30 Nov 2026 | QA-CAL-002 kalibrasi terlambat 13 hari | Timer QA Dua, periode November 2026, jatuh tempo 3"
+PASS G1-3c halaman Peringatan menyebut Terlambat + kedua kode alat bulan lalu — teks="QA-CAL-001 kalibrasi terlambat 13 hari | Timbangan QA Satu, periode November 2026, jatuh tempo 30 Nov 2026 | QA-CAL-002 kalibrasi terlambat 13 hari | Timer QA Dua, periode November 2026, jatuh tempo 30 Nov 2026"
+PASS G1-3d layar Kalibrasi menandai jadwal bulan lalu sebagai Terlambat (bukan "This Month") — teks="QA-CAL-001, Timbangan QA Satu | Periode November 2026, Produksi | Terlambat 13 hari | QA-CAL-002, Timer QA Dua | Periode November 2026, Produksi | Terlambat 13 hari"
+# staging c http://127.0.0.1:3343 versi v1.6.0 data /tmp/ess-hana-g1-c-KHVqTS
+# data terakhir 2026-12-10 hari ini 2026-12-13 (berhenti 3 hari)
+PASS G1-4a BERANDA menampilkan kartu Peringatan saat data berhenti >1 hari — alertCard.hidden=false bell=5
+PASS G1-4b peringatan Beranda menyebut data belum/terakhir diisi (bukan diam) — teks="Air PDAM data terlambat diisi | Data terakhir 10 Des 2026 (3 hari lalu), belum diisi | Gas LPG data terlambat diisi | Data terakhir 10 Des 2026 (3 hari lalu), belum diisi | Solar data terlambat diisi | Data terakhir 10 Des 2026 (3 hari lalu), belum d"
+
+=== HANA GERBANG 1: 21/21 PASS, 0 FAIL — SEMUA LULUS (tetap perlu tinjauan screenshot Hana) ===

@@ -1,0 +1,302 @@
+{
+  "version": "v1.7.1",
+  "date": "2026-12-13",
+  "pass": 49,
+  "total": 49,
+  "results": [
+    {
+      "id": "V-1",
+      "n": "health versi v1.7.1",
+      "ok": true,
+      "d": "{\"app\":\"ess-go\",\"status\":\"ok\",\"version\":\"v1.7.1\"}"
+    },
+    {
+      "id": "Q-1",
+      "n": "badge lonceng = chip item = /api/notifications count (operator)",
+      "ok": true,
+      "d": "bell=9 chip=9 item notif=9 kinds=kalibrasi_terlambat,kalibrasi_terlambat,kalibrasi_jatuh_tempo,input_terlambat,input_terlambat,input_terlambat,persetujuan,stok_habis,stok_menipis"
+    },
+    {
+      "id": "Q-2",
+      "n": "antrean maks 4 baris grup di bawah sapaan, sebelum KPI",
+      "ok": true,
+      "d": "{\"greetBottom\":111.59375,\"alertTop\":119.59375,\"alertBottom\":517.03125,\"kpiTop\":525.03125} rows=5"
+    },
+    {
+      "id": "Q-3",
+      "n": "antrean memuat kalibrasi terlambat + input terlambat (operator, Gerbang 1)",
+      "ok": true,
+      "d": "3 input terlambat diisi | Gas LPG, Solar, POC · terakhir lengkap 11 Des | Terlambat | 2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat | 1 permintaan Anda menunggu persetujuan | Rp20.000 · tertua 13 Des · Gudang 4000 | Menunggu | 1 material stok habis | Perlu b"
+    },
+    {
+      "id": "Q-4",
+      "n": "panel lonceng kepala \"{N} item menunggu tindakan\" + Lihat semua perhatian",
+      "ok": true,
+      "d": "Perlu perhatian |  | 9 item menunggu tindakan |  | 3 input terlambat diisi | Gas LPG, Solar, POC · terakhir lengkap 11 Des | Terlambat | 2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat | 1 permintaan Anda menun"
+    },
+    {
+      "id": "Q-5",
+      "n": "halaman Perlu perhatian semua grup (>= baris Beranda)",
+      "ok": true,
+      "d": "rows=6"
+    },
+    {
+      "id": "T-1",
+      "n": "tile utility 390: 2 kolom (bukan 4 sebaris), satuan utuh, tren maks 2 baris",
+      "ok": true,
+      "d": "[{\"w\":166,\"big\":\"2.000 kWh\",\"bigH\":20.796875,\"trendH\":34.375,\"trendLH\":16.2,\"trend\":\"Sama 0,0% vs kemarin (12 Des)\"},{\"w\":166,\"big\":\"9 m³\",\"bigH\":20.796875,\"trendH\":34.375,\"trendLH\":16.2,\"trend\":\"Naik 8,4% vs kemarin (12 Des)\"},{\"w\":166,\"big\":\"—\",\"bigH\":20.796875,\"trendH\":0,\"trendLH\":16.2,\"trend\":\"\"},{\"w\":166,\"big\":\"—\",\"bigH\":20.796875,\"trendH\":0,\"trendLH\":16.2,\"trend\":\"\"}]"
+    },
+    {
+      "id": "T-2",
+      "n": "tren kata arah + basis terlihat",
+      "ok": true,
+      "d": "Sama 0,0% vs kemarin (12 Des) ;; Naik 8,4% vs kemarin (12 Des) ;;  ;; "
+    },
+    {
+      "id": "G-1",
+      "n": "donut basis permintaan + bulan + catatan bukan anggaran",
+      "ok": true,
+      "d": "Disetujui | Rp10.000 | Desember 2026 | 33% | Menunggu | Rp20.000 | 1 permintaan |  | dari permintaan bulan ini disetujui (Desember 2026) |  | Disetujui | Menunggu |  | Anggaran bulanan belum diatur. Persen di ring adalah bagian permintaan Desember 2026 yang sudah disetujui, bukan pemakaian anggaran."
+    },
+    {
+      "id": "H1-terang-320",
+      "n": "overflow horizontal 0 di 16 rute + 404 @320 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "H1-terang-390",
+      "n": "overflow horizontal 0 di 16 rute + 404 @390 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "L3-nav-terang",
+      "n": "label Input utuh di dalam nav + padding bawah >= nav",
+      "ok": true,
+      "d": "{\"navTop\":780,\"navH\":64,\"labelBottom\":840,\"vh\":844,\"padBottom\":80}"
+    },
+    {
+      "id": "H1-terang-540",
+      "n": "overflow horizontal 0 di 16 rute + 404 @540 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "H1-terang-1280",
+      "n": "overflow horizontal 0 di 16 rute + 404 @1280 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "H1-gelap-320",
+      "n": "overflow horizontal 0 di 16 rute + 404 @320 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "H1-gelap-390",
+      "n": "overflow horizontal 0 di 16 rute + 404 @390 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "L3-nav-gelap",
+      "n": "label Input utuh di dalam nav + padding bawah >= nav",
+      "ok": true,
+      "d": "{\"navTop\":780,\"navH\":64,\"labelBottom\":840,\"vh\":844,\"padBottom\":80}"
+    },
+    {
+      "id": "H1-gelap-540",
+      "n": "overflow horizontal 0 di 16 rute + 404 @540 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "H1-gelap-1280",
+      "n": "overflow horizontal 0 di 16 rute + 404 @1280 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "M4-ORING",
+      "n": "combo menemukan O-RING untuk \"ORING\" + chip Stok habis",
+      "ok": true,
+      "d": "O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000"
+    },
+    {
+      "id": "M4-O-RING",
+      "n": "combo menemukan O-RING untuk \"O-RING\" + chip Stok habis",
+      "ok": true,
+      "d": "O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000"
+    },
+    {
+      "id": "M4-o ring",
+      "n": "combo menemukan O-RING untuk \"o ring\" + chip Stok habis",
+      "ok": true,
+      "d": "O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000"
+    },
+    {
+      "id": "M4-GK230077",
+      "n": "combo menemukan O-RING untuk \"GK230077\" + chip Stok habis",
+      "ok": true,
+      "d": "O-RING VITON | GK230077 | Stok habis — tersedia 0 pcs | Rp5.000"
+    },
+    {
+      "id": "M4-stok0",
+      "n": "pilih stok 0 -> kotak peringatan + jalan keluar",
+      "ok": true,
+      "d": "{\"warn\":\"Stok habis — tersedia 0 pcs\\nPermintaan tetap bisa diajukan dengan alasan persetujuan khusus, tetapi stok tidak ada sampai barang masuk dicatat.\\nLihat stok material lain\",\"warnHidden\":false,\"reason\":\"\"}"
+    },
+    {
+      "id": "M4-kirim",
+      "n": "kirim nonaktif beralasan tertulis + tautan isi alasan",
+      "ok": true,
+      "d": "{\"disabled\":true,\"reason\":\"Kirim permintaan nonaktif: jumlah melebihi stok tersedia. Isi alasan persetujuan khusus (minimal 10 karakter) untuk mengaktifkan.\"}"
+    },
+    {
+      "id": "M4-kosong",
+      "n": "empty kata kunci menyebut q + Hapus pencarian",
+      "ok": true,
+      "d": "Tidak ada hasil untuk 'zzzqqq'\nPeriksa ejaan kode atau nama material. Tanda hubung tidak perlu diketik, contoh: ORING.\nHapus pencarian"
+    },
+    {
+      "id": "M4-hapus",
+      "n": "Hapus pencarian kembalikan daftar + fokus",
+      "ok": true,
+      "d": "{\"q\":\"\",\"focus\":\"stockSearch\",\"rows\":5}"
+    },
+    {
+      "id": "M4-filter",
+      "n": "filter habis hanya stok habis + URL filter=habis",
+      "ok": true,
+      "d": "O-RING VITON\nGK230077 · Gudang 4000 · tersedia 0 pcs\n0 pcs\nRp5.000\nStok habis http://127.0.0.1:3361/#sparepart?filter=habis"
+    },
+    {
+      "id": "L2-1",
+      "n": "L2 Thermometer tampil Termometer, cari ejaan asli ketemu",
+      "ok": true,
+      "d": "Termometer Digital\nQA-THERMO · Gudang 4000 · tersedia 10 pcs\n10 pcs\nRp75.000"
+    },
+    {
+      "id": "L2-2",
+      "n": "data induk tidak berubah (Thermometer Digital)",
+      "ok": true,
+      "d": "Thermometer Digital"
+    },
+    {
+      "id": "M4-riwayat",
+      "n": "riwayat bertanggal + Menunggu persetujuan/Disetujui + tanpa ORS",
+      "ok": true,
+      "d": "Filter QA | 13 Des 2026 · 2 pcs, Ganti filter line, WO-QA-1 | Diminta 920101 | Rp20.000 | Menunggu persetujuan | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan | Filter QA | 12 Des 2026 · 1 pcs, Filter cadangan, WO-QA-2 | Diminta 920101, disetujui 920102 | Rp10.000 | Disetujui"
+    },
+    {
+      "id": "M4-riwayat-filter",
+      "n": "filter menunggu + URL status=menunggu",
+      "ok": true,
+      "d": "Filter QA | 13 Des 2026 · 2 pcs, Ganti filter line, WO-QA-1 | Diminta 920101 | Rp20.000 | Menunggu persetujuan | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan"
+    },
+    {
+      "id": "L3-404",
+      "n": "404 hash dipertahankan + disebut + nol aria-current",
+      "ok": true,
+      "d": "{\"hash\":\"#tidak-ada-rute-ini\",\"msg\":\"Alamat '#tidak-ada-rute-ini' tidak ada di ESS. Periksa tautannya, atau kembali ke Beranda.\",\"current\":0,\"visible\":true}"
+    },
+    {
+      "id": "L3-url",
+      "n": "periode di URL bertahan Back/Forward/refresh",
+      "ok": true,
+      "d": "{\"urlBulan\":\"http://127.0.0.1:3361/#beranda?periode=bulan\",\"backState\":{\"hash\":\"#beranda\",\"pressed\":\"today\"},\"fwdState\":\"month\",\"refreshState\":{\"hash\":\"#beranda?periode=bulan\",\"pressed\":\"month\"}}"
+    },
+    {
+      "id": "L3-nav-aktif",
+      "n": "nav aktif tepat satu (bottom+sidebar) di 16 rute",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "P-1",
+      "n": "Management Pemakaian: kartu terkunci + jalan keluar, tab Input Stok sembunyi",
+      "ok": true,
+      "d": "{\"locked\":true,\"form\":true,\"subnavInput\":true}"
+    },
+    {
+      "id": "P-2",
+      "n": "Management Input Utility: kartu terkunci, bukan form mati",
+      "ok": true,
+      "d": "{\"locked\":true,\"form\":true}"
+    },
+    {
+      "id": "P-3",
+      "n": "rute sistem non-admin -> Beranda + pesan khusus Administrator",
+      "ok": true,
+      "d": "{\"hash\":\"#beranda\",\"msg\":\"Layar itu khusus Administrator.\"}"
+    },
+    {
+      "id": "P-4",
+      "n": "Input cepat Admin Sparepart: Barang masuk + menunggu + penyesuaian",
+      "ok": true,
+      "d": "Input cepat | Tutup | Barang masuk | Tambah stok Gudang 4000 | Pemakaian menunggu persetujuan | 1 permintaan menunggu | Pemakaian sparepart | Permintaan Gudang 4000 | Penyesuaian stok | Samakan stok dengan hasil opname"
+    },
+    {
+      "id": "P-5",
+      "n": "sheet tutup -> aria-expanded false",
+      "ok": true,
+      "d": "false"
+    },
+    {
+      "id": "L3-splash",
+      "n": "splash berakhir ketukan pertama",
+      "ok": true,
+      "d": "{\"ada\":true,\"cls\":\"\"}"
+    },
+    {
+      "id": "L3-login-nav",
+      "n": "login tanpa bottom nav tampil/fokus",
+      "ok": true,
+      "d": "{\"display\":\"none\",\"focusable\":0}"
+    },
+    {
+      "id": "K-1",
+      "n": "keyboard Tab login berurutan tanpa nav",
+      "ok": true,
+      "d": "pass > eyeBtn > loginBtn > forgotBtn > (function(){\n  var s > username > pass > eyeBtn"
+    },
+    {
+      "id": "K-2",
+      "n": "keyboard Tab form utility bergerak maju",
+      "ok": true,
+      "d": "BUTTON > utime > BUTTON > u_2 > u_3 > resetUBtn > saveUBtn > previewBtn > BUTTON > BUTTON"
+    },
+    {
+      "id": "L1-1",
+      "n": "0 istilah terlarang tampil di 16 rute",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "L1-2",
+      "n": "ekspor harian nama/satuan/status tampil (Air PDAM, MMBtu, tanpa BELUM_DIISI/Mmbtu)",
+      "ok": true,
+      "d": "Laporan Harian ESS 2026-12-13 | Meter;Satuan;Pemakaian;Pemakaian (kg);Pemakaian (MMBtu);Biaya;Status | Air PDAM;m³;9;;;Rp180.000;Normal | Gas LPG;kg;Belum diisi;;;;Belum diisi | Solar;Liter;Belum diisi;;;;Belum diisi | Listrik WBP;kWh;1.000;;;Rp1.553.670;Perlu dicek | Listrik LWBP;kWh;1.000;;;Rp1.035.780;Perlu "
+    },
+    {
+      "id": "C-terang",
+      "n": "kontras teks terender >= 4,5 (terang)",
+      "ok": true,
+      "d": "#greetTitle=11.60 .alertrow b=15.97 .alertrow .meta=5.98 .kpi .l:tidak ada .sub=5.98 #bottomNav button=12.68"
+    },
+    {
+      "id": "C-gelap",
+      "n": "kontras teks terender >= 4,5 (gelap)",
+      "ok": true,
+      "d": "#greetTitle=9.46 .alertrow b=14.60 .alertrow .meta=8.45 .kpi .l:tidak ada .sub=8.45 #bottomNav button=8.60"
+    },
+    {
+      "id": "B-1",
+      "n": "logo sidebar terang/gelap sama lebar (selisih <=4px)",
+      "ok": true,
+      "d": "{\"terang\":[168],\"gelap\":[168]}"
+    }
+  ]
+}

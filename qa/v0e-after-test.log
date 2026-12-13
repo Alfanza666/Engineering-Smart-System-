@@ -1,0 +1,71 @@
+PASS | B-10/S-13 | {"email":"","pass":"","hint":false,"title":"ESS — Plant Banjarmasin"}
+PASS | S-22 | ESS — Plant Banjarmasin
+PASS | B-20a | Email dan kata sandi wajib diisi.
+PASS | B-20b | login email huruf besar diterima
+PASS | B-15a | Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | Belum diisi | WBP | Belum diisi | Air PDAM | Belum diisi | Gas LPG | Belum diisi | Biaya sparepart | Semua permintaan Good Issue tercatat
+PASS | B-33/S-04 | queue/chart kosong disembunyikan
+PASS | S-01 | tanpa ellipsis, Belum diisi
+PASS | B-29/S-11 | Beranda,Utility,POC,Sparepart,Laporan
+PASS | B-01 | Pratinjau: Air PDAM · 12 Des 2026Angka sebelumnya20.885,33 m³Angka saat ini20.985,33 m³Pemakaian100 m³Perkiraan biayaRp2.000.000StatusNormalBatas harianDalam batas · 50%
+PASS | B-01b | Angka meter Air PDAM tanggal 12 Des 2026 tersimpan. Pemakaian 100 m³, biaya Rp2.000.000.
+PASS | B-04a | Tanggal tidak boleh melebihi hari ini.
+PASS | B-20c | Angka meter tidak boleh negatif.
+PASS | B-34 | Data tanggal itu sudah ada untuk meter ini.
+PASS | B-03 | [["2026-12-11",1000,100],["2026-12-12",1100,30]]
+PASS | B-15b | Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | 3.000 kWh | ↑ +50% kemarin | WBP | 1.000 kWh | — | Air PDAM | 100 m³ | — | Gas LPG | 30 kg | ↓ −70% kemarin | Biaya sparepart | Semua per
+PASS | B-16/S-01b | overflow=0
+PASS | B-23 | nilai LWBP langsung benar (tanpa count-up): Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | 3.000 kWh | ↑ +50% kemarin | WBP | 1.
+PASS | B-24a | tren vs kemarin berlabel
+PASS | B-07a | Hasil produksi harus bilangan bulat lebih dari 0 pcs.
+PASS | B-07b/S-15 | Isian harian | POC | Hasil produksi harian dalam pcs. | Hasil produksi hari ini | 100.676 pcs | Dibanding 12 Des | Belum ada pembanding | Biaya per 1.000 pcs | Rp102.700 | Tanggal | Hasil produksi (pcs) | Berat per pcs (kg, opsional) |  | Simpan POC | POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, 
+PASS | B-19a | form POC dibersihkan
+PASS | B-05 qty=0 | Jumlah harus lebih dari 0.
+PASS | B-05 qty=1,5 | Jumlah untuk satuan Pcs harus bilangan bulat.
+PASS | B-05 qty=999 | Jumlah melebihi stok tersedia 20 Pcs (stok 20, sudah dipesan 0).
+PASS | B-05 qty=-5 | Jumlah harus lebih dari 0.
+PASS | B-06 | issue baru=1 dari 5x Enter
+PASS | B-19b | form issue dibersihkan
+PASS | B-09/B-21a | overflow=0 operator tanpa tombol Setujui; Bearing SLS, 2 Pcs | XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX | Rp300.000 | Gudang 4000 | Perminta
+PASS | B-35 | satuan antrean dari material
+PASS | B-17/S-05 | Tanggal|Biaya utility|POC (pcs)
+PASS | B-17csv | laporan-utility-2026-12-12.csv BOM=true
+PASS | B-25 | meter belum lengkap: PDAM Produksi, LPG Usage, Solar Usage, Listrik WBP, Listrik LWBP. POC belum diisi.
+PASS | B-19c | Back kembali ke Utility
+PASS | B-19d | hash manual mengganti layar
+PASS | B-19e | draft pulih setelah refresh: draft alasan uji
+PASS | B-26a | form login sesudah logout pass kosong=true
+PASS | B-14 | {"msg":"Permintaan Bearing SLS disetujui. Sisa stok sekarang 18.","visible":"flex","scroll":401} scrollBefore=300
+PASS | approve stok | stok Bearing=18
+PASS | B-02 tolak | Permintaan Belt Gear ditolak.
+PASS | B-21b | Filter 5 micron | 1 Pcs · permintaan sendiri · WO-SELF | oleh sparepart@ess.demo | Rp75.000 | Menunggu | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan | Belt Gear | 1 Pcs · akan ditolak · WO-REJ | oleh operator@ess.demo · diproses sparepart@ess.demo | Rp250.000 | Ditolak | Bearing SLS
+PASS | B-27 | {"error":"jumlah melebihi stok tersedia 14 Pcs (stok 15, sudah dipesan 1)"}
+PASS | B-22/S-03 | {"main":960,"overflow":0}
+PASS | B-26 | {"msg":"Sesi berakhir. Silakan masuk lagi.","logged":false,"tok":null}
+PASS | B-13a DELETE utility | status=405 {"error":"metode tidak diizinkan"}
+PASS | B-13b GET approve | status=405 {"error":"metode tidak diizinkan"}
+PASS | B-13c PATCH poc | status=405 {"error":"metode tidak diizinkan"}
+PASS | B-13d JSON rusak | status=400 {"error":"isi permintaan tidak valid"}
+PASS | B-04b tanggal invalid | status=400 {"error":"tanggal tidak valid, gunakan format tanggal yang benar"}
+PASS | B-04c tanggal kosong | status=400 {"error":"tanggal tidak valid, gunakan format tanggal yang benar"}
+PASS | B-04d POC masa depan | status=400 {"error":"tanggal tidak boleh melebihi hari ini"}
+PASS | B-04e laporan masa depan | status=400 {"error":"tanggal tidak boleh melebihi hari ini"}
+PASS | B-04f laporan xyz | status=400 {"error":"tanggal tidak valid, gunakan format tanggal yang benar"}
+PASS | B-05 qty -5 | status=400 {"error":"jumlah harus lebih dari 0"}
+PASS | B-05 qty 1e9 | status=400 {"error":"jumlah harus lebih dari 0"}
+PASS | B-05 qty pecahan | status=400 {"error":"jumlah untuk satuan Pcs harus bilangan bulat"}
+PASS | B-07 pcs -500 | status=400 {"error":"hasil produksi harus lebih dari 0 dan wajar"}
+PASS | B-07 weight -2 | status=400 {"error":"berat per pcs harus lebih dari 0 dan wajar"}
+PASS | B-07 pcs desimal | status=400 {"error":"isi permintaan tidak valid"}
+PASS | B-08 value 1e308 | status=400 {"error":"angka meter terlalu besar, periksa lagi angkanya"}
+PASS | B-08 Solar 999999 | status=400 {"error":"angka meter lebih besar dari data tanggal sesudahnya, periksa lagi tanggal dan angkanya"}
+PASS | B-20 preview abc | status=400 {"error":"angka meter tidak valid"}
+PASS | B-02 reject 404 lama | status=404 {"error":"permintaan tidak ditemukan"}
+PASS | B-18 | Rp15,43 M
+PASS | B-17b |  |             Biaya sparepartSemua permintaan Good Issue tercatat |             Menunggu persetujuanRp75.000 (1 permintaan)DisetujuiRp300.000 |           
+PASS | B-28 | kotak cari riwayat ada; batas 20/baris + tombol lebih banyak
+PASS | B-30 | favicon=200 cc=no-cache
+PASS | B-31 | 
+PASS | B-10b | token sesudah logout status=401
+PASS | B-10c | login benar sesudah 6x salah status=429
+PASS | console | 0 console/page error
+TOTAL 70 PASS 70 FAIL 0

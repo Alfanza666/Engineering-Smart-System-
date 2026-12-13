@@ -1,0 +1,92 @@
+{
+  "base": "http://127.0.0.1:3210",
+  "results": [
+    {
+      "name": "login tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "beranda aktif setelah login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bottom nav 5 item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layar utility saja aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "info tarif terpisah",
+      "ok": true,
+      "detail": "Satuan m³ · tarif Rp20.000/m³"
+    },
+    {
+      "name": "label tanggal Indonesia",
+      "ok": true,
+      "detail": "Dipilih: 10 Des 2026"
+    },
+    {
+      "name": "pratinjau 100 m3 Rp2.000.000",
+      "ok": true,
+      "detail": "Pratinjau: PDAM Produksi · 10 Des 2026 | Reading sebelumnya | 20.885,33 m³ | Reading saat ini | 20.985,33 m³ | Pemakaian | 100 m³ | Perkiraan biaya | Rp2.000.000 | Status | OK"
+    },
+    {
+      "name": "utility tersimpan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "POC tersimpan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Good Issue PENDING",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "badge antrean di nav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laporan total Rp2.000.000",
+      "ok": true,
+      "detail": "Laporan 10 Des 2026 | Hasil produksi (POC) | 100.676 pcs | Total biaya utility | Rp2.000.000 | PDAM Produksi | pemakaian 100 m³ | Rp2.000.000 | OK"
+    },
+    {
+      "name": "tombol Setujui tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve berhasil stok 18",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS disetujui. Sisa stok sekarang 18."
+    },
+    {
+      "name": "sidebar desktop tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa shift 0 di HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa JSON pre",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pass": 17,
+  "total": 17
+}

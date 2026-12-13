@@ -1,0 +1,577 @@
+{
+  "results": [
+    {
+      "name": "FB-00 login API Administrator staging",
+      "ok": true,
+      "detail": "role=admin"
+    },
+    {
+      "name": "FB-01 akun+login NIK role operator",
+      "ok": true,
+      "detail": "nik=900001 role_api=operator nama=QA Operator"
+    },
+    {
+      "name": "FB-01b label role operator benar",
+      "ok": true,
+      "detail": "role_label=Operator"
+    },
+    {
+      "name": "FB-01 akun+login NIK role spv",
+      "ok": true,
+      "detail": "nik=900002 role_api=spv nama=QA SPV"
+    },
+    {
+      "name": "FB-01b label role spv benar",
+      "ok": true,
+      "detail": "role_label=SPV"
+    },
+    {
+      "name": "FB-01 akun+login NIK role shift-leader",
+      "ok": true,
+      "detail": "nik=900003 role_api=shiftleader nama=QA Shift Leader"
+    },
+    {
+      "name": "FB-01b label role shift-leader benar",
+      "ok": true,
+      "detail": "role_label=Shift Leader"
+    },
+    {
+      "name": "FB-01 akun+login NIK role admin-sparepart",
+      "ok": true,
+      "detail": "nik=900004 role_api=sparepart nama=QA Admin Sparepart"
+    },
+    {
+      "name": "FB-01b label role admin-sparepart benar",
+      "ok": true,
+      "detail": "role_label=Admin Sparepart"
+    },
+    {
+      "name": "FB-01 akun+login NIK role management",
+      "ok": true,
+      "detail": "nik=900005 role_api=management nama=QA Management"
+    },
+    {
+      "name": "FB-01b label role management benar",
+      "ok": true,
+      "detail": "role_label=Management / Dept Head"
+    },
+    {
+      "name": "FB-01 akun+login NIK role administrator",
+      "ok": true,
+      "detail": "nik=900006 role_api=admin nama=QA Administrator"
+    },
+    {
+      "name": "FB-01b label role administrator benar",
+      "ok": true,
+      "detail": "role_label=Administrator"
+    },
+    {
+      "name": "FB-02 seed material uji via import",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "FB-03 seed utility gas 3 hari",
+      "ok": true,
+      "detail": "tersimpan=3"
+    },
+    {
+      "name": "FB-04 API stock-in operator = 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04 API stock-in spv = 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04 API stock-in shift-leader = 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04 API stock-in admin-sparepart = 201",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "FB-04 API stock-in management = 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04 API stock-in administrator = 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna operator 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna spv 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna shift-leader 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna admin-sparepart 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna management 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "FB-04b API daftar pengguna administrator boleh",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "FB-05 UI login NIK operator 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil operator (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil operator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal operator 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil operator desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05 UI login NIK spv 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil spv (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil spv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal spv 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil spv desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05 UI login NIK shift-leader 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil shift-leader (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil shift-leader",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal shift-leader 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil shift-leader desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05 UI login NIK admin-sparepart 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil admin-sparepart (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil admin-sparepart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal admin-sparepart 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil admin-sparepart desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05 UI login NIK management 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil management (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil management",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal management 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil management desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05 UI login NIK administrator 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05b nama tampil administrator (390px, tanpa buka profil)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05c label role tampil administrator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05d tanpa overflow horizontal administrator 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-05e nama tampil administrator desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-06 bottom nav tampil 390px",
+      "ok": true,
+      "detail": "Beranda | Utility |  | Sparepart | More"
+    },
+    {
+      "name": "FB-06b tombol tengah membuka quick action (Input Utility + Input Penggunaan Sparepart)",
+      "ok": true,
+      "detail": "tengah=\"\" utility=true sparepart=true"
+    },
+    {
+      "name": "FB-06c quick action Input Utility membuka form utility",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-07 seksi utility bernomor (>=3)",
+      "ok": true,
+      "detail": "terdeteksi=4"
+    },
+    {
+      "name": "FB-07b badge kelengkapan utility",
+      "ok": true,
+      "detail": "cari pola n/n atau \"lengkap\""
+    },
+    {
+      "name": "FB-07c panel konsumsi/biaya tampil setelah isi",
+      "ok": true,
+      "detail": "field terisi=5"
+    },
+    {
+      "name": "FB-07d badge berubah setelah isi (lengkap/n-n)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-07e tombol Simpan semua ada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-07f simpan semua tersimpan di API",
+      "ok": true,
+      "detail": "tanggal=2026-12-09 terisi=5 tersimpan=5"
+    },
+    {
+      "name": "FB-08 tombol More ada di nav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-08b sheet All modules / Semua modul",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-08c menu belum ada diburamkan/digembok",
+      "ok": true,
+      "detail": "item terkunci=10 blur/redup=true tanda=true"
+    },
+    {
+      "name": "FB-08d menu terkunci tidak bisa dibuka",
+      "ok": true,
+      "detail": "hash tetap #beranda"
+    },
+    {
+      "name": "FB-09 Input Barang Masuk TIDAK tampil untuk operator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-09b material searchable (input ketik kode/nama)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-09c ketik kode memfilter material",
+      "ok": true,
+      "detail": "fragmen=QA-BRG-001 cocok=1/3"
+    },
+    {
+      "name": "FB-09d ketik nama memfilter material",
+      "ok": true,
+      "detail": "fragmen=Bearing"
+    },
+    {
+      "name": "FB-09e material terpilih dari hasil filter",
+      "ok": true,
+      "detail": "QA-BRG-001"
+    },
+    {
+      "name": "FB-09f satuan tampil & terkunci mengikuti material (Pcs)",
+      "ok": true,
+      "detail": "[{\"tag\":\"INPUT\",\"readonly\":true,\"disabled\":false,\"id\":\"matUnit\"}]"
+    },
+    {
+      "name": "FB-09g total otomatis qty x harga tampil sebelum kirim",
+      "ok": true,
+      "detail": "harap Rp300.000 (2 x Rp150.000)"
+    },
+    {
+      "name": "FB-10 chart tampil di beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-10b label nilai chart terlihat (>=2, bukan hanya hari ini)",
+      "ok": true,
+      "detail": "label Rp=10 <title>=7"
+    },
+    {
+      "name": "FB-10c tooltip chart tampil saat hover/tap berisi tanggal+nilai",
+      "ok": true,
+      "detail": "6 Des 2026: Rp0"
+    },
+    {
+      "name": "FB-11 Input Barang Masuk tampil untuk admin-sparepart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-11 Input Barang Masuk TIDAK tampil untuk administrator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-12 buat akun mudah ditemukan dari nav mobile (<=3 ketuk)",
+      "ok": true,
+      "detail": "ketuk=2"
+    },
+    {
+      "name": "FB-12b field akun berlabel NIK",
+      "ok": true,
+      "detail": "label saat ini: NIK"
+    },
+    {
+      "name": "FB-12c pilihan role lengkap 6",
+      "ok": true,
+      "detail": "opsi=Operator, Shift Leader, SPV, Admin Sparepart, Management / Dept Head, Administrator"
+    },
+    {
+      "name": "FB-12d akun baru bisa login NIK",
+      "ok": true,
+      "detail": "nik=90019034"
+    },
+    {
+      "name": "FB-12e nama akun baru tampil setelah login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FB-12f NIK duplikat ditolak 409",
+      "ok": true,
+      "detail": "status=409"
+    },
+    {
+      "name": "FB-13 berdampingan referensi beranda vs hasil",
+      "ok": true,
+      "detail": "side-by-side-beranda-390.png"
+    },
+    {
+      "name": "FB-13b berdampingan gambar 3 vs form utility",
+      "ok": true,
+      "detail": "side-by-side-utility-390.png"
+    },
+    {
+      "name": "FB-14 console/page error 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "evidence": {
+    "base": "http://127.0.0.1:3327",
+    "roles": {
+      "operator": {
+        "nik": "900001",
+        "acceptedRole": "operator",
+        "apiRole": "operator",
+        "apiName": "QA Operator"
+      },
+      "spv": {
+        "nik": "900002",
+        "acceptedRole": "spv",
+        "apiRole": "spv",
+        "apiName": "QA SPV"
+      },
+      "shift-leader": {
+        "nik": "900003",
+        "acceptedRole": "shift leader",
+        "apiRole": "shiftleader",
+        "apiName": "QA Shift Leader"
+      },
+      "admin-sparepart": {
+        "nik": "900004",
+        "acceptedRole": "sparepart",
+        "apiRole": "sparepart",
+        "apiName": "QA Admin Sparepart"
+      },
+      "management": {
+        "nik": "900005",
+        "acceptedRole": "management",
+        "apiRole": "management",
+        "apiName": "QA Management"
+      },
+      "administrator": {
+        "nik": "900006",
+        "acceptedRole": "administrator",
+        "apiRole": "admin",
+        "apiName": "QA Administrator"
+      }
+    },
+    "apiMatrix": {
+      "stock-in:operator": 403,
+      "stock-in:spv": 403,
+      "stock-in:shift-leader": 403,
+      "stock-in:admin-sparepart": 201,
+      "stock-in:management": 403,
+      "stock-in:administrator": 403,
+      "utility-preview:operator": 405,
+      "users-list:operator": 403,
+      "utility-preview:spv": 405,
+      "users-list:spv": 403,
+      "utility-preview:shift-leader": 405,
+      "users-list:shift-leader": 403,
+      "utility-preview:admin-sparepart": 405,
+      "users-list:admin-sparepart": 403,
+      "utility-preview:management": 405,
+      "users-list:management": 403,
+      "utility-preview:administrator": 405,
+      "users-list:administrator": 200
+    },
+    "screenshots": [
+      "beranda-operator-390.png",
+      "beranda-operator-desktop.png",
+      "beranda-spv-390.png",
+      "beranda-spv-desktop.png",
+      "beranda-shift-leader-390.png",
+      "beranda-shift-leader-desktop.png",
+      "beranda-admin-sparepart-390.png",
+      "beranda-admin-sparepart-desktop.png",
+      "beranda-management-390.png",
+      "beranda-management-desktop.png",
+      "beranda-administrator-390.png",
+      "beranda-administrator-desktop.png",
+      "quick-action-operator-390.png",
+      "utility-operator-390.png",
+      "utility-terisi-operator-390.png",
+      "utility-tersimpan-operator-390.png",
+      "more-all-modules-operator-390.png",
+      "sparepart-operator-390.png",
+      "sparepart-terisi-operator-390.png",
+      "chart-operator-390.png",
+      "sparepart-admin-sparepart-390.png",
+      "sparepart-administrator-390.png",
+      "pengguna-administrator-390.png",
+      "akun-baru-390.png",
+      "side-by-side-beranda-390.png",
+      "side-by-side-utility-390.png"
+    ],
+    "materialUji": {
+      "id": 14,
+      "code": "QA-BRG-001",
+      "name": "Bearing QA 6204",
+      "unit": "Pcs",
+      "stock": 20,
+      "price": 150000
+    },
+    "bottomNavOperator": [
+      "Beranda",
+      "Utility",
+      "",
+      "Sparepart",
+      "More"
+    ],
+    "utilityTestDate": "2026-12-09",
+    "roleOptionsUI": [
+      "Operator",
+      "Shift Leader",
+      "SPV",
+      "Admin Sparepart",
+      "Management / Dept Head",
+      "Administrator"
+    ],
+    "summary": {
+      "pass": 91,
+      "total": 91
+    }
+  }
+}

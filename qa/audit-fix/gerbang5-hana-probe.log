@@ -1,0 +1,19 @@
+# staging a http://127.0.0.1:3739 versi v1.7.0
+# tarif tampil {"1":20000,"2":19279,"3":15500,"4":1553.67,"5":1035.78}
+PASS G5-1 total utility 5 meter hitung-ulang = Rp6.940.934 — batch=201 total_cost=6940934 diharapkan=6940934
+PASS G5-2 laporan bulanan total = hitung-ulang (baseline kemarin 0) — monthly=6940934
+PASS G5-3 laporan per meter: Listrik 3.700 kWh, Air 12,4, Gas 37, Solar 55 — {"1":12.4,"2":37,"3":55,"4":2500,"5":1200}
+PASS G5-4 POC bulanan 1111+2222=3333 di laporan+overview — laporan=3333 overview=3333
+PASS G5-5 Beranda Bulan = Laporan (3.700 / 12,4 / 37 / 55 tampil) — Listrik | 3.700 | kWh | W·2.500 L·1.200 | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Air PDAM | 12,4 | m³ | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Gas LPG | 37 | kg | 1,6 MMBtu | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Solar | 55 
+PASS G5-6 donut dari data tampil: 21.000/(21.000+9.000)=70% basis permintaan — Disetujui | Rp21.000 | Desember 2026 | 70% | dari permintaan bulan ini disetujui (Desember 2026) | Menunggu | Rp9.000 | 1 permintaan | Disetujui | Menunggu |  | Anggaran bulanan belum diatur. Persen di ring adalah bagian permintaan Desember 2026 yang sudah disetujui, bukan pemakaian anggaran. |  | P
+# staging b http://127.0.0.1:3740 versi v1.7.0
+PASS G5-7 M5 identik 3 hari: hari ke-3 ditandai (SUSPECT/IDENTICAL_REPEAT), bukan Normal — [{"d":"2026-12-10","st":"OK"},{"d":"2026-12-11","st":"OK"},{"d":"2026-12-12","st":"SUSPECT","an":"IDENTICAL_REPEAT"}]
+PASS G5-8 M5 lonjakan via import ditandai SUSPECT/SPIKE — import=200 {"dilewati":0,"diterima":1,"ditolak":0,"dry_run":false,"duplikat":0,"gagal":0,"kind":"utility","preview":false,"preview_ gas={"st":"SUSPECT","an":"SPIKE","usage":100}
+PASS G5-9 restore POC -5 ditolak 4xx, POC lama utuh (500) — restore=400 {"error":"backup berisi POC tidak valid (hasil produksi harus lebih dari 0 dan wajar); restore ditolak, data lama utuh"} poc=500
+PASS G5-10 restore reading usage/cost negatif ditolak 4xx — restore=400 {"error":"backup berisi reading tidak valid (pemakaian tidak boleh negatif); restore ditolak, data lama utuh"}
+# staging c http://127.0.0.1:3741 versi v1.7.0
+PASS G5-11 H3 reset meter oleh operator ditolak 403 — status=403 {"error":"meter diganti/reset hanya bisa dicatat SPV, Shift Leader, atau Administrator"}
+PASS G5-12 H3 reset sah admin beralasan: usage 10 (>=0), tanpa alasan ditolak — tanpa-alasan=400 sah=201 usage=10 status=RESET
+PASS G5-13 H6 reset sandi tanpa alasan ditolak; beralasan diterima+audit tanpa sandi — tanpa=400 beralasan=200 audit=user_reset-password
+PASS G5-14 H2 alat nonaktif keluar notifikasi; aktif terlambat tetap masuk; count=items — count=5 items=5 kalibrasi=[{"kind":"kalibrasi_terlambat","ref":"QA-CAL-ON","title":"QA-CAL-ON kalibrasi terlambat 13 hari","meta":"Alat QA aktif, jatuh tempo 2026-11-30","go":"kalibrasi?filter=terlambat"}]
+=== GERBANG5 HANA PROBE: 14/14 PASS ===

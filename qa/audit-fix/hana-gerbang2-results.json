@@ -1,0 +1,217 @@
+{
+  "probe": "hana-gerbang2",
+  "binary": "/home/hatch/workspace/goals/engineering-smart-system-build/ess-go/ess-go-gerbang5",
+  "binary_how": "ESS_BIN",
+  "version": "v1.7.1",
+  "date_wita": "2026-12-13",
+  "total": 34,
+  "pass": 34,
+  "fail": 0,
+  "verdict": "SEMUA LULUS (tetap perlu tinjauan screenshot Hana)",
+  "results": [
+    {
+      "id": "H5-1",
+      "n": "permintaan pengeluaran dari stok 0 ditolak 4xx dan tidak masuk antrean",
+      "ok": true,
+      "d": "status=409 {\"code\":\"STOK_TIDAK_CUKUP\",\"details\":{\"available\":0,\"material_id\":8,\"qty\":1,\"reserved\":0,\"stock\":0,\"stock_set\":true},\"error\":\"jumlah melebih; issue stok-nol=0"
+    },
+    {
+      "id": "H5-2",
+      "n": "approve saat stok 0 tertolak: permintaan tetap PENDING, stok tidak negatif (atau opname di bawah pesanan tertolak)",
+      "ok": true,
+      "d": "adjust=200 approve=409 {\"code\":\"PERLU_PERSETUJUAN_KHUSUS\",\"details\":{\"qty\":6,\"stock\":0,\"stock_set\":true},\"error\":\"Permintaan Material QA OK bel; status=PENDING stok=0"
+    },
+    {
+      "id": "H5-3",
+      "n": "pengeluaran tanpa persetujuan tercatat (import tanpa approver) tidak menjadi APPROVED",
+      "ok": true,
+      "d": "import=200 {\"dilewati\":0,\"diterima\":0,\"ditolak\":1,\"dry_run\":false,\"duplikat\":0,\"gagal\":1,\"kind\":\"issues\",\"preview\":false,\"preview_token\":\"59f04cf66fbb48dd59ca2a0ad2b135b19; issue=[] stok=3"
+    },
+    {
+      "id": "H5-4a",
+      "n": "stok awal/harga import TANPA alasan ditolak (material tidak tercipta)",
+      "ok": true,
+      "d": "import=200 {\"dilewati\":0,\"diterima\":0,\"ditolak\":1,\"dry_run\":false,\"duplikat\":0,\"gagal\":1,\"kind\":\"materials\",\"preview\":false,\"preview_token\":\"2181c4369cade04370eb6947b22ffcb2ef3c3324abfe6c352f; material=null"
+    },
+    {
+      "id": "H5-4b",
+      "n": "stok awal/harga import BERALASAN diterima (stok 7, harga 2000)",
+      "ok": true,
+      "d": "jalur=kolom reason import=200; material={\"id\":23,\"code\":\"QA-H5-REASONED\",\"name\":\"Material QA beralasan\",\"unit\":\"Pcs\",\"stock\":7,\"last_price\":2000,\"stock_set\":true,\"price_set\":true,\"price_status\":\"valid\",\"price_valid\":true,\"reserved\":0,\"available\":7,\"can_issue\":true}"
+    },
+    {
+      "id": "H5-4c",
+      "n": "audit stok awal memuat alasan + sebelum/sesudah (stok & harga)",
+      "ok": true,
+      "d": "{\"id\":24,\"at\":\"2026-12-13T13:31:34+08:00\",\"actor\":\"administrator\",\"action\":\"penetapan_stok_awal\",\"entity\":\"material:QA-H5-REASONED\",\"reason\":\"Stok awal QA opname gudang\",\"before\":{\"code\":\"QA-H5-REASONED\",\"inactive\":false,\"last_price\":0,\"material_id\":0,\"name\":\"Material QA beralasan\",\"price_set\":false"
+    },
+    {
+      "id": "H5-5a",
+      "n": "perubahan harga TANPA alasan ditolak / harga tidak berubah dari 1000",
+      "ok": true,
+      "d": "stock-in=400 {\"error\":\"perubahan harga satuan wajib disertai alasan tertulis (catatan barang masuk)\"}; harga sekarang=1000"
+    },
+    {
+      "id": "H5-5b",
+      "n": "perubahan harga BERALASAN diterima (1500) + audit sebelum/sesudah + alasan",
+      "ok": true,
+      "d": "stock-in=201 harga=1500; audit={\"id\":27,\"at\":\"2026-12-13T13:31:34+08:00\",\"actor\":\"920002\",\"action\":\"stock_in\",\"entity\":\"material:QA-H5-PRICE\",\"reason\":\"Harga PO QA-123\",\"before\":{\"code\":\"QA-H5-PRICE\",\"inactive\":false,\"last_price\":1000,\"material_id\":14,\"name\":\"Material QA harga\",\"price_set\":"
+    },
+    {
+      "id": "H5-6a",
+      "n": "nilai stok hanya dari harga valid (stok 5 harga 0 tidak menambah nilai)",
+      "ok": true,
+      "d": "overview.stock_value=33500 diharapkan=33500 (material harga-0 stok=5)"
+    },
+    {
+      "id": "H5-6b",
+      "n": "harga belum valid terflag eksplisit (field material/overview), bukan diam-diam Rp0",
+      "ok": true,
+      "d": "material={\"id\":10,\"code\":\"QA-H5-NOPRICE\",\"name\":\"Material QA tanpa harga\",\"unit\":\"Pcs\",\"stock\":5,\"last_price\":0,\"stock_set\":true,\"price_status\":\"belum_ditetapkan\",\"price_valid\":false,\"reserved\":0,\"available\":5,\"can_issue\":true}; flag overview={\"path\":\"stock_value_basis.excluded_price_unset\",\"value\":1}"
+    },
+    {
+      "id": "H5-6c",
+      "n": "barang masuk harga 0 tidak menimpa harga valid terakhir (tetap 1500)",
+      "ok": true,
+      "d": "stock-in=201 {\"id\":29,\"date\":\"2026-12-13\",\"material_id\":14,\"material\":\"Material QA harga\",\"qty\":1,\"price\":0,\"amount\":0,\"store\":\"4000\",\"note\":\"Uji harga n; harga=1500"
+    },
+    {
+      "id": "M6-1a",
+      "n": "endpoint pratinjau import ada: POST /api/import/materials?preview=1 -> 200 mode pratinjau + hasil per baris",
+      "ok": true,
+      "d": "status=200 preview-flag=true body={\"dilewati\":1,\"diterima\":1,\"ditolak\":1,\"dry_run\":true,\"duplikat\":1,\"gagal\":1,\"kind\":\"materials\",\"preview\":true,\"preview_token\":\"24d1f266142f1bd15f04965b60cc983357109f1f44eb5a4cbc0fb171a2541f1c\",\"results\":[{\"row\":2,\"status\":\"sukses\",\"code\":\"OK\",\"detail\":\"QA-M6-"
+    },
+    {
+      "id": "M6-1b",
+      "n": "pratinjau import TIDAK menyimpan (material baru tidak ada, audit tidak bertambah)",
+      "ok": true,
+      "d": "material QA-M6-NEW=null; audit sebelum=19 sesudah=19"
+    },
+    {
+      "id": "M6-2",
+      "n": "laporan pratinjau per baris menyebut duplikat dan baris ditolak/gagal beserta sebab",
+      "ok": true,
+      "d": "results=[{\"row\":2,\"status\":\"sukses\",\"code\":\"OK\",\"detail\":\"QA-M6-NEW Material QA pratinjau, stok awal 1 Pcs, harga satuan Rp1.000\"},{\"row\":3,\"status\":\"dilewati\",\"code\":\"DUPLIKAT\",\"detail\":\"duplikat: kode material QA-H5-OK sudah ada, baris dilewati dan data lama tidak ditimpa\"},{\"row\":4,\"status\":\"gagal\",\"code\":\"DITOLAK\",\"detail\":\"kode/nama/satuan/stok awal/harga satua"
+    },
+    {
+      "id": "M6-3",
+      "n": "audit import memuat sebelum/sesudah yang bisa ditelusuri (bukan hanya hitungan sukses/dilewati/gagal)",
+      "ok": true,
+      "d": "audit import: [{\"id\":25,\"at\":\"2026-12-13T13:31:34+08:00\",\"actor\":\"administrator\",\"action\":\"import_materials\",\"entity\":\"import:materials\",\"before\":{\"jumlah_sebelum\":{\"calibration\":0,\"issues\":1,\"materials\":5,\"pocs\":0,\"readings\":0,\"tools\":0}},\"after\":{\"diterima\":1,\"ditolak\":0,\"duplikat\":0,\"jumlah_sesudah\":{\"calibration\":0,\"issues\":1,\"materials\":6,\"pocs\":0,\"readings\":0,\"tools\":0},\"kode_jenis\":\"materials\",\"stok_awal_beralasan\":true},\"l"
+    },
+    {
+      "id": "M6-4",
+      "n": "UI import: pratinjau menampilkan status per baris (duplikat/gagal) sebelum import, tanpa menyimpan",
+      "ok": true,
+      "d": "pratinjau=\"Pratinjau impor Material |  | qa-m6.csv · 3 baris data · belum ada data yang masuk. |  | 1 baris siap · 1 baris duplikat dilewati · 1 baris ditolak |  | Baris 2 | QA-M6-UI-NEW Material QA pratinjau, stok awal 1 Pcs, harga satuan Rp1.000 | Siap | Baris 3 | duplikat: kode material QA-H5-OK sudah ada, \"; request import=POST /api/import/materials?preview=1; tersimpan=false"
+    },
+    {
+      "id": "M2-1",
+      "n": "API overview: pembanding bulan lalu basis setara (tgl 1–13 vs 1–13) + label basis",
+      "ok": true,
+      "d": "utility_month=620000 (diharapkan 620000) utility_prev_month=2015000 basis-setara diharapkan=2015000; field setara={\"path\":\"utility_prev_month_same_period\",\"value\":2015000} label=true"
+    },
+    {
+      "id": "M2-2",
+      "n": "laporan bulanan bulan berjalan: pembanding basis setara terlabel, bukan bulan lalu penuh",
+      "ok": true,
+      "d": "total=620000 prev_month_total=2015000 basis-setara diharapkan=2015000; field={\"path\":\"meters.2.prev_month_same_period_cost\",\"value\":2015000} label=true"
+    },
+    {
+      "id": "M2-3",
+      "n": "hari kosong di tren laporan bulanan bukan nol (null/belum diisi)",
+      "ok": true,
+      "d": "trend 2026-12-02={\"cost\":null,\"date\":\"2026-12-02\",\"has_data\":false,\"meters_recorded\":0,\"status\":\"belum_diisi\"}"
+    },
+    {
+      "id": "M2-4",
+      "n": "ekspor CSV bulanan: hari kosong tertulis belum diisi/kosong, bukan Rp0",
+      "ok": true,
+      "d": "baris 2026-12-02: \";2026-12-02;Belum diisi;;;;;;\""
+    },
+    {
+      "id": "M2-5",
+      "n": "days30 overview: hari kosong utility_cost/POC null atau berstatus belum diisi, bukan 0",
+      "ok": true,
+      "d": "days30 2026-12-02={\"date\":\"2026-12-02\",\"has_data\":false,\"meters_recorded\":0,\"poc\":null,\"poc_has_data\":false,\"status\":\"belum_diisi\",\"utility_cost\":null}"
+    },
+    {
+      "id": "M2-6",
+      "n": "UI: label basis setara tampil (Beranda Bulan / Ringkasan), bukan \"dari bulan lalu\" parsial-vs-penuh",
+      "ok": true,
+      "d": "teks pembanding: \"vs 1–13 Nov 2026 (tanggal yang sama) | Lihat detail | Listrik, belum diisi hari ini, terlambat, belum pernah ada data, Belum diisi | Air PDAM, belum diisi hari ini, terlambat, belum pernah ada data, Belum diisi | Gas LPG, belum diisi hari ini, terlambat, belum pernah ada data, Belum diisi | Solar, 40 Liter, turun 69,2 \""
+    },
+    {
+      "id": "M7-1",
+      "n": "operator ditolak 403 mengatur anggaran dan tarif (endpoint ada, bukan 404)",
+      "ok": true,
+      "d": "anggaran operator: PUT /api/config/budget->403; tarif operator: PUT /api/config/meters/2/tariff->403"
+    },
+    {
+      "id": "M7-2",
+      "n": "Administrator bisa mengatur anggaran sparepart bulanan Rp100.000 dan terbaca di /api/config",
+      "ok": true,
+      "d": "dicoba: PUT /api/config/budget->200; field={\"path\":\"sparepart_budget.budget\",\"value\":100000} config={\"gas_note\":\"LPG persis ORS: tipe Usage, pemakaian harian diinput langsung kg, tarif Rp19.279/kg, laporan MMBtu = kg x 0,043506105.\",\"meters\":[{\"id\":1,\"name\":\"PDAM Produksi\",\"unit\":\"M3\",\"type\":\"Flow Meter\",\"tariff\":20000,\"initial\":null,\"bil"
+    },
+    {
+      "id": "M7-3",
+      "n": "Administrator bisa mengatur tarif Gas LPG menjadi Rp20.000/kg dan terbaca di /api/meters",
+      "ok": true,
+      "d": "dicoba: PUT /api/config/meters/2/tariff->200; gas={\"id\":2,\"name\":\"LPG Usage\",\"unit\":\"Kg\",\"type\":\"Usage\",\"tariff\":20000,\"initial\":null,\"billing_unit\":\"Kg\",\"multiply\":1,\"report_unit\":\"Mmbtu\",\"report_factor\":0.043506105,\"tariff_effective_from\":\"2026-12-13\",\"tariff_source\":\"Tarif gas QA SK baru\"}"
+    },
+    {
+      "id": "M7-4",
+      "n": "perubahan anggaran + tarif tercatat audit beralasan dengan sebelum/sesudah",
+      "ok": true,
+      "d": "audit anggaran=ada tarif=ada; audit terbaru: [{\"id\":21,\"at\":\"2026-12-13T13:31:46+08:00\",\"actor\":\"administrator\",\"action\":\"atur_tarif_meter\",\"entity\":\"meter:2\",\"reason\":\"Tarif gas QA SK baru\",\"before\":{\"effective_from\":\"\",\"meter\":\"Gas LPG\",\"source\":\"tarif bawaan ORS\",\"tariff\":19279},\"after\":{\"effective_from\":\"2026-12-13\",\"meter\":\"Gas LPG\",\"source\":\"Tarif gas QA SK"
+    },
+    {
+      "id": "M7-5",
+      "n": "histori biaya gas tidak berubah sesudah tarif berubah; biaya baru memakai tarif baru",
+      "ok": true,
+      "d": "lama=[{\"date\":\"2026-12-11\",\"cost\":192790},{\"date\":\"2026-12-12\",\"cost\":192790}] baru={\"date\":\"2026-12-13\",\"cost\":200000} post hari ini=201"
+    },
+    {
+      "id": "M7-6",
+      "n": "UI Pengaturan: pilihan tarif memuat Gas LPG dan ada pengaturan anggaran + tarif",
+      "ok": true,
+      "d": "opsi select=[\"Air PDAM\",\"Listrik WBP\",\"Listrik LWBP\",\"Air PDAM\",\"Gas LPG\",\"Solar\",\"Listrik WBP\",\"Listrik LWBP\"]; teks=\"Pengaturan | Angka awal, anggaran, dan tarif meter. | Angka awal meter | Angka awal meter, anggaran sparepart, dan tarif meter. Perubahan beralasan dan tercatat. | Muat ulang |  | Tanpa angka awal, pembacaan pertama dihitung sebagai titik awal dengan pemakaian nol. |  | Meter | A\""
+    },
+    {
+      "id": "M7-7",
+      "n": "donut Beranda beralih basis ke anggaran: 25% dari anggaran Rp100.000 (disetujui Rp25.000)",
+      "ok": true,
+      "d": "costBody=\"Disetujui | Rp25.000 | Desember 2026 | 25% | Menunggu | Rp25.000 | 1 permintaan |  | dari anggaran Desember 2026 Rp100.000 |  | Disetujui | Sisa anggaran |  | Sisa anggaran Rp75.000. Terpakai = pemakaian disetujui Desember 2026. |  | Pengeluaran disetujui, 7 hari (7–13 Des 2026) | 1 hari ada pengeluaran: 13 Des 2026 Rp\""
+    },
+    {
+      "id": "REG-1",
+      "n": "rumus total utility 5 meter: WBP+LWBP (x1000) + PDAM + Gas kg + Solar = Rp6.471.930",
+      "ok": true,
+      "d": "batch=201 total_cost=6471930 diharapkan=6471930"
+    },
+    {
+      "id": "REG-2",
+      "n": "total laporan bulanan = total batch hari ini (baseline kemarin biaya 0)",
+      "ok": true,
+      "d": "monthly.total_utility_cost=6471930 diharapkan=6471930"
+    },
+    {
+      "id": "REG-3",
+      "n": "POC bulanan: laporan + overview = 3000 pcs",
+      "ok": true,
+      "d": "laporan poc_total_pcs=3000 overview poc_month=3000"
+    },
+    {
+      "id": "REG-4",
+      "n": "Beranda tab Bulan = Laporan bulanan (Listrik 2.000 kWh, Air 8,7, Gas 120, Solar 90)",
+      "ok": true,
+      "d": "ubox Bulan=\"Listrik | 2.000 | kWh | WBP 1.000 · LWBP 1.000 | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Air PDAM | 8,7 | m³ | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Gas LPG | 120 | kg | 5,2 MMBtu | — belum ada pembanding | vs 1–13 Nov 2026 (tanggal yang sama) | Sola\"; laporan per meter={\"1\":8.7,\"2\":120,\"3\":90,\"4\":1000,\"5\":1000}"
+    },
+    {
+      "id": "REG-5",
+      "n": "donut basis jujur saat anggaran belum diatur: 75% dari permintaan bulan ini disetujui",
+      "ok": true,
+      "d": "costBody=\"Disetujui | Rp30.000 | Desember 2026 | 75% | Menunggu | Rp10.000 | 1 permintaan |  | dari permintaan bulan ini disetujui (Desember 2026) |  | Disetujui | Menunggu |  | Anggaran bulanan belum diatur. Persen di ring adalah bagian permintaan Desember 2026 yang sudah disetujui, bukan pemakaian anggaran. |  | Pengeluaran di\""
+    }
+  ]
+}

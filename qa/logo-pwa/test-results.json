@@ -1,0 +1,124 @@
+{
+  "total": 22,
+  "pass": 22,
+  "fail": 0,
+  "results": [
+    {
+      "name": "manifest valid + standalone + theme #00268C",
+      "ok": true,
+      "detail": "ESS — Engineering Smart System"
+    },
+    {
+      "name": "ikon /assets/icons/icon-192.png 192px",
+      "ok": true,
+      "detail": "192x192 9941B"
+    },
+    {
+      "name": "ikon /assets/icons/icon-512.png 512px",
+      "ok": true,
+      "detail": "512x512 39867B"
+    },
+    {
+      "name": "ikon /assets/icons/icon-maskable-512.png 512px",
+      "ok": true,
+      "detail": "512x512 29155B"
+    },
+    {
+      "name": "ikon /assets/icons/apple-touch-icon.png 180px",
+      "ok": true,
+      "detail": "180x180 9227B"
+    },
+    {
+      "name": "sw.js API tidak di-cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "splash video tampil saat buka",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "splash selesai ~5 dtk video+fade (total ukur dari goto <=6,8)",
+      "ok": true,
+      "detail": "5887ms"
+    },
+    {
+      "name": "logo owner di login termuat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "judul Space Grotesk #00268C",
+      "ok": true,
+      "detail": "\"Space Grotesk\", Inter, system-ui, sans-serif rgb(0, 38, 140)"
+    },
+    {
+      "name": "tubuh Inter 14px tabular-nums",
+      "ok": true,
+      "detail": "Inter, system-ui, -apple-system, Roboto, sans-serif 14px tabular-nums"
+    },
+    {
+      "name": "3 font self-hosted termuat",
+      "ok": true,
+      "detail": "{\"inter\":true,\"sg\":true,\"mono\":true}"
+    },
+    {
+      "name": "ikon logo di header termuat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada teks <12px di Beranda",
+      "ok": true,
+      "detail": "min 12px"
+    },
+    {
+      "name": "tanpa overflow horizontal 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "service worker terdaftar",
+      "ok": true,
+      "detail": "ess-shell-v1.1.0"
+    },
+    {
+      "name": "cache shell ada, 0 URL /api/",
+      "ok": true,
+      "detail": "total 11"
+    },
+    {
+      "name": "offline shell tampil (bukan halaman error browser)",
+      "ok": true,
+      "detail": "ESS Administrator · Plant Banjarmasin A  Selamat pagi  Masuk sebagai Administrat"
+    },
+    {
+      "name": "tap Lewati menutup splash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logo horizontal di sidebar desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prefers-reduced-motion: splash tidak tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console/page error 0 (di luar fase offline sengaja)",
+      "ok": true,
+      "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ]
+}

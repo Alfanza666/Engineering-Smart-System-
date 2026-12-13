@@ -1,0 +1,16 @@
+import { chromium } from '/home/hatch/workspace/alfanz-workforce-v1/node_modules/playwright-core/index.mjs';
+const BASE='http://127.0.0.1:3212', QA=new URL('.',import.meta.url).pathname;
+const browser=await chromium.launch({executablePath:process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
+const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,timezoneId:'Asia/Makassar'});
+const page=await ctx.newPage();
+await page.goto(BASE,{waitUntil:'networkidle'});
+await page.click('#loginBtn'); await page.waitForSelector('[data-screen="beranda"].active'); await page.waitForTimeout(1000);
+await page.screenshot({path:QA+'v4-beranda-390-pristine.png',fullPage:true});
+console.log('390 pristine ok');
+const ctx2=await browser.newContext({viewport:{width:1280,height:900},timezoneId:'Asia/Makassar'});
+const p2=await ctx2.newPage();
+await p2.goto(BASE,{waitUntil:'networkidle'});
+await p2.click('#loginBtn'); await p2.waitForSelector('[data-screen="beranda"].active'); await p2.waitForTimeout(1000);
+await p2.screenshot({path:QA+'v4-beranda-desktop-pristine.png',fullPage:true});
+console.log('desktop pristine ok');
+await browser.close();

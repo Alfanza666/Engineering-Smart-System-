@@ -1,0 +1,503 @@
+{
+  "results": [
+    {
+      "n": "operator sapaan ≤18",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "operator judul ≤14",
+      "ok": false,
+      "d": "15"
+    },
+    {
+      "n": "operator KPI ≤17",
+      "ok": true,
+      "d": "17"
+    },
+    {
+      "n": "operator utility ≤15.5",
+      "ok": false,
+      "d": "17"
+    },
+    {
+      "n": "operator sparepart ≤15.5",
+      "ok": false,
+      "d": "17"
+    },
+    {
+      "n": "operator label ≥12",
+      "ok": true,
+      "d": "{\"sapaan\":16,\"judul\":15,\"kpi\":17,\"util\":17,\"spare\":17,\"label\":12,\"sub\":12,\"tren\":12.5}"
+    },
+    {
+      "n": "operator tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator ring teks aman margin ≥3",
+      "ok": false,
+      "d": "{\"w\":72,\"text\":\"81%\",\"fontSize\":\"15\",\"texts\":1,\"maxCornerDist\":30.9,\"rIn\":21,\"margin\":-9.9}"
+    },
+    {
+      "n": "operator tab tidak terpotong sentuh ≥44",
+      "ok": true,
+      "d": "[{\"t\":\"Hari\",\"sw\":42,\"cw\":42,\"h\":44},{\"t\":\"Minggu\",\"sw\":62,\"cw\":62,\"h\":44},{\"t\":\"Bulan\",\"sw\":50,\"cw\":50,\"h\":44}]"
+    },
+    {
+      "n": "operator blok sparepart ≤144",
+      "ok": false,
+      "d": "309"
+    },
+    {
+      "n": "operator Beranda ≤844",
+      "ok": false,
+      "d": "963"
+    },
+    {
+      "n": "operator ubox 96-112",
+      "ok": false,
+      "d": "194,194,194,194"
+    },
+    {
+      "n": "operator nav Laporan bukan Peringatan",
+      "ok": true,
+      "d": "Beranda|Monitoring|Input|Laporan|Lainnya"
+    },
+    {
+      "n": "operator badge satu tempat",
+      "ok": true,
+      "d": "1"
+    },
+    {
+      "n": "operator tren tanpa kata pembanding",
+      "ok": true,
+      "d": "2,4%|1,1%|4,7%|3,1%"
+    },
+    {
+      "n": "operator PM/CM/WO 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "operator overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "operator console error 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator tab Minggu aktif tanpa potong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "operator popover lonceng tautan peringatan",
+      "ok": true,
+      "d": "Perlu perhatian\nPemakaian menunggu persetujuan: Bearing QA 6204\nRp150.000, Gudang 4000\nStok habis: Filter QA Udara\nQA-BR"
+    },
+    {
+      "n": "management sapaan ≤18",
+      "ok": true,
+      "d": "16"
+    },
+    {
+      "n": "management judul ≤14",
+      "ok": false,
+      "d": "15"
+    },
+    {
+      "n": "management KPI ≤17",
+      "ok": true,
+      "d": "17"
+    },
+    {
+      "n": "management utility ≤15.5",
+      "ok": false,
+      "d": "17"
+    },
+    {
+      "n": "management sparepart ≤15.5",
+      "ok": false,
+      "d": "17"
+    },
+    {
+      "n": "management label ≥12",
+      "ok": true,
+      "d": "{\"sapaan\":16,\"judul\":15,\"kpi\":17,\"util\":17,\"spare\":17,\"label\":12,\"sub\":12,\"tren\":12.5}"
+    },
+    {
+      "n": "management tidak ada teks terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management ring teks aman margin ≥3",
+      "ok": false,
+      "d": "{\"w\":72,\"text\":\"81%\",\"fontSize\":\"15\",\"texts\":1,\"maxCornerDist\":30.9,\"rIn\":21,\"margin\":-9.9}"
+    },
+    {
+      "n": "management tab tidak terpotong sentuh ≥44",
+      "ok": true,
+      "d": "[{\"t\":\"Hari\",\"sw\":42,\"cw\":42,\"h\":44},{\"t\":\"Minggu\",\"sw\":62,\"cw\":62,\"h\":44},{\"t\":\"Bulan\",\"sw\":50,\"cw\":50,\"h\":44}]"
+    },
+    {
+      "n": "management blok sparepart ≤144",
+      "ok": false,
+      "d": "309"
+    },
+    {
+      "n": "management Beranda ≤844",
+      "ok": false,
+      "d": "963"
+    },
+    {
+      "n": "management ubox 96-112",
+      "ok": false,
+      "d": "194,194,194,194"
+    },
+    {
+      "n": "management nav Laporan bukan Peringatan",
+      "ok": true,
+      "d": "Beranda|Monitoring|Input|Laporan|Lainnya"
+    },
+    {
+      "n": "management badge satu tempat",
+      "ok": true,
+      "d": "1"
+    },
+    {
+      "n": "management tren tanpa kata pembanding",
+      "ok": true,
+      "d": "2,4%|1,1%|4,7%|3,1%"
+    },
+    {
+      "n": "management PM/CM/WO 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "management overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "management console error 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management tab Minggu aktif tanpa potong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "management popover lonceng tautan peringatan",
+      "ok": true,
+      "d": "Perlu perhatian\nPemakaian menunggu persetujuan: Bearing QA 6204\nRp150.000, Gudang 4000\nStok habis: Filter QA Udara\nQA-BR"
+    },
+    {
+      "n": "360 gelap tab tidak terpotong",
+      "ok": true,
+      "d": "[{\"t\":\"Hari\",\"sw\":42,\"cw\":42,\"h\":44},{\"t\":\"Minggu\",\"sw\":62,\"cw\":62,\"h\":44},{\"t\":\"Bulan\",\"sw\":50,\"cw\":50,\"h\":44}]"
+    },
+    {
+      "n": "360 gelap overflowX 0",
+      "ok": true,
+      "d": "0"
+    },
+    {
+      "n": "360 gelap clipped 0",
+      "ok": true,
+      "d": ""
+    }
+  ],
+  "measures": {
+    "operator": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "h": 46,
+        "w": 362
+      },
+      "kpiRow": {
+        "top": 126,
+        "bottom": 278,
+        "h": 152,
+        "w": 366
+      },
+      "cost": {
+        "top": 294,
+        "bottom": 603,
+        "h": 309,
+        "w": 366
+      },
+      "util": {
+        "top": 615,
+        "bottom": 891,
+        "h": 276,
+        "w": 366
+      },
+      "uboxes": [
+        194,
+        194,
+        194,
+        194
+      ],
+      "fonts": {
+        "sapaan": 16,
+        "judul": 15,
+        "kpi": 17,
+        "util": 17,
+        "spare": 17,
+        "label": 12,
+        "sub": 12,
+        "tren": 12.5
+      },
+      "clipped": [],
+      "ringInfo": {
+        "w": 72,
+        "text": "81%",
+        "fontSize": "15",
+        "texts": 1,
+        "maxCornerDist": 30.9,
+        "rIn": 21,
+        "margin": -9.9
+      },
+      "seg": [
+        {
+          "t": "Hari",
+          "sw": 42,
+          "cw": 42,
+          "h": 44
+        },
+        {
+          "t": "Minggu",
+          "sw": 62,
+          "cw": 62,
+          "h": 44
+        },
+        {
+          "t": "Bulan",
+          "sw": 50,
+          "cw": 50,
+          "h": 44
+        }
+      ],
+      "navBtns": [
+        "Beranda",
+        "Monitoring",
+        "Input",
+        "Laporan",
+        "Lainnya"
+      ],
+      "bellDots": 1,
+      "strokeSet": [
+        "2.4px",
+        "1.65px",
+        "1px"
+      ],
+      "trendText": [
+        "2,4%",
+        "1,1%",
+        "4,7%",
+        "3,1%"
+      ],
+      "pmcmwo": 0
+    },
+    "management": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "h": 46,
+        "w": 362
+      },
+      "kpiRow": {
+        "top": 126,
+        "bottom": 278,
+        "h": 152,
+        "w": 366
+      },
+      "cost": {
+        "top": 294,
+        "bottom": 603,
+        "h": 309,
+        "w": 366
+      },
+      "util": {
+        "top": 615,
+        "bottom": 891,
+        "h": 276,
+        "w": 366
+      },
+      "uboxes": [
+        194,
+        194,
+        194,
+        194
+      ],
+      "fonts": {
+        "sapaan": 16,
+        "judul": 15,
+        "kpi": 17,
+        "util": 17,
+        "spare": 17,
+        "label": 12,
+        "sub": 12,
+        "tren": 12.5
+      },
+      "clipped": [],
+      "ringInfo": {
+        "w": 72,
+        "text": "81%",
+        "fontSize": "15",
+        "texts": 1,
+        "maxCornerDist": 30.9,
+        "rIn": 21,
+        "margin": -9.9
+      },
+      "seg": [
+        {
+          "t": "Hari",
+          "sw": 42,
+          "cw": 42,
+          "h": 44
+        },
+        {
+          "t": "Minggu",
+          "sw": 62,
+          "cw": 62,
+          "h": 44
+        },
+        {
+          "t": "Bulan",
+          "sw": 50,
+          "cw": 50,
+          "h": 44
+        }
+      ],
+      "navBtns": [
+        "Beranda",
+        "Monitoring",
+        "Input",
+        "Laporan",
+        "Lainnya"
+      ],
+      "bellDots": 1,
+      "strokeSet": [
+        "2.4px",
+        "1.65px",
+        "1px"
+      ],
+      "trendText": [
+        "2,4%",
+        "1,1%",
+        "4,7%",
+        "3,1%"
+      ],
+      "pmcmwo": 0
+    },
+    "360-gelap": {
+      "scrollH": 961,
+      "overflowX": 0,
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "h": 46,
+        "w": 340
+      },
+      "kpiRow": {
+        "top": 126,
+        "bottom": 280,
+        "h": 154,
+        "w": 344
+      },
+      "cost": {
+        "top": 296,
+        "bottom": 607,
+        "h": 311,
+        "w": 344
+      },
+      "util": {
+        "top": 619,
+        "bottom": 889,
+        "h": 270,
+        "w": 344
+      },
+      "uboxes": [
+        194,
+        194,
+        194,
+        194
+      ],
+      "fonts": {
+        "sapaan": 16,
+        "judul": 15,
+        "kpi": 17,
+        "util": 17,
+        "spare": 17,
+        "label": 12,
+        "sub": 12,
+        "tren": 12.5
+      },
+      "clipped": [],
+      "ringInfo": {
+        "w": 72,
+        "text": "81%",
+        "fontSize": "15",
+        "texts": 1,
+        "maxCornerDist": 30.9,
+        "rIn": 21,
+        "margin": -9.9
+      },
+      "seg": [
+        {
+          "t": "Hari",
+          "sw": 42,
+          "cw": 42,
+          "h": 44
+        },
+        {
+          "t": "Minggu",
+          "sw": 62,
+          "cw": 62,
+          "h": 44
+        },
+        {
+          "t": "Bulan",
+          "sw": 50,
+          "cw": 50,
+          "h": 44
+        }
+      ],
+      "navBtns": [
+        "Beranda",
+        "Monitoring",
+        "Input",
+        "Laporan",
+        "Lainnya"
+      ],
+      "bellDots": 1,
+      "strokeSet": [
+        "2.4px",
+        "1.65px",
+        "1px"
+      ],
+      "trendText": [
+        "2,4%",
+        "1,1%",
+        "4,7%",
+        "3,1%"
+      ],
+      "pmcmwo": 0
+    }
+  }
+}

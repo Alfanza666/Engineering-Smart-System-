@@ -1,0 +1,352 @@
+{
+  "base": "http://127.0.0.1:3211",
+  "results": [
+    {
+      "name": "login tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bottom nav tersembunyi di layar login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sidebar tersembunyi di layar login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login salah ditolak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "urutan Beranda: status > KPI > grafik > meter > antrean",
+      "ok": true,
+      "detail": "card statuscard | tiles | card chartcard | card meterscard | card queuecard"
+    },
+    {
+      "name": "topbar sebut Operator + Plant Banjarmasin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "status 1 dari 3 input selesai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "checklist sebut Solar belum diisi",
+      "ok": true,
+      "detail": "Utility | 4 dari 5 meter, Solar Usage belum diisi | Belum lengkap | Isi | POC | 96.420 pcs tercatat | Selesai | Lihat | Sparepart | 3 Good Issue menunggu persetujuan | Menunggu | Lihat"
+    },
+    {
+      "name": "tombol Isi ada di baris Utility",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI biaya Rp9,39 juta turun 27,1%",
+      "ok": true,
+      "detail": "Biaya utility hari ini | Rp9,39 juta | Turun 27,1% dari kemarin | Hasil produksi, POC | 96.420 pcs | Naik 2,4% dari kemarin | Biaya per 1.000 pcs | Rp97 ribu | Turun 28,8% dari kemarin | Meter tercatat | 4 dari 5 | Solar Usage menunggu reading"
+    },
+    {
+      "name": "KPI POC 96.420 pcs naik 2,4%",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI biaya per 1000 pcs Rp97 ribu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI meter 4 dari 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI antrean 3 permintaan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "grafik batang 7 hari tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "label nilai hari ini Rp9,39 jt di grafik",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "caption rata-rata Rp12,14 jt, tertinggi Sel Rp13,25 jt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bottom nav 5 tab putih solid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "daftar meter 5 tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter PDAM 142 m³ dari batas 200 m³, 71%, sisa 58 m³",
+      "ok": true,
+      "detail": "PDAM Produksi | Normal | Reading 21.027,33 m³ · tarif Rp20.000/m³ | Pemakaian hari ini 142 m³ dari batas 200 m³ · 71% · sisa 58 m³ | Biaya hari ini Rp2,84 jt | LPG Usage | Normal | Reading 1.086 kg · tarif Rp19.279/kg | Pemakaian hari ini 86 kg dari batas 130 kg · 66% · sisa 44 kg | Biaya hari ini Rp1,66 jt | Solar Usage | Belum diisi | Reading terakhir 10 Des 2026, 5.210 Liter | Belum ada reading"
+    },
+    {
+      "name": "meter LPG 86 kg dari batas 130 kg, 66%, sisa 44 kg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter WBP 1.240 kWh dari batas 2.000 kWh, 62%, sisa 760 kWh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter LWBP 2.860 kWh dari batas 4.000 kWh, 72%, sisa 1.140 kWh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter Solar tag Belum diisi + batas belum ditetapkan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "progress PDAM aria-valuenow 71",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antrean 3 item + Rp300 rb/Rp250 rb",
+      "ok": true,
+      "detail": "Bearing SLS, 2 pcs | Line Slicer, penggantian bearing slicer | Rp300 rb | Store 4000 | Belt Gear, 1 pcs | Line Packaging, penggantian belt gear | Rp250 rb | Store 4000 | Filter 5 micron, 4 pcs | Utility Room, penggantian filter | Rp300 rb | Store 4000"
+    },
+    {
+      "name": "tidak ada Rp0 di Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada kata trial / tanpa shift di Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overflow horizontal 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "ruang di atas bottom nav >=12px",
+      "ok": true,
+      "detail": "51"
+    },
+    {
+      "name": "satu layar aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "label Utility saja (tanpa shift)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kartu meter 5 tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "grafik tren tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "garis batas merah berlabel di tren",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pilih kartu Solar ubah judul tren",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pratinjau Solar 210 liter Rp3.255.000 + batas belum ditetapkan (F2)",
+      "ok": true,
+      "detail": "Pratinjau: Solar Usage · 11 Des 2026 | Reading sebelumnya | 5.210 Liter | Reading saat ini | 5.420 Liter | Pemakaian | 210 Liter | Perkiraan biaya | Rp3.255.000 | Status | OK | Batas harian | Batas belum ditetapkan"
+    },
+    {
+      "name": "utility Solar tersimpan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada peringatan lewat batas setelah Solar tersimpan (F1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI biaya jadi Rp12,64 juta setelah Solar",
+      "ok": true,
+      "detail": "Biaya utility hari ini | Rp12,64 juta | Turun 1,8% dari kemarin | Hasil produksi, POC | 96.420 pcs | Naik 2,4% dari kemarin | Biaya per 1.000 pcs | Rp131 ribu | Turun 4,1% dari kemarin | Meter tercatat | 5 dari 5 | Semua meter tercatat"
+    },
+    {
+      "name": "status jadi 2 dari 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter jadi 5 dari 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Solar Normal, batas belum ditetapkan, tanpa Lewat batas (F1+F2)",
+      "ok": true,
+      "detail": "PDAM Produksi | Normal | Reading 21.027,33 m³ · tarif Rp20.000/m³ | Pemakaian hari ini 142 m³ dari batas 200 m³ · 71% · sisa 58 m³ | Biaya hari ini Rp2,84 jt | LPG Usage | Normal | Reading 1.086 kg · tarif Rp19.279/kg | Pemakaian hari ini 86 kg dari batas 130 kg · 66% · sisa 44 kg | Biaya hari ini Rp1,66 jt | Solar Usage | Normal | Reading 5.420 Liter · tarif Rp15.500/Liter | Pemakaian hari ini 21"
+    },
+    {
+      "name": "POC tersimpan",
+      "ok": true,
+      "detail": "POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, ton belum terhitung karena berat per pcs kosong. Catatan: POC tanpa reading utility."
+    },
+    {
+      "name": "ringkasan POC tampil 96.420 pcs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Good Issue menunggu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "badge antrean 4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tabel stok tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ringkasan 7 hari total biaya Rp88.220.804",
+      "ok": true,
+      "detail": "Total biaya utility 7 hari | Rp88.220.804 | Total POC 7 hari | 190.580 pcs | Good Issue menunggu | Rp1.100.000 |  | Good Issue menunggu dihitung dari semua permintaan berstatus Menunggu, karena permintaan tidak mencatat tanggal."
+    },
+    {
+      "name": "ringkasan 7 hari total POC 190.580 pcs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ringkasan Good Issue menunggu Rp1.100.000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tabel 7 hari baris 11 Des Rp12.641.876",
+      "ok": true,
+      "detail": "Tanggal\tBiaya utility\tPOC\tTotal | 5 Des 2026\tRp12.231.177\t—\tRp12.231.177 | 6 Des 2026\tRp12.911.154\t—\tRp12.911.154 | 7 Des 2026\tRp11.815.368\t—\tRp11.815.368 | 8 Des 2026\tRp13.251.505\t—\tRp13.251.505 | 9 Des 2026\tRp12.500.529\t—\tRp12.500.529 | 10 Des 2026\tRp12.869.196\t94.160 pcs\tRp12.869.196 | 11 Des 202"
+    },
+    {
+      "name": "Unduh CSV laporan-7-hari.csv",
+      "ok": true,
+      "detail": "laporan-7-hari.csv"
+    },
+    {
+      "name": "laporan per tanggal total Rp12.641.876",
+      "ok": true,
+      "detail": "Laporan 11 Des 2026 | Hasil produksi (POC) | 96.420 pcs | Meter tercatat | 5 meter | PDAM Produksi | pemakaian 142 m³ | Rp2.840.000 | OK | LPG Usage | pemakaian 86 kg | Rp1.657.994 | OK | Listrik WBP "
+    },
+    {
+      "name": "tombol Setujui tampil (4 antrean)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Setujui terlihat di viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve Bearing stok 18",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS disetujui. Sisa stok sekarang 18."
+    },
+    {
+      "name": "sidebar desktop tampil 240px grafit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "identitas sidebar Operator + Plant Banjarmasin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "badge sidebar 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kartu meter desktop 5 tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Setujui desktop tampil (3 antrean)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve desktop Belt stok 9",
+      "ok": true,
+      "detail": "Permintaan Belt Gear disetujui. Sisa stok sekarang 9."
+    },
+    {
+      "name": "tanpa shift 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa JSON pre",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa Rp0 di HTML awal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa emas/oranye v4 di HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console error 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pass": 69,
+  "total": 69
+}

@@ -1,0 +1,2328 @@
+{
+  "beranda390": {
+    "header": [
+      {
+        "t": "ESS Operator · Plant Banjarmasin 1 QO",
+        "x": 16,
+        "y": 12,
+        "w": 358,
+        "h": 65,
+        "radius": "0px",
+        "pad": "4px 2px",
+        "font": "14px",
+        "bg": "rgb(239, 243, 249)",
+        "shadow": "none"
+      }
+    ],
+    "kpiTile": [
+      {
+        "t": "Utility tercatat hari ini 1/5 Meter belum len",
+        "x": 16,
+        "y": 317,
+        "w": 358,
+        "h": 194,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Utility tercatat hari ini 1/5 Meter belum len",
+        "x": 16,
+        "y": 317,
+        "w": 85,
+        "h": 194,
+        "radius": "18px",
+        "pad": "12px 10px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.06) 0px 4"
+      },
+      {
+        "t": "",
+        "x": 27,
+        "y": 330,
+        "w": 34,
+        "h": 34,
+        "radius": "10px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgb(227, 233, 250)",
+        "shadow": "none"
+      },
+      {
+        "t": "Utility tercatat hari ini",
+        "x": 27,
+        "y": 372,
+        "w": 63,
+        "h": 47,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "12px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "1/5",
+        "x": 27,
+        "y": 418,
+        "w": 63,
+        "h": 25,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "22px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Meter belum lengkap",
+        "x": 27,
+        "y": 446,
+        "w": 63,
+        "h": 52,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "12px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Good Issue menunggu 0 Tidak ada antrean",
+        "x": 107,
+        "y": 317,
+        "w": 85,
+        "h": 194,
+        "radius": "18px",
+        "pad": "12px 10px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.06) 0px 4"
+      },
+      {
+        "t": "",
+        "x": 118,
+        "y": 338,
+        "w": 34,
+        "h": 34,
+        "radius": "10px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgb(251, 240, 211)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "x": 16,
+        "y": 527,
+        "w": 358,
+        "h": 337,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Pemakaian Utility Listrik, air, gas, solar da",
+        "x": 16,
+        "y": 880,
+        "w": 358,
+        "h": 350,
+        "radius": "18px",
+        "pad": "12px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Perlu perhatian Dari data tercatat hari ini 4",
+        "x": 16,
+        "y": 1246,
+        "w": 358,
+        "h": 164,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Status hari ini 1 dari 3 isian selesai Utilit",
+        "x": 16,
+        "y": 1426,
+        "w": 358,
+        "h": 356,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Biaya utility 7 hari Total biaya per hari, 7 ",
+        "x": 16,
+        "y": 1798,
+        "w": 358,
+        "h": 261,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Kalibrasi Jadwal bulan ini 0 alat · master te",
+        "x": 16,
+        "y": 2074,
+        "w": 358,
+        "h": 171,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "bottomNav": [
+      {
+        "t": "Beranda Utility Sparepart More",
+        "x": 0,
+        "y": 773,
+        "w": 390,
+        "h": 71,
+        "radius": "20px",
+        "pad": "6px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "centerBtn": [
+      {
+        "t": "Input cepat",
+        "x": 166,
+        "y": 754,
+        "w": 58,
+        "h": 58,
+        "radius": "50%",
+        "pad": "6px 2px",
+        "font": "12px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.35) 0px 8px 20px 0px"
+      }
+    ],
+    "greet": [
+      {
+        "t": "Selamat malam, QA",
+        "x": 18,
+        "y": 112,
+        "w": 354,
+        "h": 35,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "24px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "donut": [
+      {
+        "t": "",
+        "x": 245,
+        "y": 35,
+        "w": 20,
+        "h": 20,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 293,
+        "y": 35,
+        "w": 20,
+        "h": 20,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 30,
+        "y": 262,
+        "w": 18,
+        "h": 18,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "12px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 35,
+        "y": 338,
+        "w": 18,
+        "h": 18,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 126,
+        "y": 346,
+        "w": 18,
+        "h": 18,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 217,
+        "y": 346,
+        "w": 18,
+        "h": 18,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "",
+        "x": 308,
+        "y": 363,
+        "w": 18,
+        "h": 18,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "0 persen dari total permintaan sudah disetuju",
+        "x": 253,
+        "y": 596,
+        "w": 104,
+        "h": 104,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "pill": [
+      {
+        "t": "Isian belum lengkap",
+        "x": 18,
+        "y": 196,
+        "w": 155,
+        "h": 29,
+        "radius": "999px",
+        "pad": "6px 12px",
+        "font": "12px",
+        "bg": "rgb(251, 243, 220)",
+        "shadow": "none"
+      },
+      {
+        "t": "Tercatat",
+        "x": 291,
+        "y": 544,
+        "w": 66,
+        "h": 25,
+        "radius": "999px",
+        "pad": "4px 9px",
+        "font": "12px",
+        "bg": "rgb(228, 242, 233)",
+        "shadow": "none"
+      },
+      {
+        "t": "Utility",
+        "x": 304,
+        "y": 1342,
+        "w": 51,
+        "h": 25,
+        "radius": "999px",
+        "pad": "4px 9px",
+        "font": "12px",
+        "bg": "rgb(251, 243, 220)",
+        "shadow": "none"
+      },
+      {
+        "t": "Belum lengkap",
+        "x": 252,
+        "y": 1502,
+        "w": 103,
+        "h": 25,
+        "radius": "999px",
+        "pad": "4px 9px",
+        "font": "12px",
+        "bg": "rgb(251, 243, 220)",
+        "shadow": "none"
+      },
+      {
+        "t": "Belum diisi",
+        "x": 275,
+        "y": 1602,
+        "w": 80,
+        "h": 25,
+        "radius": "999px",
+        "pad": "4px 9px",
+        "font": "12px",
+        "bg": "rgb(251, 243, 220)",
+        "shadow": "none"
+      },
+      {
+        "t": "Beres",
+        "x": 303,
+        "y": 1706,
+        "w": 52,
+        "h": 25,
+        "radius": "999px",
+        "pad": "4px 9px",
+        "font": "12px",
+        "bg": "rgb(228, 242, 233)",
+        "shadow": "none"
+      }
+    ],
+    "_doc": {
+      "scrollH": 2349,
+      "innerW": 390,
+      "innerH": 844
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "ESS Operator · Plant Banjarmasin 1 QO Sabtu, ",
+        "w": 390,
+        "h": 2349
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "ESS Operator · Plant Banjarmasin 1 QO Sabtu, ",
+        "w": 390,
+        "h": 2349
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "ESS Operator · Plant Banjarmasin 1 QO Sabtu, ",
+        "w": 390,
+        "h": 2349
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen active done",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 358,
+        "h": 2156
+      },
+      {
+        "tag": "DIV",
+        "cls": "grid",
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "w": 358,
+        "h": 1718
+      }
+    ]
+  },
+  "tap-search": {
+    "hash": "#beranda",
+    "sheet": false,
+    "dialog": [
+      "ESS",
+      "Operator · Plant Banjarmasin",
+      "1",
+      "QO",
+      "Sabtu, 12 Des 2026",
+      "Selamat malam, QA"
+    ]
+  },
+  "tap-bell": {
+    "hash": "#beranda",
+    "sheet": false,
+    "dialog": [
+      "ESS",
+      "Operator · Plant Banjarmasin",
+      "1",
+      "QO",
+      "Notifikasi",
+      "4 meter belum diisi hari ini"
+    ]
+  },
+  "tap-kpiTile": {
+    "hash": "#utility",
+    "sheet": false,
+    "dialog": [
+      "ESS",
+      "Operator · Plant Banjarmasin",
+      "1",
+      "QO",
+      "Utility Monitoring › Input Pembacaan Utility",
+      "Input Pembacaan Utility"
+    ]
+  },
+  "profileOpen": true,
+  "profileAfterNavUtility": [
+    {
+      "visible": true,
+      "y": 643
+    }
+  ],
+  "profileAfterOutsideClick": false,
+  "splash390": {
+    "video": [
+      {
+        "t": "",
+        "x": 0,
+        "y": 312,
+        "w": 390,
+        "h": 219,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "splash": [
+      {
+        "t": "Lewati",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgb(245, 245, 244)",
+        "shadow": "none"
+      }
+    ],
+    "skip": [
+      {
+        "t": "Lewati",
+        "x": 293,
+        "y": 784,
+        "w": 81,
+        "h": 44,
+        "radius": "999px",
+        "pad": "0px 18px",
+        "font": "14px",
+        "bg": "rgba(0, 38, 140, 0.88)",
+        "shadow": "none"
+      }
+    ],
+    "_doc": {
+      "scrollH": 844,
+      "innerW": 390,
+      "innerH": 844
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Lewati",
+        "w": 390,
+        "h": 844
+      },
+      {
+        "tag": "DIV",
+        "cls": "login-screen",
+        "t": "Masuk Angka meter utility, POC, dan Good Issu",
+        "w": 390,
+        "h": 844
+      }
+    ]
+  },
+  "login390": {
+    "logo": [
+      {
+        "t": "",
+        "x": 45,
+        "y": 146,
+        "w": 300,
+        "h": 152,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Masuk Angka meter utility, POC, dan Good Issu",
+        "x": 16,
+        "y": 314,
+        "w": 358,
+        "h": 351,
+        "radius": "18px",
+        "pad": "24px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "input": [
+      {
+        "t": "",
+        "x": 40,
+        "y": 443,
+        "w": 310,
+        "h": 48,
+        "radius": "12px",
+        "pad": "10px 14px",
+        "font": "16px",
+        "bg": "rgb(246, 248, 252)",
+        "shadow": "rgb(226, 234, 243) 0px 0px 0px 1px inset"
+      },
+      {
+        "t": "",
+        "x": 40,
+        "y": 531,
+        "w": 310,
+        "h": 48,
+        "radius": "12px",
+        "pad": "10px 52px 10px 14px",
+        "font": "16px",
+        "bg": "rgb(246, 248, 252)",
+        "shadow": "rgb(226, 234, 243) 0px 0px 0px 1px inset"
+      }
+    ],
+    "btn": [
+      {
+        "t": "Masuk",
+        "x": 40,
+        "y": 595,
+        "w": 310,
+        "h": 46,
+        "radius": "12px",
+        "pad": "0px 18px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "eye": [
+      {
+        "t": "Lihat kata sandi",
+        "x": 304,
+        "y": 533,
+        "w": 44,
+        "h": 44,
+        "radius": "12px",
+        "pad": "1px 6px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "_doc": {
+      "scrollH": 844,
+      "innerW": 390,
+      "innerH": 844
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "login-screen",
+        "t": "Masuk Angka meter utility, POC, dan Good Issu",
+        "w": 390,
+        "h": 844
+      }
+    ]
+  },
+  "focus1": {
+    "tag": "INPUT",
+    "id": "username",
+    "outline": "0px none rgb(20, 33, 61)",
+    "boxShadow": "rgb(226, 234, 243) 0px 0px 0px 1px inset, rgb(227, 233, 250) 0px 0px 0px 3px"
+  },
+  "desktop-administrator-pengguna": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 179,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 1163,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 2148,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 3133,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 4117,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi Nonaktifkan",
+        "x": 422,
+        "y": 5102,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Aktif Reset kata sandi",
+        "x": 422,
+        "y": 6087,
+        "w": 844,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 8840,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 8737,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Administrator NIK administrator · Administrat",
+        "x": 422,
+        "y": 128,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "QA Operator NIK 900001 · Operator",
+        "x": 422,
+        "y": 1113,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "QA SPV NIK 900002 · SPV",
+        "x": 422,
+        "y": 2097,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "QA Shift Leader NIK 900003 · Shift Leader",
+        "x": 422,
+        "y": 3082,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "QA Admin Sparepart NIK 900004 · Admin Sparepa",
+        "x": 422,
+        "y": 4067,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "QA Management NIK 900005 · Management / Dept ",
+        "x": 422,
+        "y": 5051,
+        "w": 844,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 7977,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Buat akun baru Isi NIK, nama, dan peran. Peng",
+        "x": 392,
+        "y": 8017,
+        "w": 904,
+        "h": 422,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Import daftar NIK massal Unggah CSV atau Exce",
+        "x": 392,
+        "y": 8456,
+        "w": 904,
+        "h": 305,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 8840,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 8840
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "w": 1192,
+        "h": 8840
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "w": 960,
+        "h": 8840
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "w": 904,
+        "h": 8737
+      },
+      {
+        "tag": "DIV",
+        "cls": "card",
+        "t": "ADMINISTRATOR Pengguna Login memakai NIK. Nam",
+        "w": 904,
+        "h": 7977
+      },
+      {
+        "tag": "DIV",
+        "cls": "hist",
+        "t": "Administrator NIK administrator · Administrat",
+        "w": 870,
+        "h": 7870
+      },
+      {
+        "tag": "DIV",
+        "cls": "row userrow",
+        "t": "Administrator NIK administrator · Administrat",
+        "w": 870,
+        "h": 977
+      },
+      {
+        "tag": "DIV",
+        "cls": "row userrow",
+        "t": "QA Operator NIK 900001 · Operator Aktif Reset",
+        "w": 870,
+        "h": 977
+      },
+      {
+        "tag": "DIV",
+        "cls": "row userrow",
+        "t": "QA SPV NIK 900002 · SPV Aktif Reset kata sand",
+        "w": 870,
+        "h": 977
+      },
+      {
+        "tag": "DIV",
+        "cls": "row userrow",
+        "t": "QA Shift Leader NIK 900003 · Shift Leader Akt",
+        "w": 870,
+        "h": 977
+      }
+    ]
+  },
+  "desktop-administrator-audit": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 209,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 1143,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 2077,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 3011,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 3945,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 4879,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "12 Des 2026 · 23:33 WITA",
+        "x": 1018,
+        "y": 5813,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 24569,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 24465,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "ganti_kata_sandi user:90019034 oleh 90019034",
+        "x": 422,
+        "y": 209,
+        "w": 116,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "buat_user user:90019034 oleh 900006",
+        "x": 422,
+        "y": 1143,
+        "w": 92,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "buat_reading reading:42 oleh 900001",
+        "x": 422,
+        "y": 2077,
+        "w": 91,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "buat_reading reading:39 oleh 900001",
+        "x": 422,
+        "y": 3011,
+        "w": 91,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "buat_reading reading:36 oleh 900001",
+        "x": 422,
+        "y": 3945,
+        "w": 91,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "buat_reading reading:33 oleh 900001",
+        "x": 422,
+        "y": 4879,
+        "w": 91,
+        "h": 57,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 24465,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 24569,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 24569
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "w": 1192,
+        "h": 24569
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "w": 960,
+        "h": 24569
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "w": 904,
+        "h": 24465
+      },
+      {
+        "tag": "DIV",
+        "cls": "card",
+        "t": "ADMINISTRATOR Audit log Perubahan data, korek",
+        "w": 904,
+        "h": 24465
+      },
+      {
+        "tag": "DIV",
+        "cls": "hist",
+        "t": "ganti_kata_sandi user:90019034 oleh 90019034 ",
+        "w": 870,
+        "h": 24276
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "ganti_kata_sandi user:90019034 oleh 90019034 ",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "buat_user user:90019034 oleh 900006 12 Des 20",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "buat_reading reading:42 oleh 900001 12 Des 20",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "buat_reading reading:39 oleh 900001 12 Des 20",
+        "w": 870,
+        "h": 926
+      }
+    ]
+  },
+  "desktop-administrator-beranda": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 2399,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 2296,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Overview Management Ringkasan eksekutif dari ",
+        "x": 392,
+        "y": 340,
+        "w": 904,
+        "h": 685,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "x": 392,
+        "y": 1042,
+        "w": 521,
+        "h": 214,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Pemakaian Utility Listrik, air, gas, solar da",
+        "x": 392,
+        "y": 1272,
+        "w": 904,
+        "h": 280,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Perlu perhatian Dari data tercatat hari ini 4",
+        "x": 392,
+        "y": 1568,
+        "w": 61,
+        "h": 410,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Status hari ini 1 dari 3 isian selesai Utilit",
+        "x": 469,
+        "y": 1568,
+        "w": 367,
+        "h": 410,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Biaya utility 7 hari Total biaya per hari, 7 ",
+        "x": 392,
+        "y": 1994,
+        "w": 521,
+        "h": 326,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Kalibrasi Jadwal bulan ini 0 alat · master te",
+        "x": 929,
+        "y": 1994,
+        "w": 61,
+        "h": 326,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Pengelolaan Khusus Administrator Buat akun / ",
+        "x": 1005,
+        "y": 1994,
+        "w": 61,
+        "h": 326,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 2399,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 2399
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 1192,
+        "h": 2399
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 960,
+        "h": 2399
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 904,
+        "h": 2296
+      },
+      {
+        "tag": "DIV",
+        "cls": "grid",
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "w": 904,
+        "h": 1278
+      },
+      {
+        "tag": "ASIDE",
+        "cls": "side sidebar",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 248,
+        "h": 900
+      },
+      {
+        "tag": "NAV",
+        "cls": "nav sidenav",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 220,
+        "h": 698
+      },
+      {
+        "tag": "SECTION",
+        "cls": "card",
+        "t": "Overview Management Ringkasan eksekutif dari ",
+        "w": 904,
+        "h": 685
+      }
+    ]
+  },
+  "desktop-operator-utility": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "180 kg 7,83 Mmbtu · Rp3.470.220 Normal Koreks",
+        "x": 1018,
+        "y": 2137,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "187 kg 8,14 Mmbtu · Rp3.605.173 Normal Koreks",
+        "x": 1018,
+        "y": 3071,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "194 kg 8,44 Mmbtu · Rp3.740.126 Normal Koreks",
+        "x": 1018,
+        "y": 4005,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "0 kWh Rp0 Baseline Koreksi",
+        "x": 1018,
+        "y": 4939,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "0 kWh Rp0 Baseline Koreksi",
+        "x": 1018,
+        "y": 5873,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "0 m³ Rp0 Baseline Koreksi",
+        "x": 1018,
+        "y": 6807,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "190,5 kg 8,29 Mmbtu · Rp3.672.650 Normal Kore",
+        "x": 1018,
+        "y": 7741,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 9685,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 9581,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Gas LPG 12 Des 2026 · pemakaian harian · oleh",
+        "x": 422,
+        "y": 2137,
+        "w": 271,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Gas LPG 11 Des 2026 · pemakaian harian · oleh",
+        "x": 422,
+        "y": 3071,
+        "w": 271,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Gas LPG 10 Des 2026 · pemakaian harian · oleh",
+        "x": 422,
+        "y": 4005,
+        "w": 271,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Listrik LWBP 9 Des 2026 · angka meter 1.010 k",
+        "x": 422,
+        "y": 4939,
+        "w": 300,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Listrik WBP 9 Des 2026 · angka meter 1.010 kW",
+        "x": 422,
+        "y": 5873,
+        "w": 300,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Air PDAM 9 Des 2026 · angka meter 1.010 m³ · ",
+        "x": 422,
+        "y": 6807,
+        "w": 290,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Tanggal Pembacaan Waktu Dicatat oleh QA Opera",
+        "x": 392,
+        "y": 113,
+        "w": 904,
+        "h": 131,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Meter hari ini Pilih kartu meter untuk meliha",
+        "x": 392,
+        "y": 1211,
+        "w": 904,
+        "h": 595,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Tren 7 hari — Listrik LWBP Tren muncul setela",
+        "x": 392,
+        "y": 1823,
+        "w": 904,
+        "h": 162,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Riwayat Pembacaan Cari riwayat Gas LPG 12 Des",
+        "x": 392,
+        "y": 2001,
+        "w": 904,
+        "h": 7605,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 9685,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 9685
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "w": 1192,
+        "h": 9685
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "w": 960,
+        "h": 9685
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "w": 904,
+        "h": 9581
+      },
+      {
+        "tag": "DIV",
+        "cls": "card",
+        "t": "Riwayat Pembacaan Cari riwayat Gas LPG 12 Des",
+        "w": 904,
+        "h": 7605
+      },
+      {
+        "tag": "DIV",
+        "cls": "hist",
+        "t": "Gas LPG 12 Des 2026 · pemakaian harian · oleh",
+        "w": 870,
+        "h": 7464
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Utility Monitoring › Input Pembacaan Utility ",
+        "w": 904,
+        "h": 1171
+      },
+      {
+        "tag": "FORM",
+        "cls": "",
+        "t": "Tanggal Pembacaan Waktu Dicatat oleh QA Opera",
+        "w": 904,
+        "h": 1083
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "Gas LPG 12 Des 2026 · pemakaian harian · oleh",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "Gas LPG 11 Des 2026 · pemakaian harian · oleh",
+        "w": 870,
+        "h": 926
+      }
+    ]
+  },
+  "desktop-operator-sparepart": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "21 Pcs Rp150.000 Tersedia",
+        "x": 1018,
+        "y": 1279,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "100 Pcs Rp5.000 Tersedia",
+        "x": 1018,
+        "y": 2213,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "50 Liter Rp45.000 Tersedia",
+        "x": 1018,
+        "y": 3147,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "Sparepart › Input Penggunaan Sparepart Input ",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 4157,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Sparepart › Input Penggunaan Sparepart Input ",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 4053,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Bearing QA 6204 QA-BRG-001",
+        "x": 422,
+        "y": 1279,
+        "w": 117,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Baut QA M8 QA-BRG-002",
+        "x": 422,
+        "y": 2213,
+        "w": 82,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Oli QA Hidrolik QA-BRG-003",
+        "x": 422,
+        "y": 3147,
+        "w": 101,
+        "h": 39,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Detail Pemakaian Cari material dari kode atau",
+        "x": 392,
+        "y": 113,
+        "w": 904,
+        "h": 792,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Riwayat Good Issue Cari riwayat Belum ada per",
+        "x": 392,
+        "y": 921,
+        "w": 904,
+        "h": 206,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Stok material Cari stok Bearing QA 6204 QA-BR",
+        "x": 392,
+        "y": 1143,
+        "w": 904,
+        "h": 2935,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 4157,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 4157
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Sparepart › Input Penggunaan Sparepart Input ",
+        "w": 1192,
+        "h": 4157
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "Sparepart › Input Penggunaan Sparepart Input ",
+        "w": 960,
+        "h": 4157
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "Sparepart › Input Penggunaan Sparepart Input ",
+        "w": 904,
+        "h": 4053
+      },
+      {
+        "tag": "DIV",
+        "cls": "card",
+        "t": "Stok material Cari stok Bearing QA 6204 QA-BR",
+        "w": 904,
+        "h": 2935
+      },
+      {
+        "tag": "DIV",
+        "cls": "hist",
+        "t": "Bearing QA 6204 QA-BRG-001 21 Pcs Rp150.000 T",
+        "w": 870,
+        "h": 2794
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "Bearing QA 6204 QA-BRG-001 21 Pcs Rp150.000 T",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "Baut QA M8 QA-BRG-002 100 Pcs Rp5.000 Tersedi",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "DIV",
+        "cls": "row",
+        "t": "Oli QA Hidrolik QA-BRG-003 50 Liter Rp45.000 ",
+        "w": 870,
+        "h": 926
+      },
+      {
+        "tag": "ASIDE",
+        "cls": "side sidebar",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 248,
+        "h": 900
+      }
+    ]
+  },
+  "desktop-operator-beranda": {
+    "sidebar": [
+      {
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 900,
+        "radius": "0px",
+        "pad": "22px 14px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "main": [
+      {
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "x": 364,
+        "y": 0,
+        "w": 960,
+        "h": 1698,
+        "radius": "0px",
+        "pad": "24px 28px 40px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      },
+      {
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "x": 392,
+        "y": 24,
+        "w": 904,
+        "h": 1595,
+        "radius": "0px",
+        "pad": "0px",
+        "font": "14px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    ],
+    "card": [
+      {
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "x": 392,
+        "y": 340,
+        "w": 521,
+        "h": 214,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Pemakaian Utility Listrik, air, gas, solar da",
+        "x": 392,
+        "y": 571,
+        "w": 904,
+        "h": 280,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Perlu perhatian Dari data tercatat hari ini 4",
+        "x": 392,
+        "y": 867,
+        "w": 61,
+        "h": 410,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Status hari ini 1 dari 3 isian selesai Utilit",
+        "x": 469,
+        "y": 867,
+        "w": 367,
+        "h": 410,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Biaya utility 7 hari Total biaya per hari, 7 ",
+        "x": 392,
+        "y": 1293,
+        "w": 521,
+        "h": 326,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      },
+      {
+        "t": "Kalibrasi Jadwal bulan ini 0 alat · master te",
+        "x": 929,
+        "y": 1293,
+        "w": 61,
+        "h": 326,
+        "radius": "18px",
+        "pad": "16px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "shadow": "rgba(10, 42, 143, 0.05) 0px 1px 2px 0px, rgba(10, 42, 143, 0.07) 0px 8"
+      }
+    ],
+    "inputCepat": [
+      {
+        "t": "+ Input cepat",
+        "x": 14,
+        "y": 88,
+        "w": 220,
+        "h": 48,
+        "radius": "14px",
+        "pad": "0px 14px",
+        "font": "14px",
+        "bg": "rgb(0, 38, 140)",
+        "shadow": "rgba(10, 42, 143, 0.28) 0px 6px 16px 0px"
+      }
+    ],
+    "_doc": {
+      "scrollH": 1698,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 1440,
+        "h": 1698
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 1192,
+        "h": 1698
+      },
+      {
+        "tag": "MAIN",
+        "cls": "",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 960,
+        "h": 1698
+      },
+      {
+        "tag": "SECTION",
+        "cls": "screen done active",
+        "t": "Sabtu, 12 Des 2026 Selamat malam, QA Masuk se",
+        "w": 904,
+        "h": 1595
+      },
+      {
+        "tag": "DIV",
+        "cls": "grid",
+        "t": "Biaya Sparepart Des 2026 · Good Issue disetuj",
+        "w": 904,
+        "h": 1278
+      },
+      {
+        "tag": "ASIDE",
+        "cls": "side sidebar",
+        "t": "+ Input cepat OPERASIONAL Beranda Utility POC",
+        "w": 248,
+        "h": 900
+      }
+    ]
+  },
+  "longNameCreate": 201,
+  "longNameFirstLoginText": [
+    "ESS",
+    "Operator · Plant Banjarmasin",
+    "MR",
+    "Wajib ganti kata sandi",
+    "Ini login pertama dengan kata sandi awal dari Administrator. Buat kata sandi baru Anda sendiri (minimal 10 karakter) untuk melanjutkan.",
+    "Kata sandi awal",
+    "Kata sandi baru",
+    "Ulangi kata sandi baru",
+    "Simpan kata sandi baru",
+    "Beranda",
+    "Utility",
+    "Sparepart",
+    "More"
+  ],
+  "longName": {
+    "greet": [],
+    "header": [
+      {
+        "t": "ESS Operator · Plant Banjarmasin MR",
+        "x": 16,
+        "y": 12,
+        "w": 358,
+        "h": 65,
+        "radius": "0px",
+        "pad": "4px 2px",
+        "font": "14px",
+        "bg": "rgb(239, 243, 249)",
+        "shadow": "none"
+      }
+    ],
+    "_doc": {
+      "scrollH": 844,
+      "innerW": 390,
+      "innerH": 844
+    },
+    "_tallest": [
+      {
+        "tag": "DIV",
+        "cls": "app shell",
+        "t": "ESS Operator · Plant Banjarmasin MR Wajib gan",
+        "w": 390,
+        "h": 844
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "t": "ESS Operator · Plant Banjarmasin MR Wajib gan",
+        "w": 390,
+        "h": 844
+      }
+    ]
+  },
+  "beranda360": {
+    "overflowX": 0,
+    "scrollH": 2427
+  },
+  "dark": {
+    "bodyBg": "rgb(239, 243, 249)"
+  }
+}

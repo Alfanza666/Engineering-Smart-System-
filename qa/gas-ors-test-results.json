@@ -1,0 +1,87 @@
+[
+  {
+    "name": "meter gas Kg Usage Mmbtu",
+    "pass": true,
+    "detail": "{'id': 2, 'name': 'LPG Usage', 'unit': 'Kg', 'type': 'Usage', 'tariff': 19279, 'initial': None, 'billing_unit': 'Kg', 'multiply': 1, 'report_unit': 'Mmbtu', 'report_factor': 0.043506105}"
+  },
+  {
+    "name": "meter tanpa gas_factor",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "config tanpa faktor",
+    "pass": true,
+    "detail": "LPG persis ORS: tipe Usage, pemakaian harian diinput langsung kg, tarif Rp19.279/kg, laporan Mmbtu = kg x 0,043506105."
+  },
+  {
+    "name": "endpoint gas-factor hilang (404)",
+    "pass": true,
+    "detail": "404"
+  },
+  {
+    "name": "preview 200kg",
+    "pass": true,
+    "detail": "{'id': 0, 'meter_id': 2, 'name': 'LPG Usage', 'unit': 'Kg', 'date': '2026-12-12', 'previous': 0, 'value': 200, 'usage': 200, 'usage_kg': 200, 'usage_mmbtu': 8.7012, 'cost_status': 'ok', 'usage_only': True, 'cost': 3855800, 'status': 'OK', 'created_by': ''}"
+  },
+  {
+    "name": "preview Mmbtu",
+    "pass": true,
+    "detail": "8.7012"
+  },
+  {
+    "name": "preview biaya",
+    "pass": true,
+    "detail": "3855800"
+  },
+  {
+    "name": "simpan gas kg staging",
+    "pass": true,
+    "detail": "{'id': 1330, 'meter_id': 2, 'name': 'LPG Usage', 'unit': 'Kg', 'date': '2026-12-12', 'previous': 0, 'value': 200, 'usage': 200, 'usage_kg': 200, 'usage_mmbtu': 8.7012, 'cost_status': 'ok', 'usage_only': True, 'cost': 3855800, 'status': 'OK', 'created_by': 'administrator'}"
+  },
+  {
+    "name": "duplikat ditolak",
+    "pass": true,
+    "detail": "400"
+  },
+  {
+    "name": "koreksi gas kg",
+    "pass": true,
+    "detail": "{'id': 1330, 'meter_id': 2, 'name': 'LPG Usage', 'unit': 'Kg', 'date': '2026-12-12', 'previous': 0, 'value': 210.5, 'usage': 210.5, 'usage_kg': 210.5, 'usage_mmbtu': 9.158, 'cost_status': 'ok', 'usage_only': True, 'cost': 4058229.5, 'status': 'OK', 'created_by': 'administrator', 'corrected_by': 'administrator', 'corrected_at': '2026-12-12T11:30:39+08:00', 'correction_reason': 'uji koreksi gas kg'}"
+  },
+  {
+    "name": "riwayat 40 utuh",
+    "pass": true,
+    "detail": "40"
+  },
+  {
+    "name": "10Des 189,37kg biaya persis",
+    "pass": true,
+    "detail": "{'id': 203, 'meter_id': 2, 'name': 'LPG Usage', 'unit': 'Kg', 'date': '2026-12-10', 'previous': 0, 'value': 189.37, 'usage': 189.37, 'usage_kg': 189.37, 'usage_mmbtu': 8.2388, 'cost_status': 'ok', 'legacy_kg': True, 'usage_only': True, 'origin': 'ORS_IMPORT', 'cost': 3650864.23, 'status': 'OK', 'created_by': 'administrator'}"
+  },
+  {
+    "name": "Nov total kg",
+    "pass": true,
+    "detail": "6536.25"
+  },
+  {
+    "name": "Des total kg",
+    "pass": true,
+    "detail": "2308.45"
+  },
+  {
+    "name": "export daily",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "export monthly",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "baseline gas ditolak",
+    "pass": true,
+    "detail": "400"
+  }
+]

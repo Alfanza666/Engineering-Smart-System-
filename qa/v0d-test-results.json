@@ -1,0 +1,474 @@
+{
+  "date": "2026-12-12",
+  "base": "http://127.0.0.1:3323",
+  "pass": 53,
+  "fail": 0,
+  "total": 53,
+  "measure": {
+    "order": [
+      {
+        "key": "sapaan",
+        "y": 94,
+        "txt": "Selamat pagi, Operator"
+      },
+      {
+        "key": "utilboxes",
+        "y": 155,
+        "txt": "Utility hari ini"
+      },
+      {
+        "key": "costcard",
+        "y": 378,
+        "txt": "Biaya Sparepart"
+      },
+      {
+        "key": "statuscard",
+        "y": 642,
+        "txt": "Status hari ini"
+      },
+      {
+        "key": "chartcard",
+        "y": 1058,
+        "txt": "Biaya utility 7 hari"
+      },
+      {
+        "key": "queuecard",
+        "y": 1221,
+        "txt": "Good Issue menunggu"
+      },
+      {
+        "key": "quickcard",
+        "y": 1373,
+        "txt": "Aksi cepat"
+      }
+    ],
+    "uboxes": [
+      {
+        "x": 27,
+        "y": 237,
+        "w": 80,
+        "h": 114
+      },
+      {
+        "x": 113,
+        "y": 237,
+        "w": 80,
+        "h": 114
+      },
+      {
+        "x": 198,
+        "y": 237,
+        "w": 80,
+        "h": 114
+      },
+      {
+        "x": 284,
+        "y": 237,
+        "w": 80,
+        "h": 114
+      }
+    ],
+    "uboxGap": 6,
+    "clayCard": {
+      "radius": "24px",
+      "shadow": "rgba(110, 132, 143, 0.2) 8px 10px 22px 0px, rgba(255, 255, 255, 0.85) -6px -6px 16px 0px, rgba(255, 255, 255, 0.95) 2px 2px 4px 0px inset, rgba(110, 132, 143, 0.13) -3px -4px 7px 0px inset",
+      "hasInset": true
+    },
+    "clayUbox": {
+      "radius": "20px",
+      "shadow": "rgba(110, 132, 143, 0.17) 5px 6px 13px 0px, rgba(255, 255, 255, 0.85) -4px -4px 10px 0px, rgba(255, 255, 255, 0.95) 2px 2px 3px 0px inset, rgba(110, 132, 143, 0.12) -2px -3px 5px 0px inset",
+      "hasInset": true
+    },
+    "bodyBg": "rgb(233, 237, 246)"
+  },
+  "trend": [
+    {
+      "name": "LWBP",
+      "trend": "↑ +10%",
+      "cls": "utrend up",
+      "color": "rgb(227, 6, 19)",
+      "big": "220 kWh",
+      "aria": "Listrik LWBP naik 10 persen dibanding kemarin",
+      "h": 101,
+      "trendH": 13,
+      "trendLines": 1
+    },
+    {
+      "name": "WBP",
+      "trend": "↓ −10%",
+      "cls": "utrend down",
+      "color": "rgb(227, 6, 19)",
+      "big": "180 kWh",
+      "aria": "Listrik WBP turun 10 persen dibanding kemarin",
+      "h": 101,
+      "trendH": 13,
+      "trendLines": 1
+    },
+    {
+      "name": "Air PDAM",
+      "trend": "— 0%",
+      "cls": "utrend flat",
+      "color": "rgb(102, 112, 122)",
+      "big": "100 m³",
+      "aria": "PDAM Produksi, sama seperti kemarin",
+      "h": 101,
+      "trendH": 13,
+      "trendLines": 1
+    },
+    {
+      "name": "Gas LPG",
+      "trend": "—",
+      "cls": "utrend none",
+      "color": "rgb(102, 112, 122)",
+      "big": "50 kg",
+      "aria": "LPG Usage, data kemarin belum ada",
+      "h": 101,
+      "trendH": 13,
+      "trendLines": 1
+    }
+  ],
+  "desk": {
+    "mainW": 480,
+    "mainMaxW": "480px",
+    "uboxOneRow": true,
+    "uboxW": [
+      92,
+      92,
+      92,
+      92
+    ],
+    "uboxGap": 8,
+    "cardHeads": [
+      "Utility hari ini",
+      "Biaya Sparepart",
+      "Status hari ini",
+      "Biaya utility 7 hari",
+      "Good Issue menunggu",
+      "Aksi cepat"
+    ],
+    "clayRadius": [
+      "24px",
+      "24px",
+      "24px",
+      "24px",
+      "24px",
+      "24px"
+    ],
+    "clayInset": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "uboxRadius": "20px",
+    "trendTxt": [
+      "↑ +10%",
+      "↓ −10%",
+      "— 0%",
+      "—"
+    ],
+    "hasPerawatan": false,
+    "docOverflow": 0,
+    "cardOverflow": [
+      {
+        "c": "card utilboxes",
+        "sw": 422,
+        "cw": 422
+      },
+      {
+        "c": "card costcard",
+        "sw": 422,
+        "cw": 422
+      },
+      {
+        "c": "card statuscard",
+        "sw": 422,
+        "cw": 422
+      },
+      {
+        "c": "card chartcard",
+        "sw": 422,
+        "cw": 422
+      },
+      {
+        "c": "card queuecard",
+        "sw": 422,
+        "cw": 422
+      },
+      {
+        "c": "card quickcard",
+        "sw": 422,
+        "cw": 422
+      }
+    ]
+  },
+  "results": [
+    {
+      "name": "login tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login salah ditolak (tetap di login, Beranda tidak aktif)",
+      "ok": true,
+      "detail": "ESS | Engineering Smart System | Plant Banjarmasin | Masuk |  | Input utility, POC, dan Good Issue sparepart harian. |  | Email | Kata sandi | Masuk | Email atau kata sandi salah. Periksa lagi, lalu coba masuk. |  | Akun demo: admin@ess.demo, operato"
+    },
+    {
+      "name": "Beranda TANPA teks \"Perawatan\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Beranda TANPA teks \"Segera hadir\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Beranda TANPA tile PM/CM/WO",
+      "ok": true,
+      "detail": "teks awal: Selamat pagi, Operator |  | Ini yang terjadi di plant hari ini, Sabtu, 12 Des 2026. |  | UTILITY | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | — | — | Belum ada "
+    },
+    {
+      "name": "Beranda TANPA \"Work Order\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada elemen #tiles (KPI lama) di Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tidak ada Solar di Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "urutan section Beranda persis spek",
+      "ok": true,
+      "detail": "[{\"key\":\"sapaan\",\"y\":94,\"txt\":\"Selamat pagi, Operator\"},{\"key\":\"utilboxes\",\"y\":155,\"txt\":\"Utility hari ini\"},{\"key\":\"costcard\",\"y\":378,\"txt\":\"Biaya Sparepart\"},{\"key\":\"statuscard\",\"y\":642,\"txt\":\"Status hari ini\"},{\"key\":\"chartcard\",\"y\":1058,\"txt\":\"Biaya utility 7 hari\"},{\"key\":\"queuecard\",\"y\":1221,\"txt\":\"Good Issue menunggu\"},{\"key\":\"quickcard\",\"y\":1373,\"txt\":\"Aksi cepat\"}]"
+    },
+    {
+      "name": "urutan y menaik (visual top->bottom)",
+      "ok": true,
+      "detail": "[94,155,378,642,1058,1221,1373]"
+    },
+    {
+      "name": "sapaan tampil pertama",
+      "ok": true,
+      "detail": "Selamat pagi, Operator"
+    },
+    {
+      "name": "kartu kedua = Biaya Sparepart",
+      "ok": true,
+      "detail": "[\"Utility hari ini\",\"Biaya Sparepart\",\"Status hari ini\",\"Biaya utility 7 hari\",\"Good Issue menunggu\",\"Aksi cepat\"]"
+    },
+    {
+      "name": "Utility 4 kotak 1 baris di 390px",
+      "ok": true,
+      "detail": "[\"27+80\",\"113+80\",\"198+80\",\"284+80\"]"
+    },
+    {
+      "name": "gap antar-kotak Utility rapat 6-8px",
+      "ok": true,
+      "detail": "gap=6"
+    },
+    {
+      "name": "lebar kolom Utility >=70px",
+      "ok": true,
+      "detail": "min=80"
+    },
+    {
+      "name": "label utility (LWBP/WBP/Air PDAM/Gas LPG)",
+      "ok": true,
+      "detail": "[\"LWBP\",\"WBP\",\"Air PDAM\",\"Gas LPG\"]"
+    },
+    {
+      "name": "tren kosong (belum input hari ini): semua \"—\" tanpa panah",
+      "ok": true,
+      "detail": "[\"—\",\"—\",\"—\",\"—\"]"
+    },
+    {
+      "name": "clay: border-radius kartu (.card) >=20px",
+      "ok": true,
+      "detail": "radius=24px"
+    },
+    {
+      "name": "clay: SEMUA kartu Beranda radius >=20px",
+      "ok": true,
+      "detail": "[\"24px\",\"24px\",\"24px\",\"24px\",\"24px\",\"24px\"]"
+    },
+    {
+      "name": "clay: box-shadow kartu mengandung inset",
+      "ok": true,
+      "detail": "rgba(110, 132, 143, 0.2) 8px 10px 22px 0px, rgba(255, 255, 255, 0.85) -6px -6px 16px 0px, rgba(255, 255, 255, 0.95) 2px 2px 4px 0px inset, rgba(110, 132, 143, 0.13) -3px -4px 7px 0px inset"
+    },
+    {
+      "name": "clay: SEMUA kartu box-shadow inset",
+      "ok": true,
+      "detail": "true,true,true,true,true,true"
+    },
+    {
+      "name": "clay: kotak Utility box-shadow inset",
+      "ok": true,
+      "detail": "radius=20px shadow=rgba(110, 132, 143, 0.17) 5px 6px 13px 0px, rgba(255, 255, 255, 0.85) -4px -4px 10px 0px, rgba(255, 255, 255, 0.95) 2px 2px 3px 0px inset, rgba(110, 132, 143, 0.12) -2px -3px 5px 0px inset"
+    },
+    {
+      "name": "clay: radius kotak Utility >=20px",
+      "ok": true,
+      "detail": "radius ubox=20px (token --r-sm)"
+    },
+    {
+      "name": "clay: topbar + aksi cepat + bottomnav inset",
+      "ok": true,
+      "detail": "topbar r=20px quick r=20px nav r=24px"
+    },
+    {
+      "name": "tidak ada overflow horizontal 390px",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "Utility LWBP preview+simpan (usage 220)",
+      "ok": true,
+      "detail": "Reading Listrik LWBP tanggal 12 Des 2026 tersimpan. Pemakaian 220 kWh, biaya Rp227.872. || Pratinjau: Listrik LWBP · 12 Des 2026 | Reading sebelumnya | 200.200 kWh | Reading saat ini | 200.420 kWh | Pemakaian | 220 kWh | Perkiraan biaya | Rp227.872 | Status | OK | Batas harian | Dalam batas"
+    },
+    {
+      "name": "Utility WBP preview+simpan (usage 180)",
+      "ok": true,
+      "detail": "Reading Listrik WBP tanggal 12 Des 2026 tersimpan. Pemakaian 180 kWh, biaya Rp279.661."
+    },
+    {
+      "name": "Utility PDAM preview+simpan (usage 100)",
+      "ok": true,
+      "detail": "Reading PDAM Produksi tanggal 12 Des 2026 tersimpan. Pemakaian 100 m³, biaya Rp2.000.000."
+    },
+    {
+      "name": "Utility LPG preview+simpan (usage 50)",
+      "ok": true,
+      "detail": "Reading LPG Usage tanggal 12 Des 2026 tersimpan. Pemakaian 50 kg, biaya Rp963.950."
+    },
+    {
+      "name": "tren LWBP naik: ↑ merah +10%",
+      "ok": true,
+      "detail": "{\"name\":\"LWBP\",\"trend\":\"↑ +10%\",\"cls\":\"utrend up\",\"color\":\"rgb(227, 6, 19)\",\"big\":\"220 kWh\",\"aria\":\"Listrik LWBP naik 10 persen dibanding kemarin\",\"h\":101,\"trendH\":13,\"trendLines\":1}"
+    },
+    {
+      "name": "tren WBP turun: ↓ merah −10% (bukan hijau)",
+      "ok": true,
+      "detail": "{\"name\":\"WBP\",\"trend\":\"↓ −10%\",\"cls\":\"utrend down\",\"color\":\"rgb(227, 6, 19)\",\"big\":\"180 kWh\",\"aria\":\"Listrik WBP turun 10 persen dibanding kemarin\",\"h\":101,\"trendH\":13,\"trendLines\":1}"
+    },
+    {
+      "name": "tren Air PDAM sama: — 0%",
+      "ok": true,
+      "detail": "{\"name\":\"Air PDAM\",\"trend\":\"— 0%\",\"cls\":\"utrend flat\",\"color\":\"rgb(102, 112, 122)\",\"big\":\"100 m³\",\"aria\":\"PDAM Produksi, sama seperti kemarin\",\"h\":101,\"trendH\":13,\"trendLines\":1}"
+    },
+    {
+      "name": "tren Gas LPG tanpa kemarin: — tanpa panah",
+      "ok": true,
+      "detail": "{\"name\":\"Gas LPG\",\"trend\":\"—\",\"cls\":\"utrend none\",\"color\":\"rgb(102, 112, 122)\",\"big\":\"50 kg\",\"aria\":\"LPG Usage, data kemarin belum ada\",\"h\":101,\"trendH\":13,\"trendLines\":1}"
+    },
+    {
+      "name": "tren 1 baris setelah ada data",
+      "ok": true,
+      "detail": "baris=[1,1,1,1] h=[101,101,101,101]"
+    },
+    {
+      "name": "nilai akhir count-up persis data (220/180/100/50)",
+      "ok": true,
+      "detail": "[\"220 kWh\",\"180 kWh\",\"100 m³\",\"50 kg\"]"
+    },
+    {
+      "name": "aria-label tren menyebut naik/turun/sama/belum ada",
+      "ok": true,
+      "detail": "[\"Listrik LWBP naik 10 persen dibanding kemarin\",\"Listrik WBP turun 10 persen dibanding kemarin\",\"PDAM Produksi, sama seperti kemarin\",\"LPG Usage, data kemarin belum ada\"]"
+    },
+    {
+      "name": "overflow horizontal 0 setelah data masuk",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "POC simpan",
+      "ok": true,
+      "detail": "POC tanggal 12 Des 2026 tersimpan: 100.000 pcs, setara 250.000 ton."
+    },
+    {
+      "name": "Good Issue terkirim",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS sebanyak 2 terkirim, nilai Rp300.000. Menunggu persetujuan Admin Sparepart."
+    },
+    {
+      "name": "antrean Beranda tampilkan Good Issue baru",
+      "ok": true,
+      "detail": "Bearing SLS, 2 pcs | penggantian bearing slicer | Rp300 rb | Store 4000 | Menunggu Admin Sparepart"
+    },
+    {
+      "name": "operator TIDAK melihat tombol Setujui (peran)",
+      "ok": true,
+      "detail": "tombol approve operator=0"
+    },
+    {
+      "name": "sparepart melihat tombol Setujui",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Good Issue disetujui (hilang dari antrean)",
+      "ok": true,
+      "detail": "Tidak ada antrean persetujuan."
+    },
+    {
+      "name": "Laporan tampil (ringkasan 7 hari + tabel)",
+      "ok": true,
+      "detail": "Laporan |  | Ringkasan 7 hari terakhir dan laporan harian per tanggal. |  | Ringkasan 7 hari | Total biaya utility 7 hari | Rp5.989.372 | Total POC 7 hari | 100.000 pcs | Good Issue menunggu | Rp0 |  | Good Issue menunggu dihitung dari semua permintaan berstatus Menunggu, karena permintaan tidak men"
+    },
+    {
+      "name": "CSV terunduh + berisi data 12 Des",
+      "ok": true,
+      "detail": "Tanggal,Biaya utility (Rp),POC (pcs),Total (Rp) | 2026-12-06,0,0,0 | 2026-12-07,0,0,0"
+    },
+    {
+      "name": "Lihat laporan per tanggal tampil",
+      "ok": true,
+      "detail": "Laporan 12 Des 2026 | Hasil produksi (POC) | 100.000 pcs, 250.000 ton | Meter tercatat | 4 meter | Listrik LWBP | pemakaian 220 kWh | Rp227.872 | OK | Listrik WBP | pemakaian 180 kWh | Rp279.661 | OK | PDAM Produksi | pemakaian 100 m³ | Rp2.000.000 | OK | LPG Usage | pemakaian 50 kg | Rp963.950 | OK"
+    },
+    {
+      "name": "desktop: TANPA Perawatan/Segera hadir/Work Order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: urutan kartu sama (Utility->Biaya Sparepart->...)",
+      "ok": true,
+      "detail": "[\"Utility hari ini\",\"Biaya Sparepart\",\"Status hari ini\",\"Biaya utility 7 hari\",\"Good Issue menunggu\",\"Aksi cepat\"]"
+    },
+    {
+      "name": "desktop: Utility 4 kotak 1 baris gap rapat",
+      "ok": true,
+      "detail": "w=[92,92,92,92] gap=8"
+    },
+    {
+      "name": "desktop: clay kartu radius >=20px + inset",
+      "ok": true,
+      "detail": "radius=[\"24px\",\"24px\",\"24px\",\"24px\",\"24px\",\"24px\"] uboxRadius=20px"
+    },
+    {
+      "name": "desktop: tren tampil (naik/turun)",
+      "ok": true,
+      "detail": "[\"↑ +10%\",\"↓ −10%\",\"— 0%\",\"—\"]"
+    },
+    {
+      "name": "desktop: overflow 0",
+      "ok": true,
+      "detail": "doc=0 [{\"c\":\"card utilboxes\",\"sw\":422,\"cw\":422},{\"c\":\"card costcard\",\"sw\":422,\"cw\":422},{\"c\":\"card statuscard\",\"sw\":422,\"cw\":422},{\"c\":\"card chartcard\",\"sw\":422,\"cw\":422},{\"c\":\"card queuecard\",\"sw\":422,\"cw\":422},{\"c\":\"card quickcard\",\"sw\":422,\"cw\":422}]"
+    },
+    {
+      "name": "tanpa error konsol/pageerror (401 login salah dikecualikan, disengaja)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

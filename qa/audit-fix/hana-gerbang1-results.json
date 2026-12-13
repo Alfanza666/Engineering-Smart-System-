@@ -1,0 +1,138 @@
+{
+  "probe": "hana-gerbang1",
+  "binary": "/home/hatch/workspace/goals/engineering-smart-system-build/ess-go/ess-go-gerbang5",
+  "version": "v1.7.1",
+  "date_wita": "2026-12-13",
+  "total": 21,
+  "pass": 21,
+  "fail": 0,
+  "verdict": "SEMUA LULUS (tetap perlu tinjauan screenshot Hana)",
+  "results": [
+    {
+      "id": "G1-5a",
+      "n": "login sandi awal mengembalikan must_change_password=true",
+      "ok": true,
+      "d": "must_change=true"
+    },
+    {
+      "id": "G1-5b",
+      "n": "API selain ganti-sandi ditolak 403 sebelum sandi diganti",
+      "ok": true,
+      "d": "GET /api/utility -> 403 {\"error\":\"wajib ganti kata sandi awal dulu\"}"
+    },
+    {
+      "id": "G1-5c",
+      "n": "dialog \"Wajib ganti kata sandi\" tampil saat login pertama, tombol batal disembunyikan",
+      "ok": true,
+      "d": "{\"open\":true,\"text\":\"Wajib ganti kata sandi\\n\\nIni pertama masuk dengan kata sandi awal dari Administrator. Buat kata sandi baru Anda sendiri (minimal 10 karakter) untuk melanjutkan.\\n\",\"cancelHidden\":true}"
+    },
+    {
+      "id": "G1-5d",
+      "n": "dialog tidak bisa dilewati dengan Escape / pindah layar",
+      "ok": true,
+      "d": "dlg.open=true"
+    },
+    {
+      "id": "G1-5e",
+      "n": "sesudah ganti sandi di UI dialog tutup dan Beranda termuat",
+      "ok": true,
+      "d": "{\"open\":false,\"kpi\":4}"
+    },
+    {
+      "id": "G1-1a",
+      "n": "SERVER POST /api/utility meter 466,3->100 ditolak 4xx",
+      "ok": true,
+      "d": "status=400 {\"error\":\"angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter diganti dengan alasan\"}"
+    },
+    {
+      "id": "G1-1b",
+      "n": "SERVER POST /api/utility/batch meter mundur ditolak 4xx (atomik, tidak ada tersimpan)",
+      "ok": true,
+      "d": "status=400 {\"code\":\"UTILITY_DUPLICATE\",\"error\":\"Tidak ada yang disimpan: angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter digant"
+    },
+    {
+      "id": "G1-1c",
+      "n": "SERVER GET /api/utility/preview meter mundur ditolak 4xx",
+      "ok": true,
+      "d": "status=400 {\"error\":\"angka meter lebih kecil dari angka sebelumnya; bila meter diganti/reset, gunakan alur meter diganti dengan alasan\"}"
+    },
+    {
+      "id": "G1-1d",
+      "n": "tidak ada reading meter 1 tanggal hari ini yang tersimpan dari percobaan mundur",
+      "ok": true,
+      "d": "readings meter1: 2026-12-12=466.3"
+    },
+    {
+      "id": "G1-1e",
+      "n": "KLIEN memblokir meter mundur SEBELUM request (0 request /api/utility saat Simpan)",
+      "ok": true,
+      "d": "request terkirim: tidak ada; calc=\"Angka lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan.\""
+    },
+    {
+      "id": "G1-1f",
+      "n": "KLIEN menampilkan pesan penolakan yang jelas di form",
+      "ok": true,
+      "d": "uMsg=\"Air PDAM lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter; bila meter diganti atau direset, hubungi Administrator.\" calc=\"Angka lebih kecil dari sebelumnya (466,3 m³, 12 Des 2026). Periksa angka di meter. Bila meter diganti atau direset, hubungi Administrator — angka ini tidak bisa disimpan.\""
+    },
+    {
+      "id": "G1-2a",
+      "n": "SERVER POST /api/poc pcs=-5 ditolak 4xx",
+      "ok": true,
+      "d": "status=400 {\"error\":\"hasil produksi harus lebih dari 0 dan wajar\"}"
+    },
+    {
+      "id": "G1-2b",
+      "n": "IMPORT POC -5 tidak tersimpan (baris gagal/dilewati)",
+      "ok": true,
+      "d": "import status=200 {\"dilewati\":0,\"diterima\":0,\"ditolak\":1,\"dry_run\":false,\"duplikat\":0,\"gagal\":1,\"kind\":\"poc\",\"preview\":false,\"preview_token\":\"e4b5e7e0bb6a86caa175284ca7faaa48f5c7efd136a70c5998f199ca2a5d7299\",\"results\":"
+    },
+    {
+      "id": "G1-2c",
+      "n": "KLIEN memblokir POC -5 sebelum request + pesan jelas",
+      "ok": true,
+      "d": "request: tidak ada; pMsg=\"Hasil produksi harus bilangan bulat lebih dari 0 pcs.\""
+    },
+    {
+      "id": "G1-6",
+      "n": "sapaan pukul 10.45 WITA adalah \"Selamat pagi\"",
+      "ok": true,
+      "d": "greetTitle=\"Selamat pagi, Hana\""
+    },
+    {
+      "id": "G1-3a",
+      "n": "angka lonceng = jumlah ITEM terlambat (2), bukan jumlah grup (1/0)",
+      "ok": true,
+      "d": "{\"bell\":\"2\",\"bellHidden\":false,\"alertHidden\":false,\"alertText\":\"2 alat kalibrasi terlambat\\nPeriode November 2026 · QA-CAL-001, QA-CAL-002\\nTerlambat\"}"
+    },
+    {
+      "id": "G1-3b",
+      "n": "Beranda menampilkan peringatan kalibrasi \"Terlambat\" untuk jadwal bulan lalu",
+      "ok": true,
+      "d": "alertCard.hidden=false teks=\"2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat\""
+    },
+    {
+      "id": "G1-3c",
+      "n": "halaman Peringatan menyebut Terlambat + kedua kode alat bulan lalu",
+      "ok": true,
+      "d": "teks=\"2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat\""
+    },
+    {
+      "id": "G1-3d",
+      "n": "layar Kalibrasi menandai jadwal bulan lalu sebagai Terlambat (bukan \"This Month\")",
+      "ok": true,
+      "d": "teks=\"QA-CAL-001, Timbangan QA Satu | Periode November 2026, Produksi | Terlambat 13 hari | QA-CAL-002, Timer QA Dua | Periode November 2026, Produksi | Terlambat 13 hari\""
+    },
+    {
+      "id": "G1-4a",
+      "n": "BERANDA menampilkan kartu Peringatan saat data berhenti >1 hari",
+      "ok": true,
+      "d": "alertCard.hidden=false bell=5"
+    },
+    {
+      "id": "G1-4b",
+      "n": "peringatan Beranda menyebut data belum/terakhir diisi (bukan diam)",
+      "ok": true,
+      "d": "teks=\"5 input terlambat diisi | Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LWBP · terakhir lengkap 10 Des | Terlambat\""
+    }
+  ]
+}

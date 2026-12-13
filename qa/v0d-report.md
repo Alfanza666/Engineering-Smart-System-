@@ -1,0 +1,6 @@
+# ESS Beranda v0d — laporan koordinator
+Live https://ess.alfanza.my.id (health ok, 200, HTML byte-identik qa/v0d-htmlPage.html).
+Perubahan: (1) section Perawatan & Work Order + 4 KPI PM/CM/WO dihapus sepenuhnya dari Beranda; urutan sapaan -> Utility 4 kotak sejajar gap 6px -> Biaya Sparepart -> status/grafik/antrean/aksi cepat. (2) Claymorphism: radius kartu 24px, kotak/tombol 20px, shadow luar berlapis + inset highlight atas + inset shadow bawah, latar pastel #E9EDF6. (3) Koreksi warna owner: biru Sari Roti #0A2A8F primary, emas #E9B44C aksen, merah hanya panah tren.
+Cara kerja: UI/Design + Frontend paralel (file terpisah), koordinator satu-satunya pengedit main.go, QA Reality Checker NEEDS WORK (51/53) -> F-01/F-02 diperbaiki -> rerun 53/53. Qwen-4-Max kritik singkat: setuju hapus placeholder + clay; risiko crowding 4 kolom (mitigasi label pendek, teruji), tren jangan warna saja (panah+persen+aria ada), cost sparepart beri konteks (sudah "bulan ini vs budget").
+Pemetaan skill: lihat qa/v0d-design-review.md + qa/v0d-frontend-review.md (skill->aturan file:baris->keputusan->bukti). Penyimpangan no-slop-ui (radius/shadow besar) dicatat: perintah claymorphism owner menang.
+Bukti: qa/v0d-side-by-side-390.png, qa/v0d-side-by-side-desktop.png, qa/v0d-test-results.json (53/53), qa/v0d-reality-check.md.

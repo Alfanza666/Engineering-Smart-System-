@@ -1,0 +1,431 @@
+{
+  "measures": {
+    "operator": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "topbar": {
+        "top": 8,
+        "bottom": 56,
+        "h": 48,
+        "w": 366
+      },
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "h": 46,
+        "w": 362
+      },
+      "kpiRow": {
+        "top": 126,
+        "bottom": 278,
+        "h": 152,
+        "w": 366
+      },
+      "kpis": [
+        152,
+        152,
+        152,
+        152
+      ],
+      "cost": {
+        "top": 294,
+        "bottom": 603,
+        "h": 309,
+        "w": 366
+      },
+      "util": {
+        "top": 615,
+        "bottom": 891,
+        "h": 276,
+        "w": 366
+      },
+      "uboxes": [
+        194,
+        194,
+        194,
+        194
+      ],
+      "alert": null,
+      "navH": 56,
+      "centerCirc": 48,
+      "badges": [
+        {
+          "t": "2",
+          "h": 16
+        }
+      ],
+      "clipped": [],
+      "sections": {
+        "kpi": true,
+        "cost": true,
+        "util": true,
+        "alertVisible": false,
+        "overviewInBeranda": false,
+        "perluPerhatian": false,
+        "goodIssueSection": false,
+        "ringkasanMgmt": false,
+        "chart7": false,
+        "pmcmwo": 0
+      },
+      "repeat": {
+        "belumDiisi": 0,
+        "menunggu": 1,
+        "stokKosong": 0,
+        "nominalMenunggu": 1,
+        "belumLengkap": 0
+      },
+      "format": {
+        "rpSingkat": 0,
+        "rpSpasi": 0,
+        "persenKoma": 4,
+        "trenTandaGanda": 0
+      },
+      "text": "Minggu, 13 Des 2026\n\nOperasional\nSelamat siang, Alif\nUtility\n5/5\nlengkap\nPemakaian\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nDisetujui\nRp630.000\nbulan ini\n81%\ndari permintaan bulan ini disetujui\nMenunggu\nRp150.000\n1 permintaan\n\nAnggaran bulanan belum diatur.\n\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480\nkWh\nW·1.520\nL·960\n2,4%\nAir PDAM\n186\nm³\n1,1%\nGas LPG\n200\nkg\n8,7 Mmbtu\n4,7%\nSolar\n1.240\nLiter\n3,1%"
+    },
+    "navProbe": [
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "kartuTerakhirDiAtasNav=true"
+    ],
+    "operatorGelap": {
+      "scrollH": 969,
+      "overflowX": 0
+    },
+    "management": {
+      "scrollH": 963,
+      "overflowX": 0,
+      "topbar": {
+        "top": 8,
+        "bottom": 56,
+        "h": 48,
+        "w": 366
+      },
+      "hero": {
+        "top": 64,
+        "bottom": 110,
+        "h": 46,
+        "w": 362
+      },
+      "kpiRow": {
+        "top": 126,
+        "bottom": 278,
+        "h": 152,
+        "w": 366
+      },
+      "kpis": [
+        152,
+        152,
+        152,
+        152
+      ],
+      "cost": {
+        "top": 294,
+        "bottom": 603,
+        "h": 309,
+        "w": 366
+      },
+      "util": {
+        "top": 615,
+        "bottom": 891,
+        "h": 276,
+        "w": 366
+      },
+      "uboxes": [
+        194,
+        194,
+        194,
+        194
+      ],
+      "alert": null,
+      "navH": 56,
+      "centerCirc": 48,
+      "badges": [
+        {
+          "t": "2",
+          "h": 16
+        }
+      ],
+      "clipped": [],
+      "sections": {
+        "kpi": true,
+        "cost": true,
+        "util": true,
+        "alertVisible": false,
+        "overviewInBeranda": false,
+        "perluPerhatian": false,
+        "goodIssueSection": false,
+        "ringkasanMgmt": false,
+        "chart7": false,
+        "pmcmwo": 0
+      },
+      "repeat": {
+        "belumDiisi": 0,
+        "menunggu": 1,
+        "stokKosong": 0,
+        "nominalMenunggu": 1,
+        "belumLengkap": 0
+      },
+      "format": {
+        "rpSingkat": 0,
+        "rpSpasi": 0,
+        "persenKoma": 4,
+        "trenTandaGanda": 0
+      },
+      "text": "Minggu, 13 Des 2026\n\nOperasional\nSelamat siang, QA\nUtility\n5/5\nlengkap\nPemakaian\n1\nantrean\nStok habis\n1\ndari 4\nPOC\n48.250\npcs\nBiaya Sparepart\nDesember 2026\nDisetujui\nRp630.000\nbulan ini\n81%\ndari permintaan bulan ini disetujui\nMenunggu\nRp150.000\n1 permintaan\n\nAnggaran bulanan belum diatur.\n\n7 hari terakhir\nLihat detail\nPemakaian Utility\nHari\nMinggu\nBulan\nListrik\n2.480\nkWh\nW·1.520\nL·960\n2,4%\nAir PDAM\n186\nm³\n1,1%\nGas LPG\n200\nkg\n8,7 Mmbtu\n4,7%\nSolar\n1.240\nLiter\n3,1%"
+    },
+    "overviewLaporan": {
+      "hidden": false,
+      "tiles": 8,
+      "meters": 5,
+      "inLaporan": true
+    },
+    "adminSparepart": {
+      "scrollH": 963
+    },
+    "desktop": {
+      "scrollH": 900,
+      "overflow": 0
+    }
+  },
+  "results": [
+    {
+      "n": "scrollH operator <=1250",
+      "ok": true,
+      "d": "scrollH=963"
+    },
+    {
+      "n": "satu layar pertama: utility utuh di atas nav",
+      "ok": false,
+      "d": "utilBottom=891 navTop=788"
+    },
+    {
+      "n": "topbar <=56, sapaan <=92",
+      "ok": true,
+      "d": "topbar=48 hero=46"
+    },
+    {
+      "n": "KPI 4 sejajar tinggi 84-108",
+      "ok": false,
+      "d": "152,152,152,152"
+    },
+    {
+      "n": "kartu sparepart <=200",
+      "ok": false,
+      "d": "cost=309"
+    },
+    {
+      "n": "kotak utility 92-120 sama rata",
+      "ok": false,
+      "d": "194,194,194,194"
+    },
+    {
+      "n": "overflowX 0",
+      "ok": true,
+      "d": "overflow=0"
+    },
+    {
+      "n": "badge angka <=2 diameter <=18",
+      "ok": true,
+      "d": "[{\"t\":\"2\",\"h\":16}]"
+    },
+    {
+      "n": "nav <=72, lingkaran Input 48",
+      "ok": true,
+      "d": "nav=56 circ=48"
+    },
+    {
+      "n": "seksi inti 3, tanpa overview/perlu perhatian/Good Issue terpisah/chart7",
+      "ok": true,
+      "d": "{\"kpi\":true,\"cost\":true,\"util\":true,\"alertVisible\":false,\"overviewInBeranda\":false,\"perluPerhatian\":false,\"goodIssueSection\":false,\"ringkasanMgmt\":false,\"chart7\":false,\"pmcmwo\":0}"
+    },
+    {
+      "n": "PM/CM/WO di Beranda 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "pengulangan fakta maks 1 (menunggu/stok kosong/nominal)",
+      "ok": true,
+      "d": "{\"belumDiisi\":0,\"menunggu\":1,\"stokKosong\":0,\"nominalMenunggu\":1,\"belumLengkap\":0}"
+    },
+    {
+      "n": "format Rp satu gaya, tanpa singkatan/spasi/tanda tren ganda",
+      "ok": true,
+      "d": "{\"rpSingkat\":0,\"rpSpasi\":0,\"persenKoma\":4,\"trenTandaGanda\":0}"
+    },
+    {
+      "n": "tidak ada teks KPI/utility terpotong",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "kontras AA terang Beranda",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "nav tidak menutupi tab/detail (elementFromPoint 3 posisi)",
+      "ok": true,
+      "d": "ok ok ok ok ok ok kartuTerakhirDiAtasNav=true"
+    },
+    {
+      "n": "segmented Hari/Minggu/Bulan mengubah angka",
+      "ok": true,
+      "d": "Listrik 5.020 kWh W·3.080 L·1.940 — Air PDAM 374 m³ — Gas LPG 391 kg 17,0 Mmbtu — Solar 2."
+    },
+    {
+      "n": "quick action 2 item",
+      "ok": false,
+      "d": "Input utilityListrik, ai | Input POCHasil produksi  | Pemakaian sparepartPermi"
+    },
+    {
+      "n": "KPI Stok kosong -> Stok",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "console error operator 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "tema gelap berlaku",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "kontras AA gelap Beranda",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "gelap scrollH/overflow sama",
+      "ok": true,
+      "d": "scrollH=969"
+    },
+    {
+      "n": "tema gelap tersimpan sesudah reload",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "otomatis di perangkat terang = terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "scrollH management <=1450",
+      "ok": true,
+      "d": "scrollH=963"
+    },
+    {
+      "n": "management tanpa Ringkasan Management di Beranda",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "overview management lengkap di Laporan Ringkasan",
+      "ok": true,
+      "d": "{\"hidden\":false,\"tiles\":8,\"meters\":5,\"inLaporan\":true}"
+    },
+    {
+      "n": "laporan bagian utility",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "laporan bagian poc",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "laporan bagian sparepart",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "console error management 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "scrollH admin sparepart <=1250",
+      "ok": true,
+      "d": "scrollH=963"
+    },
+    {
+      "n": "Input Stok tampil Admin Sparepart",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "console error admin sparepart 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "Input Stok terkunci operator (UI)",
+      "ok": true,
+      "d": "{\"locked\":true,\"form\":true}"
+    },
+    {
+      "n": "duplikat utility banner + field terkunci",
+      "ok": true,
+      "d": "Tanggal 12 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LW"
+    },
+    {
+      "n": "desktop overflow 0, scrollH <=3 viewport",
+      "ok": true,
+      "d": "{\"scrollH\":900,\"overflow\":0}"
+    },
+    {
+      "n": "console error desktop 0",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "otomatis perangkat gelap = gelap (login)",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "login sandi salah ditolak",
+      "ok": true,
+      "d": "status=401"
+    },
+    {
+      "n": "API duplikat utility 409 UTILITY_DUPLICATE",
+      "ok": true,
+      "d": "status=409 code=UTILITY_DUPLICATE"
+    },
+    {
+      "n": "API batch berisi duplikat atomik 0 tersimpan",
+      "ok": true,
+      "d": "status=409 gasHariIni=[200]"
+    },
+    {
+      "n": "API Barang Masuk operator 403",
+      "ok": true,
+      "d": "status=403"
+    },
+    {
+      "n": "API Barang Masuk Admin Sparepart 201",
+      "ok": true,
+      "d": "status=201"
+    },
+    {
+      "n": "API Good Issue dibuat menunggu",
+      "ok": true,
+      "d": "status=201"
+    },
+    {
+      "n": "API Good Issue disetujui stok berkurang",
+      "ok": true,
+      "d": "approve=200 stok 75->73"
+    }
+  ]
+}

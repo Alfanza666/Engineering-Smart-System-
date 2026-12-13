@@ -1,0 +1,29 @@
+# staging a http://127.0.0.1:3341 versi v1.4.2 data /tmp/ess-hana-g1-a-k3iSzo
+PASS G1-5a login sandi awal mengembalikan must_change_password=true — must_change=true
+PASS G1-5b API selain ganti-sandi ditolak 403 sebelum sandi diganti — GET /api/utility -> 403 {"error":"wajib ganti kata sandi awal dulu"}
+PASS G1-5c dialog "Wajib ganti kata sandi" tampil saat login pertama, tombol batal disembunyikan — {"open":true,"text":"Wajib ganti kata sandi\n\nIni login pertama dengan kata sandi awal dari Administrator. Buat kata sandi baru Anda sendiri (minimal 10 karakter) untuk melanjutkan.\n","cancelHidden":true}
+FAIL G1-5d dialog tidak bisa dilewati dengan Escape / pindah layar — dlg.open=false
+PASS G1-5e sesudah ganti sandi di UI dialog tutup dan Beranda termuat — {"open":false,"kpi":4}
+PASS G1-1a SERVER POST /api/utility meter 466,3->100 ditolak 4xx — status=400 {"error":"angka meter lebih kecil dari angka sebelumnya"}
+PASS G1-1b SERVER POST /api/utility/batch meter mundur ditolak 4xx (atomik, tidak ada tersimpan) — status=400 {"code":"UTILITY_DUPLICATE","error":"Tidak ada yang disimpan: angka meter lebih kecil dari angka sebelumnya","results":[{"meter_id":1,"status":"tidak_valid","er
+PASS G1-1c SERVER GET /api/utility/preview meter mundur ditolak 4xx — status=400 {"error":"angka meter lebih kecil dari angka sebelumnya"}
+PASS G1-1d tidak ada reading meter 1 tanggal hari ini yang tersimpan dari percobaan mundur — readings meter1: 2026-12-12=466.3
+FAIL G1-1e KLIEN memblokir meter mundur SEBELUM request (0 request /api/utility saat Simpan) — request terkirim: GET /api/utility/preview; calc="Angka lebih kecil dari pembacaan sebelumnya (466,3). Periksa kembali."
+PASS G1-1f KLIEN menampilkan pesan penolakan yang jelas di form — uMsg="Angka meter lebih kecil dari angka sebelumnya" calc="Angka lebih kecil dari pembacaan sebelumnya (466,3). Periksa kembali."
+PASS G1-2a SERVER POST /api/poc pcs=-5 ditolak 4xx — status=400 {"error":"hasil produksi harus lebih dari 0 dan wajar"}
+PASS G1-2b IMPORT POC -5 tidak tersimpan (baris gagal/dilewati) — import status=200 {"dilewati":0,"gagal":1,"kind":"poc","results":[{"row":2,"status":"gagal","detail":"tanggal atau pcs tidak valid"}],"sukses":0}
+PASS G1-2c KLIEN memblokir POC -5 sebelum request + pesan jelas — request: tidak ada; pMsg="Hasil produksi harus bilangan bulat lebih dari 0 pcs."
+FAIL G1-6 sapaan pukul 10.45 WITA adalah "Selamat pagi" — greetTitle="Selamat siang, Hana"
+# staging b http://127.0.0.1:3342 versi v1.4.2 data /tmp/ess-hana-g1-b-pTFwSK
+# jadwal bulan lalu diimpor, periode 2026-11 (hari ini 2026-12-13)
+FAIL G1-3a angka lonceng = jumlah ITEM terlambat (2), bukan jumlah grup (1/0) — {"bell":"0","bellHidden":true,"alertHidden":true,"alertText":""}
+FAIL G1-3b Beranda menampilkan peringatan kalibrasi "Terlambat" untuk jadwal bulan lalu — alertCard.hidden=true teks=""
+FAIL G1-3c halaman Peringatan menyebut Terlambat + kedua kode alat bulan lalu — teks="Tidak ada peringatan. Semua tercatat."
+FAIL G1-3d layar Kalibrasi menandai jadwal bulan lalu sebagai Terlambat (bukan "This Month") — teks="QA-CAL-001, Timbangan QA Satu | 2026-11, Produksi | This Month | QA-CAL-002, Timer QA Dua | 2026-11, Produksi | This Month"
+# staging c http://127.0.0.1:3343 versi v1.4.2 data /tmp/ess-hana-g1-c-xxqbIh
+# data terakhir 2026-12-10 hari ini 2026-12-13 (berhenti 3 hari)
+FAIL G1-4a BERANDA menampilkan kartu Peringatan saat data berhenti >1 hari — alertCard.hidden=true bell=1
+FAIL G1-4b peringatan Beranda menyebut data belum/terakhir diisi (bukan diam) — teks=""
+
+=== HANA GERBANG 1: 12/21 PASS, 9 FAIL — NEEDS WORK (RED) ===
+GAGAL: G1-5d, G1-1e, G1-6, G1-3a, G1-3b, G1-3c, G1-3d, G1-4a, G1-4b

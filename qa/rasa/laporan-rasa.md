@@ -1,0 +1,6 @@
+# Laporan perbaikan rasa ESS v1.4.2 — kritik owner 13 Des 10:20 WITA
+- Spec: design-spec.md (UI/Design), qa-plan.md+probe-rasa.mjs (Hana NEEDS WORK), backend-spec.md (logika ring/data QA). Kritik Qwen-4-Max: rasa wajib indikator terukur — diterapkan probe geometri.
+- Keputusan integrator menyimpang dari spec, dicatat: tren tetap merah dua arah (keputusan owner lama menang atas usul hijau design-spec); judul blok 15px (kriteria Hana) bukan 16; chevron KPI dihapus (ruang sempit, teks sub tertimpa); nama Air/Gas dipendekkan di kotak (aria tetap), detail W/L aria WBP/LWBP penuh; satuan utility di bawah angka (ruang 4 kolom 390/360 tidak muat di samping dengan napas >=10px).
+- Bukti: probe rasa 116/116 PASS (390+360, terang+gelap, operator+management), berdampingan-referensi.png dilihat integrator. Probe lama detail/astra gagal hanya pada kriteria kepadatan lama yang dicabut Hana (Beranda <=844, blok <=144, ubox <=112, font <=15,5); fungsi API astra (duplikat 409 atomik, Barang Masuk 403/201, Good Issue) PASS.
+- Data QA staging fresh deterministik satu seed; angka screenshot konsisten Rp630.000/81% (650->630 karena seed fresh, bukan berubah antar run yang sama). Data live tidak diubah.
+- Sisa: verdict Hana independen atas build final belum diperoleh; anggaran sparepart menunggu owner; finger test Senin.

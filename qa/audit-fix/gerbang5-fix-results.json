@@ -1,0 +1,680 @@
+{
+  "version": "v1.7.1",
+  "date": "2026-12-13",
+  "pass": 43,
+  "total": 43,
+  "results": [
+    {
+      "id": "V-1",
+      "n": "health versi v1.7.1",
+      "ok": true,
+      "d": "{\"app\":\"ess-go\",\"status\":\"ok\",\"version\":\"v1.7.1\"}"
+    },
+    {
+      "id": "CWV-0a",
+      "n": "HTML gzip jauh lebih kecil dari polos",
+      "ok": true,
+      "d": "gzip 75KB vs polos 301KB"
+    },
+    {
+      "id": "CWV-0b-logo-login-360.png",
+      "n": "logo varian tampil <= 120KB",
+      "ok": true,
+      "d": "88KB"
+    },
+    {
+      "id": "CWV-0b-logo-dark-360.png",
+      "n": "logo varian tampil <= 120KB",
+      "ok": true,
+      "d": "49KB"
+    },
+    {
+      "id": "CWV-0b-logo-horizontal-336.png",
+      "n": "logo varian tampil <= 90KB",
+      "ok": true,
+      "d": "40KB"
+    },
+    {
+      "id": "CLIP-terang-320",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @320 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-terang-390",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @390 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-terang-540",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @540 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-terang-1024",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1024 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-terang-1280",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1280 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-terang-1440",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1440 terang",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-320",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @320 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-390",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @390 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-540",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @540 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-1024",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1024 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-1280",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1280 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-gelap-1440",
+      "n": "nol clipping internal + overflow dokumen 0, 16 rute+404 @1440 gelap",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "CLIP-sapaan",
+      "n": "sapaan desktop utuh tidak menimpa tanggal, judul Biaya utuh",
+      "ok": true,
+      "d": "{\"greetCw\":900,\"greetSw\":900,\"greetW\":900,\"tumpang\":false,\"biayaCw\":295,\"biayaSw\":295,\"biayaTxt\":\"Biaya sparepart\"}"
+    },
+    {
+      "id": "DENS-1",
+      "n": "tile utility terlihat di lipatan pertama 390x844 (di atas nav 64px)",
+      "ok": true,
+      "d": "uboxTop=727 utilCardTop=652"
+    },
+    {
+      "id": "KPI-1",
+      "n": "KPI tidak mengulang antrean (tanpa tile Pemakaian/Stok habis)",
+      "ok": true,
+      "d": "Utility | 3/5 | 3 input terlambat | Biaya | Rp2,77 jt | utility hari ini | POC | — | terlambat diisi | Sparepart | Rp10 rb | disetujui, 1 bulan ini"
+    },
+    {
+      "id": "KPI-2",
+      "n": "angka input terlambat KPI = antrean",
+      "ok": true,
+      "d": "antrean=3 kpi=3"
+    },
+    {
+      "id": "IKON-1",
+      "n": "ikon Gas LPG (api) berbeda dari Air PDAM (tetes)",
+      "ok": true,
+      "d": "air=<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3. gas=<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072"
+    },
+    {
+      "id": "CAP-1",
+      "n": "caption donut maks 2 baris di bawah ring",
+      "ok": true,
+      "d": "2 baris: dari permintaan bulan ini disetujui (Desember 2026)"
+    },
+    {
+      "id": "WBP-1",
+      "n": "sub Listrik WBP/LWBP utuh, bukan W-1.000",
+      "ok": true,
+      "d": "Listrik | 2.000 | kWh | WBP 1.000 · LWBP 1.000 | Sama 0,0% | vs kemarin (12 Des)"
+    },
+    {
+      "id": "UTIL-1",
+      "n": "tanggal tampil format Indonesia dd/mm/yyyy, .value tetap ISO",
+      "ok": true,
+      "d": "{\"udateTampil\":\"2026-12-13\",\"udateRaw\":\"\",\"udateText\":null,\"udateDisplay\":\"2026-12-13\",\"visibleDate\":\"13/12/2026\",\"visibleTime\":\"13.37\",\"harap\":\"13/12/2026\",\"pickBtn\":true,\"quickCurrent\":\"page\",\"quickActive\":true,\"monCurrent\":null,\"lihatRiwayat\":0,\"tabRiwayat\":true}"
+    },
+    {
+      "id": "UTIL-2",
+      "n": "jam tampil HH.mm (24 jam), picker tetap ada",
+      "ok": true,
+      "d": "{\"udateTampil\":\"2026-12-13\",\"udateRaw\":\"\",\"udateText\":null,\"udateDisplay\":\"2026-12-13\",\"visibleDate\":\"13/12/2026\",\"visibleTime\":\"13.37\",\"harap\":\"13/12/2026\",\"pickBtn\":true,\"quickCurrent\":\"page\",\"quickActive\":true,\"monCurrent\":null,\"lihatRiwayat\":0,\"tabRiwayat\":true}"
+    },
+    {
+      "id": "UTIL-3",
+      "n": "nav aktif Input Utility = tombol tengah Input, bukan Monitoring",
+      "ok": true,
+      "d": "{\"udateTampil\":\"2026-12-13\",\"udateRaw\":\"\",\"udateText\":null,\"udateDisplay\":\"2026-12-13\",\"visibleDate\":\"13/12/2026\",\"visibleTime\":\"13.37\",\"harap\":\"13/12/2026\",\"pickBtn\":true,\"quickCurrent\":\"page\",\"quickActive\":true,\"monCurrent\":null,\"lihatRiwayat\":0,\"tabRiwayat\":true}"
+    },
+    {
+      "id": "UTIL-4",
+      "n": "duplikasi Lihat riwayat dihapus, tab Riwayat tetap",
+      "ok": true,
+      "d": "{\"udateTampil\":\"2026-12-13\",\"udateRaw\":\"\",\"udateText\":null,\"udateDisplay\":\"2026-12-13\",\"visibleDate\":\"13/12/2026\",\"visibleTime\":\"13.37\",\"harap\":\"13/12/2026\",\"pickBtn\":true,\"quickCurrent\":\"page\",\"quickActive\":true,\"monCurrent\":null,\"lihatRiwayat\":0,\"tabRiwayat\":true}"
+    },
+    {
+      "id": "UTIL-5",
+      "n": "bilah aksi tidak menimpa bantuan/pratinjau di akhir gulir",
+      "ok": true,
+      "d": "{\"barTop\":498,\"barBottom\":562,\"noteBottom\":486,\"prevTop\":570,\"prevBottom\":614,\"navTop\":780,\"noteVsBar\":false,\"prevVsBar\":false,\"prevVsNav\":false}"
+    },
+    {
+      "id": "A11Y-err-util",
+      "n": "error utility kosong: aria-invalid+describedby+fokus field pertama",
+      "ok": true,
+      "d": "{\"id\":\"u_2\",\"invalid\":\"true\",\"describedby\":\"ucalc_2 uMsg\",\"msg\":\"Isi minimal satu meter dulu.\"}"
+    },
+    {
+      "id": "A11Y-kontras-gelap",
+      "n": "teks Lihat detail gelap >=4,5",
+      "ok": true,
+      "d": "{\"linkRatio\":7.32,\"linkColor\":\"rgb(143, 168, 240)\",\"focusRatioCard\":7.32,\"focusRatioBg\":8.05,\"outline\":\"none 3px rgb(143, 168, 240)\",\"segRatio\":3.02,\"segTextRatio\":4.93,\"hariW\":44}"
+    },
+    {
+      "id": "A11Y-fokus-gelap",
+      "n": "indikator fokus gelap >=3 terhadap kartu dan latar",
+      "ok": true,
+      "d": "{\"linkRatio\":7.32,\"linkColor\":\"rgb(143, 168, 240)\",\"focusRatioCard\":7.32,\"focusRatioBg\":8.05,\"outline\":\"none 3px rgb(143, 168, 240)\",\"segRatio\":3.02,\"segTextRatio\":4.93,\"hariW\":44}"
+    },
+    {
+      "id": "A11Y-segmen-gelap",
+      "n": "batas segmen aktif gelap >=3, teksnya >=4,5, target Hari >=44",
+      "ok": true,
+      "d": "{\"linkRatio\":7.32,\"linkColor\":\"rgb(143, 168, 240)\",\"focusRatioCard\":7.32,\"focusRatioBg\":8.05,\"outline\":\"none 3px rgb(143, 168, 240)\",\"segRatio\":3.02,\"segTextRatio\":4.93,\"hariW\":44}"
+    },
+    {
+      "id": "A11Y-teks200",
+      "n": "teks root 200% overflow 0 + label nav tidak bertumpuk, 16 rute",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "id": "A11Y-sheet",
+      "n": "sheet terbuka: aria-expanded true + fokus masuk dialog",
+      "ok": true,
+      "d": "{\"expanded\":\"true\",\"focusInSheet\":true,\"focusId\":\"link\"}"
+    },
+    {
+      "id": "A11Y-sheet-tutup",
+      "n": "sheet Escape: expanded false + fokus kembali pemicu",
+      "ok": true,
+      "d": "{\"expanded\":\"false\",\"focus\":\"quickBtn\"}"
+    },
+    {
+      "id": "A11Y-lonceng",
+      "n": "lonceng: aria-expanded/haspopup + fokus masuk panel",
+      "ok": true,
+      "d": "{\"expanded\":\"true\",\"haspopup\":\"dialog\",\"focusInPop\":true}"
+    },
+    {
+      "id": "A11Y-lonceng-tutup",
+      "n": "lonceng Escape: expanded false + fokus kembali",
+      "ok": true,
+      "d": "{\"expanded\":\"false\",\"focus\":\"bellBtn\"}"
+    },
+    {
+      "id": "A11Y-err-login",
+      "n": "error login: aria-invalid+describedby kedua field + fokus",
+      "ok": true,
+      "d": "{\"userInvalid\":\"true\",\"passInvalid\":\"true\",\"userDesc\":\"loginMsg\",\"passDesc\":\"loginMsg\",\"focus\":\"pass\",\"msg\":\"NIK atau kata sandi salah. Periksa lagi, lalu coba masuk.\"}"
+    },
+    {
+      "id": "CWV-LCP-login",
+      "n": "LCP login lab Slow4G CPU4x median <=2500ms",
+      "ok": true,
+      "d": "median 1508ms runs 1512/1504/1508"
+    },
+    {
+      "id": "CWV-CLS-login",
+      "n": "CLS login <=0,1",
+      "ok": true,
+      "d": "median 0"
+    },
+    {
+      "id": "CWV-CLS-beranda",
+      "n": "CLS Beranda reload sesi tersimpan <=0,1",
+      "ok": true,
+      "d": "median 0 runs 0/0/0"
+    },
+    {
+      "id": "CWV-LCP-beranda",
+      "n": "LCP Beranda reload lab median <=2500ms",
+      "ok": true,
+      "d": "median 856ms runs 824/856/864"
+    }
+  ],
+  "cwv": {
+    "loginRuns": [
+      {
+        "lcpMs": 1512,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 428,
+        "transferKB": 75,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1180
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 484
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1244
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 648
+          }
+        ]
+      },
+      {
+        "lcpMs": 1504,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 416,
+        "transferKB": 75,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1186
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 482
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1249
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 638
+          }
+        ]
+      },
+      {
+        "lcpMs": 1508,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 416,
+        "transferKB": 75,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1181
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 482
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1250
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 642
+          }
+        ]
+      }
+    ],
+    "berandaRuns": [
+      {
+        "lcpMs": 824,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 824,
+        "transferKB": 301
+      },
+      {
+        "lcpMs": 856,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 856,
+        "transferKB": 301
+      },
+      {
+        "lcpMs": 864,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 864,
+        "transferKB": 301
+      }
+    ],
+    "interaksi": {
+      "events": [
+        {
+          "name": "pointerover",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24
+        },
+        {
+          "name": "touchstart",
+          "duration": 24
+        },
+        {
+          "name": "gotpointercapture",
+          "duration": 24
+        },
+        {
+          "name": "pointerup",
+          "duration": 24
+        },
+        {
+          "name": "lostpointercapture",
+          "duration": 24
+        },
+        {
+          "name": "pointerout",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24
+        },
+        {
+          "name": "touchend",
+          "duration": 24
+        },
+        {
+          "name": "mouseover",
+          "duration": 64
+        },
+        {
+          "name": "mousedown",
+          "duration": 64
+        },
+        {
+          "name": "mouseup",
+          "duration": 64
+        },
+        {
+          "name": "click",
+          "duration": 64
+        },
+        {
+          "name": "pointerover",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16
+        },
+        {
+          "name": "touchstart",
+          "duration": 16
+        },
+        {
+          "name": "gotpointercapture",
+          "duration": 16
+        },
+        {
+          "name": "pointerup",
+          "duration": 16
+        },
+        {
+          "name": "lostpointercapture",
+          "duration": 16
+        },
+        {
+          "name": "pointerout",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "pointerleave",
+          "duration": 16
+        },
+        {
+          "name": "touchend",
+          "duration": 16
+        },
+        {
+          "name": "mouseout",
+          "duration": 56
+        },
+        {
+          "name": "mouseover",
+          "duration": 56
+        },
+        {
+          "name": "mousedown",
+          "duration": 56
+        },
+        {
+          "name": "mouseup",
+          "duration": 56
+        },
+        {
+          "name": "click",
+          "duration": 56
+        },
+        {
+          "name": "keydown",
+          "duration": 16
+        }
+      ],
+      "longtasks": [
+        109
+      ],
+      "cls": 0,
+      "eventTerlama": 64,
+      "catatan": "proxy lab Event Timing, BUKAN INP lapangan (butuh CrUX/RUM p75)"
+    },
+    "loginLcpMedianMs": 1508,
+    "loginClsMedian": 0,
+    "berandaLcpMedianMs": 856,
+    "berandaClsMedian": 0
+  }
+}

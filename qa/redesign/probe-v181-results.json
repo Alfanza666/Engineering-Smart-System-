@@ -1,0 +1,62 @@
+{
+ "base": "https://ess.alfanza.my.id",
+ "readonly": true,
+ "unauthMode": "setContent",
+ "health": {
+  "app": "ess-go",
+  "status": "ok",
+  "version": "v1.8.0"
+ },
+ "total": 9,
+ "pass": 4,
+ "fail": 3,
+ "skip": 2,
+ "results": [
+  {
+   "name": "chip ikon modul tidak semua sama (light, token terender)",
+   "status": "FAIL",
+   "detail": "warna chip berbeda=1/12 (min 4) nilai=#e3e9fa"
+  },
+  {
+   "name": "chip ikon modul tidak semua sama (dark, token terender)",
+   "status": "FAIL",
+   "detail": "warna chip berbeda=1/12 (min 4) nilai=#1d2c52"
+  },
+  {
+   "name": "clipping halaman login 320px",
+   "status": "PASS",
+   "detail": "0 pelanggar"
+  },
+  {
+   "name": "clipping halaman login 360px",
+   "status": "PASS",
+   "detail": "0 pelanggar"
+  },
+  {
+   "name": "clipping halaman login 390px",
+   "status": "PASS",
+   "detail": "0 pelanggar"
+  },
+  {
+   "name": "clipping halaman login 540px",
+   "status": "PASS",
+   "detail": "0 pelanggar"
+  },
+  {
+   "name": "sel laporan tidak mengizinkan angka pecah tengah (proxy CSS, tanpa login)",
+   "status": "FAIL",
+   "detail": "table.rep overflow-wrap:anywhere masih ada di CSS terlayani"
+  },
+  {
+   "name": "clipping/angka/grafik/ikon semua rute (login)",
+   "status": "SKIP",
+   "detail": "non-localhost tanpa ESS_ALLOW_LOGIN=1 + akun QA eksplisit; tidak login data nyata"
+  },
+  {
+   "name": "regresi logika (meter mundur/POC negatif/notifikasi/kebasian)",
+   "status": "SKIP",
+   "detail": "read-only non-localhost; POST validasi tidak dikirim ke live"
+  }
+ ],
+ "jsErrors": []
+}

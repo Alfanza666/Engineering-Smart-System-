@@ -1,0 +1,14 @@
+hari ini LPG 1130 {"s":201,"b":{"id":1,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-12","previous":1000,"value":1130,"usage":130,"cost":2506270,"status":"OK","created_by":"operator@ess.demo"}}
+sisip kemarin LPG 1200 (>hari ini) {"s":201,"b":{"id":2,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-11","previous":1000,"value":1200,"usage":200,"cost":3855800,"status":"OK","created_by":"operator@ess.demo"}}
+semua reading LPG [{"id":1,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-12","previous":1000,"value":1130,"usage":130,"cost":2506270,"status":"OK","created_by":"operator@ess.demo"},{"id":2,"meter_id":2,"name":"LPG Usage","unit":"Kg","date":"2026-12-11","previous":1000,"value":1200,"usage":200,"cost":3855800,"status":"OK","created_by":"operator@ess.demo"}]
+PUT /api/utility {"s":400,"b":{"error":"meter tidak ditemukan"}}
+PATCH /api/poc {"s":201,"b":{"id":3,"date":"","pcs":0,"weight":null,"ton":null,"created_by":"operator@ess.demo","warning":"POC tanpa reading utility"}}
+DELETE /api/sparepart/issue/1 {"s":404,"b":{"error":"not found"}}
+POST /api/sparepart/issue/1/reject {"s":404,"b":{"error":"not found"}}
+POST /api/logout {"s":404,"b":{"error":"not found"}}
+token basi setelah reload { logged: false, loginVisible: 'flex', msg: '', tokenMasihAda: true }
+count-up sesaat setelah login (nilai tampil) LWBP / — / — / Belum ada input hari ini / Tarif Rp1.035,78/kWh · Batas harian 4.000 kWh / WBP / — / — / Belum ada input hari ini / Tarif Rp1.553,67/kWh · Batas harian 2.000 kWh / Air PDAM / — / — / Belum ada input hari ini / Tarif Rp20.000/m³ · Batas harian 200 m³ / Gas LPG / 16,42 kg / ↓ −35% / Reading 1.130 kg · Biaya hari ini Rp2.506.270
+hash manual #laporan beranda
+klik saat animasi 30ms poc
+Enter spam 5 form x5 ["spam0","spam0","spam0","spam1","spam1","spam2","spam3","spam3","spam3","spam4","spam4"]
+console/page errors ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

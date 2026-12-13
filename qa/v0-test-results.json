@@ -1,0 +1,193 @@
+{
+  "base": "http://127.0.0.1:3310",
+  "results": [
+    {
+      "name": "login tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login salah ditolak",
+      "ok": true,
+      "detail": "Email atau kata sandi salah. Periksa lagi, lalu coba masuk."
+    },
+    {
+      "name": "beranda belum tampil setelah login salah",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login operator berhasil, beranda aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sapaan berbahasa Indonesia + nama peran",
+      "ok": true,
+      "detail": "Selamat pagi, Operator"
+    },
+    {
+      "name": "urutan seksi Beranda = v0 (7 seksi)",
+      "ok": true,
+      "detail": "Selamat pagi, Operator | Perawatan & Work Order | Utility hari ini | Biaya Sparepart | Status hari ini | Biaya utility 7 hari | Good Issue menunggu | Aksi cepat"
+    },
+    {
+      "name": "KPI 4 kartu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "KPI angka \"—\" semua (tanpa data palsu)",
+      "ok": true,
+      "detail": "—,—,—,—"
+    },
+    {
+      "name": "KPI bertanda \"Segera hadir\"",
+      "ok": true,
+      "detail": "Segera hadir — PM | Segera hadir — CM | Segera hadir — WO | Segera hadir — WO"
+    },
+    {
+      "name": "KPI label PM/CM/WO",
+      "ok": true,
+      "detail": "PM Terjadwal,CM Terbuka,WO Aktif,WO Selesai"
+    },
+    {
+      "name": "Utility 4 kotak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Utility = LWBP/WBP/Air PDAM/Gas LPG",
+      "ok": true,
+      "detail": "Listrik LWBP,Listrik WBP,Air (PDAM),Gas (LPG)"
+    },
+    {
+      "name": "Solar TIDAK di Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bottom nav 5 item",
+      "ok": true,
+      "detail": "Beranda,Utility,POC,Sparepart,Laporan"
+    },
+    {
+      "name": "overflow horizontal 0 di 390px",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "layar Utility aktif",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "modul Utility memuat 5 meter incl Solar",
+      "ok": true,
+      "detail": "PDAM Produksi | LPG Usage | Solar Usage | Listrik WBP | Listrik LWBP"
+    },
+    {
+      "name": "preview Utility tampil (angka + Rp)",
+      "ok": true,
+      "detail": "Pratinjau: PDAM Produksi · 12 Des 2026 | Reading sebelumnya | 20.885,33 m³ | Reading saat ini | 20.985,33 m³ | Pemakaian | 100 m³ | Perkiraan biaya | Rp2.000.000 | Status | OK | Batas harian | Dalam batas · 50%"
+    },
+    {
+      "name": "Utility PDAM tersimpan",
+      "ok": true,
+      "detail": "Reading PDAM Produksi tanggal 12 Des 2026 tersimpan. Pemakaian 100 m³, biaya Rp2.000.000."
+    },
+    {
+      "name": "kotak Air PDAM terisi setelah simpan (bukan \"—\")",
+      "ok": true,
+      "detail": "Listrik LWBP | Belum diisi | — | Belum ada reading hari ini | Tarif Rp1.035,78/kWh · Batas harian 4.000 kWh | Listrik WBP | Belum diisi | — | Belum ada reading hari ini | Tarif Rp1.553,67/kWh · Batas harian 2.000 kWh | Air (PDAM) | Normal | 100 m³ | dari batas 200 m³ · 50% · sisa 100 m³ | Reading 20"
+    },
+    {
+      "name": "POC tersimpan",
+      "ok": true,
+      "detail": "POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, ton belum terhitung karena berat per pcs kosong."
+    },
+    {
+      "name": "Good Issue menunggu persetujuan",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS sebanyak 2 terkirim, nilai Rp300.000. Menunggu persetujuan Admin Sparepart."
+    },
+    {
+      "name": "laporan harian tampil",
+      "ok": true,
+      "detail": "Laporan 12 Des 2026 | Hasil produksi (POC) | 100.676 pcs | Meter tercatat | 1 meter | PDAM Produksi | pemakaian 100 m³ | Rp2.000.000 | OK | Total biaya utility | Rp2.000.000"
+    },
+    {
+      "name": "CSV laporan terunduh",
+      "ok": true,
+      "detail": "laporan-7-hari.csv"
+    },
+    {
+      "name": "tombol Setujui tampil (sparepart)",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "approve berhasil, stok berkurang",
+      "ok": true,
+      "detail": "Permintaan Bearing SLS disetujui. Sisa stok sekarang 18."
+    },
+    {
+      "name": "tanpa \"tanpa shift\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa \"trial\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa JSON <pre> mentah",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa data palsu \"Alex\"/\"2024\" di HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tanpa \"tanpa shift\" di teks render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "warna primer merah Sari Roti #E30613",
+      "ok": true,
+      "detail": "rgb(227, 6, 19)"
+    },
+    {
+      "name": "latar putih bersih",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "console error 0 (mobile)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sidebar desktop tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overflow horizontal 0 di desktop",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "console error 0 (total)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pass": 37,
+  "total": 37,
+  "consoleErrors": []
+}

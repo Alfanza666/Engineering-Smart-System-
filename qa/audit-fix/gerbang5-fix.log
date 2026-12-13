@@ -1,0 +1,62 @@
+# staging http://127.0.0.1:3385 versi v1.7.1 data /tmp/ess-g5fix-6LH2hp
+PASS V-1 health versi v1.7.1 — {"app":"ess-go","status":"ok","version":"v1.7.1"}
+PASS CWV-0a HTML gzip jauh lebih kecil dari polos — gzip 75KB vs polos 301KB
+PASS CWV-0b-logo-login-360.png logo varian tampil <= 120KB — 88KB
+PASS CWV-0b-logo-dark-360.png logo varian tampil <= 120KB — 49KB
+PASS CWV-0b-logo-horizontal-336.png logo varian tampil <= 90KB — 40KB
+PASS CLIP-terang-320 nol clipping internal + overflow dokumen 0, 16 rute+404 @320 terang 
+PASS CLIP-terang-390 nol clipping internal + overflow dokumen 0, 16 rute+404 @390 terang 
+PASS CLIP-terang-540 nol clipping internal + overflow dokumen 0, 16 rute+404 @540 terang 
+PASS CLIP-terang-1024 nol clipping internal + overflow dokumen 0, 16 rute+404 @1024 terang 
+PASS CLIP-terang-1280 nol clipping internal + overflow dokumen 0, 16 rute+404 @1280 terang 
+# shot desktop1280-beranda
+PASS CLIP-terang-1440 nol clipping internal + overflow dokumen 0, 16 rute+404 @1440 terang 
+PASS CLIP-gelap-320 nol clipping internal + overflow dokumen 0, 16 rute+404 @320 gelap 
+PASS CLIP-gelap-390 nol clipping internal + overflow dokumen 0, 16 rute+404 @390 gelap 
+PASS CLIP-gelap-540 nol clipping internal + overflow dokumen 0, 16 rute+404 @540 gelap 
+PASS CLIP-gelap-1024 nol clipping internal + overflow dokumen 0, 16 rute+404 @1024 gelap 
+PASS CLIP-gelap-1280 nol clipping internal + overflow dokumen 0, 16 rute+404 @1280 gelap 
+# shot desktop1280-beranda-gelap
+PASS CLIP-gelap-1440 nol clipping internal + overflow dokumen 0, 16 rute+404 @1440 gelap 
+PASS CLIP-sapaan sapaan desktop utuh tidak menimpa tanggal, judul Biaya utuh — {"greetCw":900,"greetSw":900,"greetW":900,"tumpang":false,"biayaCw":295,"biayaSw":295,"biayaTxt":"Biaya sparepart"}
+# beranda390 {"antrean":"3 input terlambat diisi | Gas LPG, Solar, POC · terakhir lengkap 11 Des | Terlambat | 2 alat kalibrasi terlambat | Periode November 2026 · QA-CAL-001, QA-CAL-002 | Terlambat | 1 permintaan Anda menunggu persetujuan | Rp20.000 · tertua 13 Des · Gudang 4000 | Menunggu | 1 material stok habis | Perlu b","kpi":"Utility | 3/5 | 3 input terlambat | Biaya | Rp2,77 jt | utility hari ini | POC | — | terlambat diisi | Sparepart | Rp10 rb | disetujui, 1 bulan ini","uboxTop":727,"utilHeadTop":652,"capText":"dari permintaan bulan ini disetujui (Desember 2026)","capLines":2,"tiles":[{"name":"Listrik","icon":"<path d=\"M13 2.5 5 13.5h5.5L9 21.5 18.5 10H13z\"></path>","text":"Listrik | 2.000 | kWh | WBP 1.000 · LWBP 1.000 | Sama 0,0% | vs kemarin (12 Des)"},{"name":"Air PDAM","icon":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76
+PASS DENS-1 tile utility terlihat di lipatan pertama 390x844 (di atas nav 64px) — uboxTop=727 utilCardTop=652
+PASS KPI-1 KPI tidak mengulang antrean (tanpa tile Pemakaian/Stok habis) — Utility | 3/5 | 3 input terlambat | Biaya | Rp2,77 jt | utility hari ini | POC | — | terlambat diisi | Sparepart | Rp10 rb | disetujui, 1 bulan ini
+PASS KPI-2 angka input terlambat KPI = antrean — antrean=3 kpi=3
+PASS IKON-1 ikon Gas LPG (api) berbeda dari Air PDAM (tetes) — air=<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3. gas=<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072
+PASS CAP-1 caption donut maks 2 baris di bawah ring — 2 baris: dari permintaan bulan ini disetujui (Desember 2026)
+PASS WBP-1 sub Listrik WBP/LWBP utuh, bukan W-1.000 — Listrik | 2.000 | kWh | WBP 1.000 · LWBP 1.000 | Sama 0,0% | vs kemarin (12 Des)
+# shot 390-beranda
+# shot 390-beranda-bawah
+PASS UTIL-1 tanggal tampil format Indonesia dd/mm/yyyy, .value tetap ISO — {"udateTampil":"2026-12-13","udateRaw":"","udateText":null,"udateDisplay":"2026-12-13","visibleDate":"13/12/2026","visibleTime":"13.37","harap":"13/12/2026","pickBtn":true,"quickCurrent":"page","quickActive":true,"monCurrent":null,"lihatRiwayat":0,"tabRiwayat":true}
+PASS UTIL-2 jam tampil HH.mm (24 jam), picker tetap ada — {"udateTampil":"2026-12-13","udateRaw":"","udateText":null,"udateDisplay":"2026-12-13","visibleDate":"13/12/2026","visibleTime":"13.37","harap":"13/12/2026","pickBtn":true,"quickCurrent":"page","quickActive":true,"monCurrent":null,"lihatRiwayat":0,"tabRiwayat":true}
+PASS UTIL-3 nav aktif Input Utility = tombol tengah Input, bukan Monitoring — {"udateTampil":"2026-12-13","udateRaw":"","udateText":null,"udateDisplay":"2026-12-13","visibleDate":"13/12/2026","visibleTime":"13.37","harap":"13/12/2026","pickBtn":true,"quickCurrent":"page","quickActive":true,"monCurrent":null,"lihatRiwayat":0,"tabRiwayat":true}
+PASS UTIL-4 duplikasi Lihat riwayat dihapus, tab Riwayat tetap — {"udateTampil":"2026-12-13","udateRaw":"","udateText":null,"udateDisplay":"2026-12-13","visibleDate":"13/12/2026","visibleTime":"13.37","harap":"13/12/2026","pickBtn":true,"quickCurrent":"page","quickActive":true,"monCurrent":null,"lihatRiwayat":0,"tabRiwayat":true}
+PASS UTIL-5 bilah aksi tidak menimpa bantuan/pratinjau di akhir gulir — {"barTop":498,"barBottom":562,"noteBottom":486,"prevTop":570,"prevBottom":614,"navTop":780,"noteVsBar":false,"prevVsBar":false,"prevVsNav":false}
+# shot 390-utility-input-bawah
+# shot 390-utility-input
+PASS A11Y-err-util error utility kosong: aria-invalid+describedby+fokus field pertama — {"id":"u_2","invalid":"true","describedby":"ucalc_2 uMsg","msg":"Isi minimal satu meter dulu."}
+PASS A11Y-kontras-gelap teks Lihat detail gelap >=4,5 — {"linkRatio":7.32,"linkColor":"rgb(143, 168, 240)","focusRatioCard":7.32,"focusRatioBg":8.05,"outline":"none 3px rgb(143, 168, 240)","segRatio":3.02,"segTextRatio":4.93,"hariW":44}
+PASS A11Y-fokus-gelap indikator fokus gelap >=3 terhadap kartu dan latar — {"linkRatio":7.32,"linkColor":"rgb(143, 168, 240)","focusRatioCard":7.32,"focusRatioBg":8.05,"outline":"none 3px rgb(143, 168, 240)","segRatio":3.02,"segTextRatio":4.93,"hariW":44}
+PASS A11Y-segmen-gelap batas segmen aktif gelap >=3, teksnya >=4,5, target Hari >=44 — {"linkRatio":7.32,"linkColor":"rgb(143, 168, 240)","focusRatioCard":7.32,"focusRatioBg":8.05,"outline":"none 3px rgb(143, 168, 240)","segRatio":3.02,"segTextRatio":4.93,"hariW":44}
+# shot 390-beranda-gelap
+PASS A11Y-teks200 teks root 200% overflow 0 + label nav tidak bertumpuk, 16 rute 
+PASS A11Y-sheet sheet terbuka: aria-expanded true + fokus masuk dialog — {"expanded":"true","focusInSheet":true,"focusId":"link"}
+PASS A11Y-sheet-tutup sheet Escape: expanded false + fokus kembali pemicu — {"expanded":"false","focus":"quickBtn"}
+PASS A11Y-lonceng lonceng: aria-expanded/haspopup + fokus masuk panel — {"expanded":"true","haspopup":"dialog","focusInPop":true}
+PASS A11Y-lonceng-tutup lonceng Escape: expanded false + fokus kembali — {"expanded":"false","focus":"bellBtn"}
+PASS A11Y-err-login error login: aria-invalid+describedby kedua field + fokus — {"userInvalid":"true","passInvalid":"true","userDesc":"loginMsg","passDesc":"loginMsg","focus":"pass","msg":"NIK atau kata sandi salah. Periksa lagi, lalu coba masuk."}
+# shot 390-login-error
+# CWV login run 1 {"lcpMs":1512,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":428,"transferKB":75,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1180},{"name":"splash-light-poster.jpg","kb":16,"durMs":484},{"name":"logo-login-360.png","kb":88,"durMs":1244},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":648}]}
+# CWV login run 2 {"lcpMs":1504,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":416,"transferKB":75,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1186},{"name":"splash-light-poster.jpg","kb":16,"durMs":482},{"name":"logo-login-360.png","kb":88,"durMs":1249},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":638}]}
+# CWV login run 3 {"lcpMs":1508,"lcpEl":"IMG.logo-img login-logo http://127.0.0.1:3385/assets/icons/logo-login-360.png","cls":0,"shifts":[],"fcpMs":416,"transferKB":75,"resources":[{"name":"inter-latin-var.woff2","kb":72,"durMs":1181},{"name":"splash-light-poster.jpg","kb":16,"durMs":482},{"name":"logo-login-360.png","kb":88,"durMs":1250},{"name":"space-grotesk-latin-var.woff2","kb":22,"durMs":642}]}
+# CWV beranda run 1 {"lcpMs":824,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":824,"transferKB":301}
+# CWV interaksi (proxy INP) {"events":[{"name":"pointerover","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerenter","duration":24},{"name":"pointerdown","duration":24},{"name":"touchstart","duration":24},{"name":"gotpointercapture","duration":24},{"name":"pointerup","duration":24},{"name":"lostpointercapture","duration":24},{"name":"pointerout","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"pointerleave","duration":24},{"name":"touchend","duration":24},{"name":"mouseover","duration":64},{"name":"mousedown","duration":64},{"name":"mouseup","duration":64},{"name":"click","duration":64},{"name":"pointerover","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerenter","duration":16},{"name":"pointerdown","duration":16},{"name":"touchstart","duration":16},{"name":"gotpointercapture","duration":16},{"name":"pointerup","duration":16},{"name":"lostpointercapture","duration":16},{"name":"pointerout","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"pointerleave","duration":16},{"name":"touchend","duration":16},{"name":"mouseout","duration":56},{"name":"mouseover","duration":56},{"name":"mousedown","duration":56},{"name":"mouseup","duration":56},{"name":"click","duration":56},{"name":"keydown","duration":16}],"longtasks":[109],"cls":0,"eventTerlama":64,"catatan":"proxy lab Event Timing, BUKAN INP lapangan (butuh CrUX/RUM p75)"}
+# CWV beranda run 2 {"lcpMs":856,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":856,"transferKB":301}
+# CWV beranda run 3 {"lcpMs":864,"lcpEl":"B. ","cls":0,"shifts":[],"fcpMs":864,"transferKB":301}
+PASS CWV-LCP-login LCP login lab Slow4G CPU4x median <=2500ms — median 1508ms runs 1512/1504/1508
+PASS CWV-CLS-login CLS login <=0,1 — median 0
+PASS CWV-CLS-beranda CLS Beranda reload sesi tersimpan <=0,1 — median 0 runs 0/0/0
+PASS CWV-LCP-beranda LCP Beranda reload lab median <=2500ms — median 856ms runs 824/856/864
+
+=== GERBANG5 FIX PROBE: 43/43 PASS ===

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "B-10/S-13",
+    "ok": true,
+    "detail": "{\"email\":\"\",\"pass\":\"\",\"hint\":false,\"title\":\"ESS — Plant Banjarmasin\"}"
+  },
+  {
+    "id": "S-22",
+    "ok": true,
+    "detail": "ESS — Plant Banjarmasin"
+  },
+  {
+    "id": "B-20a",
+    "ok": true,
+    "detail": "Email dan kata sandi wajib diisi."
+  },
+  {
+    "id": "B-20b",
+    "ok": true,
+    "detail": "login email huruf besar diterima"
+  },
+  {
+    "id": "B-15a",
+    "ok": true,
+    "detail": "Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | Belum diisi | WBP | Belum diisi | Air PDAM | Belum diisi | Gas LPG | Belum diisi | Biaya sparepart | Semua permintaan Good Issue tercatat"
+  },
+  {
+    "id": "B-33/S-04",
+    "ok": true,
+    "detail": "queue/chart kosong disembunyikan"
+  },
+  {
+    "id": "S-01",
+    "ok": true,
+    "detail": "tanpa ellipsis, Belum diisi"
+  },
+  {
+    "id": "B-29/S-11",
+    "ok": true,
+    "detail": "Beranda,Utility,POC,Sparepart,Laporan"
+  },
+  {
+    "id": "B-01",
+    "ok": true,
+    "detail": "Pratinjau: Air PDAM · 12 Des 2026Angka sebelumnya20.885,33 m³Angka saat ini20.985,33 m³Pemakaian100 m³Perkiraan biayaRp2.000.000StatusNormalBatas harianDalam batas · 50%"
+  },
+  {
+    "id": "B-01b",
+    "ok": true,
+    "detail": "Angka meter Air PDAM tanggal 12 Des 2026 tersimpan. Pemakaian 100 m³, biaya Rp2.000.000."
+  },
+  {
+    "id": "B-04a",
+    "ok": true,
+    "detail": "Tanggal tidak boleh melebihi hari ini."
+  },
+  {
+    "id": "B-20c",
+    "ok": true,
+    "detail": "Angka meter tidak boleh negatif."
+  },
+  {
+    "id": "B-34",
+    "ok": true,
+    "detail": "Data tanggal itu sudah ada untuk meter ini."
+  },
+  {
+    "id": "B-03",
+    "ok": true,
+    "detail": "[[\"2026-12-11\",1000,100],[\"2026-12-12\",1100,30]]"
+  },
+  {
+    "id": "B-15b",
+    "ok": true,
+    "detail": "Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | 3.000 kWh | ↑ +50% kemarin | WBP | 1.000 kWh | — | Air PDAM | 100 m³ | — | Gas LPG | 30 kg | ↓ −70% kemarin | Biaya sparepart | Semua permintaan Good Issue tercatat | Menunggu persetujuan | Belum ada permintaan | Disetujui | — | Status h"
+  },
+  {
+    "id": "B-16/S-01b",
+    "ok": true,
+    "detail": "overflow=0"
+  },
+  {
+    "id": "B-23",
+    "ok": true,
+    "detail": "nilai LWBP langsung benar (tanpa count-up): Selamat pagi |  | Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini. |  | Utility hari ini | Pemakaian hari ini terhadap batas harian | Lihat semua | LWBP | 3.000 kWh | ↑ +50% kemarin | WBP | 1."
+  },
+  {
+    "id": "B-24a",
+    "ok": true,
+    "detail": "tren vs kemarin berlabel"
+  },
+  {
+    "id": "B-07a",
+    "ok": true,
+    "detail": "Hasil produksi harus bilangan bulat lebih dari 0 pcs."
+  },
+  {
+    "id": "B-07b/S-15",
+    "ok": true,
+    "detail": "Isian harian | POC | Hasil produksi harian dalam pcs. | Hasil produksi hari ini | 100.676 pcs | Dibanding 12 Des | Belum ada pembanding | Biaya per 1.000 pcs | Rp102.700 | Tanggal | Hasil produksi (pcs) | Berat per pcs (kg, opsional) |  | Simpan POC | POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, setara 45,3 ton. | Riwayat POC | 100.676 pcs | 12 "
+  },
+  {
+    "id": "B-19a",
+    "ok": true,
+    "detail": "form POC dibersihkan"
+  },
+  {
+    "id": "B-05 qty=0",
+    "ok": true,
+    "detail": "Jumlah harus lebih dari 0."
+  },
+  {
+    "id": "B-05 qty=1,5",
+    "ok": true,
+    "detail": "Jumlah untuk satuan Pcs harus bilangan bulat."
+  },
+  {
+    "id": "B-05 qty=999",
+    "ok": true,
+    "detail": "Jumlah melebihi stok tersedia 20 Pcs (stok 20, sudah dipesan 0)."
+  },
+  {
+    "id": "B-05 qty=-5",
+    "ok": true,
+    "detail": "Jumlah harus lebih dari 0."
+  },
+  {
+    "id": "B-06",
+    "ok": true,
+    "detail": "issue baru=1 dari 5x Enter"
+  },
+  {
+    "id": "B-19b",
+    "ok": true,
+    "detail": "form issue dibersihkan"
+  },
+  {
+    "id": "B-09/B-21a",
+    "ok": true,
+    "detail": "overflow=0 operator tanpa tombol Setujui; Bearing SLS, 2 Pcs | XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX | Rp300.000 | Gudang 4000 | Perminta"
+  },
+  {
+    "id": "B-35",
+    "ok": true,
+    "detail": "satuan antrean dari material"
+  },
+  {
+    "id": "B-17/S-05",
+    "ok": true,
+    "detail": "Tanggal|Biaya utility|POC (pcs)"
+  },
+  {
+    "id": "B-17csv",
+    "ok": true,
+    "detail": "laporan-utility-2026-12-12.csv BOM=true"
+  },
+  {
+    "id": "B-25",
+    "ok": true,
+    "detail": "meter belum lengkap: PDAM Produksi, LPG Usage, Solar Usage, Listrik WBP, Listrik LWBP. POC belum diisi."
+  },
+  {
+    "id": "B-19c",
+    "ok": true,
+    "detail": "Back kembali ke Utility"
+  },
+  {
+    "id": "B-19d",
+    "ok": true,
+    "detail": "hash manual mengganti layar"
+  },
+  {
+    "id": "B-19e",
+    "ok": true,
+    "detail": "draft pulih setelah refresh: draft alasan uji"
+  },
+  {
+    "id": "B-26a",
+    "ok": true,
+    "detail": "form login sesudah logout pass kosong=true"
+  },
+  {
+    "id": "B-14",
+    "ok": true,
+    "detail": "{\"msg\":\"Permintaan Bearing SLS disetujui. Sisa stok sekarang 18.\",\"visible\":\"flex\",\"scroll\":401} scrollBefore=300"
+  },
+  {
+    "id": "approve stok",
+    "ok": true,
+    "detail": "stok Bearing=18"
+  },
+  {
+    "id": "B-02 tolak",
+    "ok": true,
+    "detail": "Permintaan Belt Gear ditolak."
+  },
+  {
+    "id": "B-21b",
+    "ok": true,
+    "detail": "Filter 5 micron | 1 Pcs · permintaan sendiri · WO-SELF | oleh sparepart@ess.demo | Rp75.000 | Menunggu | Permintaan sendiri, menunggu Admin Sparepart lain | Batalkan | Belt Gear | 1 Pcs · akan ditolak · WO-REJ | oleh operator@ess.demo · diproses sparepart@ess.demo | Rp250.000 | Ditolak | Bearing SLS"
+  },
+  {
+    "id": "B-27",
+    "ok": true,
+    "detail": "{\"error\":\"jumlah melebihi stok tersedia 14 Pcs (stok 15, sudah dipesan 1)\"}"
+  },
+  {
+    "id": "B-22/S-03",
+    "ok": true,
+    "detail": "{\"main\":960,\"overflow\":0}"
+  },
+  {
+    "id": "B-26",
+    "ok": true,
+    "detail": "{\"msg\":\"Sesi berakhir. Silakan masuk lagi.\",\"logged\":false,\"tok\":null}"
+  },
+  {
+    "id": "B-13a DELETE utility",
+    "ok": true,
+    "detail": "status=405 {\"error\":\"metode tidak diizinkan\"}"
+  },
+  {
+    "id": "B-13b GET approve",
+    "ok": true,
+    "detail": "status=405 {\"error\":\"metode tidak diizinkan\"}"
+  },
+  {
+    "id": "B-13c PATCH poc",
+    "ok": true,
+    "detail": "status=405 {\"error\":\"metode tidak diizinkan\"}"
+  },
+  {
+    "id": "B-13d JSON rusak",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"isi permintaan tidak valid\"}"
+  },
+  {
+    "id": "B-04b tanggal invalid",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"tanggal tidak valid, gunakan format tanggal yang benar\"}"
+  },
+  {
+    "id": "B-04c tanggal kosong",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"tanggal tidak valid, gunakan format tanggal yang benar\"}"
+  },
+  {
+    "id": "B-04d POC masa depan",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"tanggal tidak boleh melebihi hari ini\"}"
+  },
+  {
+    "id": "B-04e laporan masa depan",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"tanggal tidak boleh melebihi hari ini\"}"
+  },
+  {
+    "id": "B-04f laporan xyz",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"tanggal tidak valid, gunakan format tanggal yang benar\"}"
+  },
+  {
+    "id": "B-05 qty -5",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"jumlah harus lebih dari 0\"}"
+  },
+  {
+    "id": "B-05 qty 1e9",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"jumlah harus lebih dari 0\"}"
+  },
+  {
+    "id": "B-05 qty pecahan",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"jumlah untuk satuan Pcs harus bilangan bulat\"}"
+  },
+  {
+    "id": "B-07 pcs -500",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"hasil produksi harus lebih dari 0 dan wajar\"}"
+  },
+  {
+    "id": "B-07 weight -2",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"berat per pcs harus lebih dari 0 dan wajar\"}"
+  },
+  {
+    "id": "B-07 pcs desimal",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"isi permintaan tidak valid\"}"
+  },
+  {
+    "id": "B-08 value 1e308",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"angka meter terlalu besar, periksa lagi angkanya\"}"
+  },
+  {
+    "id": "B-08 Solar 999999",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"angka meter lebih besar dari data tanggal sesudahnya, periksa lagi tanggal dan angkanya\"}"
+  },
+  {
+    "id": "B-20 preview abc",
+    "ok": true,
+    "detail": "status=400 {\"error\":\"angka meter tidak valid\"}"
+  },
+  {
+    "id": "B-02 reject 404 lama",
+    "ok": true,
+    "detail": "status=404 {\"error\":\"permintaan tidak ditemukan\"}"
+  },
+  {
+    "id": "B-18",
+    "ok": true,
+    "detail": "Rp15,43 M"
+  },
+  {
+    "id": "B-17b",
+    "ok": true,
+    "detail": " |             Biaya sparepartSemua permintaan Good Issue tercatat |             Menunggu persetujuanRp75.000 (1 permintaan)DisetujuiRp300.000 |           "
+  },
+  {
+    "id": "B-28",
+    "ok": true,
+    "detail": "kotak cari riwayat ada; batas 20/baris + tombol lebih banyak"
+  },
+  {
+    "id": "B-30",
+    "ok": true,
+    "detail": "favicon=200 cc=no-cache"
+  },
+  {
+    "id": "B-31",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "B-10b",
+    "ok": true,
+    "detail": "token sesudah logout status=401"
+  },
+  {
+    "id": "B-10c",
+    "ok": true,
+    "detail": "login benar sesudah 6x salah status=429"
+  },
+  {
+    "id": "console",
+    "ok": true,
+    "detail": "0 console/page error"
+  }
+]

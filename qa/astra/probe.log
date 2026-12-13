@@ -1,0 +1,48 @@
+PASS scrollH operator <=1250 scrollH=844
+PASS satu layar pertama: utility utuh di atas nav utilBottom=609 navTop=788
+PASS topbar <=56, sapaan <=92 topbar=48 hero=56
+PASS KPI 4 sejajar tinggi 84-108 107,107,107,107
+PASS kartu sparepart <=200 cost=164
+PASS kotak utility 92-120 sama rata 116,116,116,116
+PASS overflowX 0 overflow=0
+PASS badge angka <=2 diameter <=18 [{"t":"2","h":16},{"t":"2","h":16}]
+PASS nav <=72, lingkaran Input 48 nav=56 circ=48
+PASS seksi inti 3, tanpa overview/perlu perhatian/Good Issue terpisah/chart7 {"kpi":true,"cost":true,"util":true,"alertVisible":false,"overviewInBeranda":false,"perluPerhatian":false,"goodIssueSection":false,"ringkasanMgmt":false,"chart7":false,"pmcmwo":0}
+PASS PM/CM/WO di Beranda 0 
+PASS pengulangan fakta maks 1 (menunggu/stok kosong/nominal) {"belumDiisi":0,"menunggu":1,"stokKosong":1,"nominalMenunggu":1,"belumLengkap":0}
+PASS format Rp satu gaya, tanpa singkatan/spasi/tanda tren ganda {"rpSingkat":0,"rpSpasi":0,"persenKoma":4,"trenTandaGanda":0}
+PASS tidak ada teks KPI/utility terpotong 
+PASS kontras AA terang Beranda 
+PASS nav tidak menutupi tab/detail (elementFromPoint 3 posisi) ok ok ok ok ok ok kartuTerakhirDiAtasNav=true
+PASS segmented Hari/Minggu/Bulan mengubah angka Listrik 5.020 kWh W 3.080, L 1.940 — Air PDAM 374 m³ — Gas LPG 391 kg 17,0 Mmbtu — Solar 2
+PASS quick action 2 item Input utilityListrik, ai | Pemakaian sparepartPermi
+PASS KPI Stok kosong -> Stok 
+PASS console error operator 0 
+PASS tema gelap berlaku 
+PASS kontras AA gelap Beranda 
+PASS gelap scrollH/overflow sama scrollH=844
+PASS tema gelap tersimpan sesudah reload 
+PASS otomatis di perangkat terang = terang 
+PASS scrollH management <=1450 scrollH=844
+PASS management tanpa Ringkasan Management di Beranda 
+PASS overview management lengkap di Laporan Ringkasan {"hidden":false,"tiles":8,"meters":5,"inLaporan":true}
+PASS laporan bagian utility 
+PASS laporan bagian poc 
+PASS laporan bagian sparepart 
+PASS console error management 0 
+PASS scrollH admin sparepart <=1250 scrollH=844
+PASS Input Stok tampil Admin Sparepart 
+PASS console error admin sparepart 0 
+PASS Input Stok terkunci operator (UI) {"locked":true,"form":true}
+PASS duplikat utility banner + field terkunci Tanggal 12 Des 2026 sudah tercatat untuk Air PDAM, Gas LPG, Solar, Listrik WBP, Listrik LW
+PASS desktop overflow 0, scrollH <=3 viewport {"scrollH":900,"overflow":0}
+PASS console error desktop 0 
+PASS otomatis perangkat gelap = gelap (login) 
+PASS login sandi salah ditolak status=401
+PASS API duplikat utility 409 UTILITY_DUPLICATE status=409 code=UTILITY_DUPLICATE
+PASS API batch berisi duplikat atomik 0 tersimpan status=409 gasHariIni=[200]
+PASS API Barang Masuk operator 403 status=403
+PASS API Barang Masuk Admin Sparepart 201 status=201
+PASS API Good Issue dibuat menunggu status=201
+PASS API Good Issue disetujui stok berkurang approve=200 stok 84->82
+TOTAL 47/47

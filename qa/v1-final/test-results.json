@@ -1,0 +1,313 @@
+{
+  "total": 61,
+  "pass": 61,
+  "fail": 0,
+  "errors": [],
+  "results": [
+    {
+      "name": "health v1.0.0",
+      "ok": true,
+      "detail": "{\"app\":\"ess-go\",\"status\":\"ok\",\"version\":\"v1.0.0\"}"
+    },
+    {
+      "name": "akun demo ditolak 401",
+      "ok": true,
+      "detail": "status 401"
+    },
+    {
+      "name": "login administrator (kredensial laporan)",
+      "ok": true,
+      "detail": "role admin/Administrator"
+    },
+    {
+      "name": "awal kosong jujur: utility",
+      "ok": true,
+      "detail": "len 0"
+    },
+    {
+      "name": "awal kosong jujur: poc",
+      "ok": true,
+      "detail": "len 0"
+    },
+    {
+      "name": "awal kosong jujur: materials",
+      "ok": true,
+      "detail": "len 0"
+    },
+    {
+      "name": "awal kosong jujur: issues",
+      "ok": true,
+      "detail": "len 0"
+    },
+    {
+      "name": "config: faktor gas belum ditetapkan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meter LPG M3 billing Kg initial null",
+      "ok": true,
+      "detail": "{\"id\":2,\"name\":\"LPG Usage\",\"unit\":\"M3\",\"tariff\":19279,\"initial\":null,\"billing_unit\":\"Kg\"}"
+    },
+    {
+      "name": "users: hanya administrator, tanpa pass_hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "login username tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI login -> Beranda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Beranda kosong jujur",
+      "ok": true,
+      "detail": "Selamat pagi  Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini.  Utility hari ini Pemakaian hari ini terhadap batas harian Lihat semua LWBP Belum diisi WBP Belum diisi Air PDAM Belum diisi Gas "
+    },
+    {
+      "name": "kartu Pengelolaan Administrator tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pengaturan: faktor belum ditetapkan jujur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "faktor gas uji tersimpan",
+      "ok": true,
+      "detail": "Faktor gas tersimpan."
+    },
+    {
+      "name": "state faktor tampil + sumber",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "baseline gas tersimpan",
+      "ok": true,
+      "detail": "Angka awal meter tersimpan."
+    },
+    {
+      "name": "hint gas faktor+harga",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pratinjau gas 5 m³ -> 10 kg -> Rp192.790",
+      "ok": true,
+      "detail": "Pratinjau: Gas LPG · 12 Des 2026 Angka sebelumnya 1.000 m³ Angka saat ini 1.005 m³ Pemakaian 5 m³ Pemakaian (kg) 10 kg Faktor konversi 2 kg/m³ Perkiraan biaya Rp192.790 Status Normal Batas harian Dalam batas · 8%"
+    },
+    {
+      "name": "gas tersimpan + pesan kg/biaya",
+      "ok": true,
+      "detail": "Angka meter Gas LPG tanggal 12 Des 2026 tersimpan. Pemakaian 5 m³ = 10 kg, biaya Rp192.790."
+    },
+    {
+      "name": "pratinjau BASELINE air",
+      "ok": true,
+      "detail": "Pratinjau: Air PDAM · 12 Des 2026 Angka sebelumnya 500 m³ Angka saat ini 500 m³ Pemakaian 0 m³ Perkiraan biaya Rp0 Status Baseline Batas harian Baseline, belum dinilai  Ini angka awal (baseline) meter ini, jadi pemakaian"
+    },
+    {
+      "name": "baseline air tersimpan",
+      "ok": true,
+      "detail": "Angka meter Air PDAM tanggal 12 Des 2026 tersimpan. Pemakaian 0 m³, biaya Rp0."
+    },
+    {
+      "name": "POC tersimpan 100.676 pcs / ton",
+      "ok": true,
+      "detail": "POC tanggal 12 Des 2026 tersimpan: 100.676 pcs, setara 45,3 ton."
+    },
+    {
+      "name": "sparepart kosong jujur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unduh template material",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pratinjau import material",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "import material 2 sukses",
+      "ok": true,
+      "detail": "Hasil import Material: 2 sukses, 0 dilewati, 0 gagal\nBaris 2\nQA-001 Bearing QA uji\nsukses\nBaris 3\nQA-002 Belt QA uji\nsukses"
+    },
+    {
+      "name": "import utility 2 sukses",
+      "ok": true,
+      "detail": "Hasil import Utility: 2 sukses, 0 dilewati, 0 gagal\nBaris 2\nListrik LWBP 2026-12-11 pemakaian 1.000\nsukses\nBaris 3\nLPG Usage 2026-12-11 pemakaian 0\nsukses"
+    },
+    {
+      "name": "import ulang idempoten dilewati",
+      "ok": true,
+      "detail": "{\"dilewati\":1,\"gagal\":0,\"kind\":\"utility\",\"results\":[{\"row\":2,\"status\":\"dilewati\",\"detail\":\"duplikat meter+tanggal sudah ada (idempoten)\"}],\"sukses\":0}"
+    },
+    {
+      "name": "import POC 1 sukses",
+      "ok": true,
+      "detail": "Hasil import POC: 1 sukses, 0 dilewati, 0 gagal\nBaris 2\nPOC 2026-12-11 99.000 pcs\nsukses"
+    },
+    {
+      "name": "daftar pengguna administrator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "buat user Operator",
+      "ok": true,
+      "detail": "Pengguna operator.qa (Operator) dibuat. Sampaikan kata sandi awal langsung ke pengguna."
+    },
+    {
+      "name": "buat user Admin Sparepart",
+      "ok": true,
+      "detail": "Pengguna sparepart.qa (Admin Sparepart) dibuat. Sampaikan kata sandi awal langsung ke pengguna."
+    },
+    {
+      "name": "daftar 3 pengguna + peran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stok material tampil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Good Issue terkirim menunggu",
+      "ok": true,
+      "detail": "Permintaan Bearing QA uji sebanyak 2 terkirim, nilai Rp100.000. Menunggu persetujuan Admin Sparepart."
+    },
+    {
+      "name": "permintaan sendiri tidak bisa approve UI",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export CSV harian isi gas+biaya",
+      "ok": true,
+      "detail": "﻿Laporan Harian ESS 2026-12-12 | Meter;Satuan meter;Pemakaian;Pemakaian (kg);Biaya;Status | PDAM Produksi;M3;0;;Rp0;BASELINE | LPG Usage;M3;5;10;Rp192.790;OK | Solar Usage;Liter;belum diisi;;;BELUM_DIISI | Listrik WBP;Kwh;belum diisi;;;BELUM_DIISI | Listrik LWBP;Kwh;belum"
+    },
+    {
+      "name": "export XLSX magic zip + ukuran",
+      "ok": true,
+      "detail": "2100 byte"
+    },
+    {
+      "name": "export PDF header + isi",
+      "ok": true,
+      "detail": "1184 byte"
+    },
+    {
+      "name": "export CSV bulanan",
+      "ok": true,
+      "detail": "﻿Laporan Bulanan ESS 2026-12 | Meter;Satuan meter;Total pemakaian;Total (kg);Hari tercatat;Biaya;Biaya bulan lalu;Perubahan % | PDAM Produksi;M3;0;;1;Rp0;Rp0; | LPG Usage;M3;5;10;2;Rp192.790;Rp0; | Solar Usag"
+    },
+    {
+      "name": "laporan harian UI total tanpa... gas terhitung",
+      "ok": true,
+      "detail": "Laporan 12 Des 2026 Hasil produksi (POC) 100.676 pcs, 45,3 ton Meter tercatat 2 dari 5 meter Gas LPG pemakaian 5 m³ = 10 kg Rp192.790 Normal Air PDAM pemakaian 0 m³ Rp0 Baseline Total biaya utility Rp192.790"
+    },
+    {
+      "name": "dialog koreksi terbuka",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "koreksi tersimpan",
+      "ok": true,
+      "detail": "Koreksi Gas LPG tanggal 12 Des 2026 tersimpan."
+    },
+    {
+      "name": "hasil koreksi 6 m³=12 kg=Rp231.348",
+      "ok": true,
+      "detail": "{\"id\":4,\"meter_id\":2,\"name\":\"LPG Usage\",\"unit\":\"M3\",\"date\":\"2026-12-12\",\"previous\":1000,\"value\":1006,\"usage\":6,\"usage_m3\":6,\"usage_kg\":12,\"gas_factor_kg_per_m3\":2,\"cost_status\":\"ok\",\"cost\":231348,\"status\":\"OK\",\"created_by\":\"administrator\",\"corrected_by\":\"administrator\",\"corrected_at\":\"2026-12-12T10:14:42+08:00\",\"correction_reason\":\"Salah baca digit terakhir saat input QA\"}"
+    },
+    {
+      "name": "audit koreksi tampil + alasan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audit before/after koreksi",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audit faktor+import+user tercatat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Beranda gas 12 kg tampil",
+      "ok": true,
+      "detail": "Selamat pagi  Sabtu, 12 Des 2026 · ini yang terjadi di plant hari ini.  Utility hari ini Pemakaian hari ini terhadap batas harian Lihat semua LWBP Belum diisi WBP Belum diisi Air PDAM 0 m³ — Angka awal (baseline) Gas LPG 12 kg 6 m³ — Biaya sparepart Semua perm"
+    },
+    {
+      "name": "overflow 390",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390}"
+    },
+    {
+      "name": "login Admin Sparepart, tanpa kartu admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "approve Good Issue + sisa stok 8",
+      "ok": true,
+      "detail": "Permintaan Bearing QA uji disetujui. Sisa stok sekarang 8."
+    },
+    {
+      "name": "login Operator tanpa kartu admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Operator diarahkan dari layar admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Operator GET users 403",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "Operator set faktor 403",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "Operator import 403",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "desktop sidenav 9 item Administrator",
+      "ok": true,
+      "detail": "count 9"
+    },
+    {
+      "name": "overflow desktop",
+      "ok": true,
+      "detail": "{\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "console/page/HTTP error 0",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

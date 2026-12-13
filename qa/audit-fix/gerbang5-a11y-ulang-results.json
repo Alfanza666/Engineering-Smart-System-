@@ -1,0 +1,5827 @@
+{
+  "meta": {
+    "base": "http://127.0.0.1:3373",
+    "health": {
+      "app": "ess-go",
+      "status": "ok",
+      "version": "v1.7.1"
+    },
+    "bin": "/home/hatch/workspace/goals/engineering-smart-system-build/ess-go/ess-go-gerbang5",
+    "date": "2026-12-13",
+    "dataDir": "tmp QA terpisah (dihapus OS)",
+    "tool": "playwright-core 1.65.2 + Chromium headless (ms-playwright chromium-1255)"
+  },
+  "contrast": {
+    "terang": {
+      "textNodes": 763,
+      "indetGradien": 0,
+      "pasanganUnik": 54,
+      "gagal": [],
+      "terendah12": [
+        {
+          "fg": "#E30613",
+          "bg": "#FFFFFF",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.88,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Naik 8,4%",
+          "el": "span.utrend.up",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#E8EEF7",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.13,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Bulan",
+          "el": "button",
+          "count": 2,
+          "route": "beranda"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#E8EEF7",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.13,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Sparepart",
+          "el": "button",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#E8EEF7",
+          "size": 12,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.13,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Belum lengkap",
+          "el": "span#ubadge_4.badge-complete.badge-wait",
+          "count": 2,
+          "route": "utility-input"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F2F5FA",
+          "size": 13,
+          "weight": 500,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.47,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Minggu, 13 Des 2026",
+          "el": "p#crumbDate.crumb",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F2F5FA",
+          "size": 13,
+          "weight": 400,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.47,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Pemantauan utility dan sparepart hari in",
+          "el": "div.sub",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F2F5FA",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.47,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Input Utility",
+          "el": "button",
+          "count": 2,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.71,
+          "pass": true,
+          "disabled": false,
+          "contoh": "kWh",
+          "el": "small",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "size": 12,
+          "weight": 400,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.71,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Data terakhir 13 Des 2026 (hari ini), an",
+          "el": "span.mcard-meta.num",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.71,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Status input",
+          "el": "div.l",
+          "count": 8,
+          "route": "laporan"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#FFFFFF",
+          "size": 12,
+          "weight": 400,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.98,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Gas LPG, Solar, POC · terakhir lengkap 1",
+          "el": "span.meta",
+          "count": 15,
+          "route": "beranda"
+        },
+        {
+          "fg": "#52657C",
+          "bg": "#FFFFFF",
+          "size": 12,
+          "weight": 500,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.98,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Utility",
+          "el": "span.kpi-label",
+          "count": 19,
+          "route": "beranda"
+        }
+      ],
+      "minNormal": 4.88,
+      "minBesar": null,
+      "placeholder": [
+        {
+          "el": "input#udate",
+          "ph": "13/12/2026",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#utime",
+          "ph": "13.01",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_4",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_5",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_1",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_2",
+          "ph": "Pemakaian hari ini, kg",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_3",
+          "ph": "Pemakaian hari ini, Liter",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#uSearch",
+          "ph": "Nama meter atau tanggal",
+          "fg": "#52657C",
+          "bg": "#F7FAFD",
+          "ratio": 5.71,
+          "route": "utility-riwayat"
+        }
+      ],
+      "batasKomponenTerendah": [
+        {
+          "el": "button.mcard",
+          "teks": "Listrik LWBP\nPerlu dicek\n1.000",
+          "bgSendiri": "#F7FAFD",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.17,
+          "w": 1,
+          "route": "monitoring"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "2 alat kalibrasi terlambat\nPer",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "1 pemakaian menunggu persetuju",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "1 material stok habis\nPerlu ba",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "+2 kelompok lainnya\nLihat semu",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Listrik\n2.000\nkWh\nWBP 1.000 · ",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Air PDAM\n9\nm³\nNaik 8,4%\nvs kem",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Gas LPG\n—\nTerlambat\nTerakhir 1",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Solar\n—\nTerlambat\nTerakhir 11 ",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.mcard",
+          "teks": "Gas LPG\nTerlambat\n—\nData terak",
+          "bgSendiri": "#FFFFFF",
+          "bgLuar": "#FFFFFF",
+          "border": "#E2E9F2",
+          "vsLuar": 1.22,
+          "vsDalam": 1.22,
+          "w": 1,
+          "route": "monitoring"
+        }
+      ],
+      "batasDiukur": 57
+    },
+    "gelap": {
+      "textNodes": 763,
+      "indetGradien": 0,
+      "pasanganUnik": 54,
+      "gagal": [],
+      "terendah12": [
+        {
+          "fg": "#FFFFFF",
+          "bg": "#4468DC",
+          "size": 11,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.93,
+          "pass": true,
+          "disabled": false,
+          "contoh": "9",
+          "el": "span#bellDot.dot",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#FFFFFF",
+          "bg": "#4468DC",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.93,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Hari",
+          "el": "button",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#FFFFFF",
+          "bg": "#4468DC",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.93,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Utility",
+          "el": "button",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#FFFFFF",
+          "bg": "#4468DC",
+          "size": 14,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.93,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Simpan pembacaan",
+          "el": "button#saveUBtn.btn",
+          "count": 1,
+          "route": "utility-input"
+        },
+        {
+          "fg": "#FFFFFF",
+          "bg": "#4468DC",
+          "size": 13,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 4.93,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Setujui",
+          "el": "button.btn.small",
+          "count": 1,
+          "route": "sparepart-riwayat"
+        },
+        {
+          "fg": "#FF7A72",
+          "bg": "#131C2E",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 6.71,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Naik 8,4%",
+          "el": "span.utrend.up",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#8FA8F0",
+          "bg": "#131C2E",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 7.32,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Lihat detail",
+          "el": "button.link",
+          "count": 1,
+          "route": "beranda"
+        },
+        {
+          "fg": "#A9B8CC",
+          "bg": "#1B2740",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 7.38,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Minggu",
+          "el": "button",
+          "count": 2,
+          "route": "beranda"
+        },
+        {
+          "fg": "#A9B8CC",
+          "bg": "#1B2740",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 7.38,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Sparepart",
+          "el": "button",
+          "count": 1,
+          "route": "monitoring"
+        },
+        {
+          "fg": "#A9B8CC",
+          "bg": "#1B2740",
+          "size": 12,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 7.38,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Belum lengkap",
+          "el": "span#ubadge_3.badge-complete.badge-wait",
+          "count": 2,
+          "route": "utility-input"
+        },
+        {
+          "fg": "#B9CBF7",
+          "bg": "#1D2C52",
+          "size": 12,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 8.44,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Anggaran belum diatur",
+          "el": "span#costPill.cost-badge.pill",
+          "count": 3,
+          "route": "beranda"
+        },
+        {
+          "fg": "#B9CBF7",
+          "bg": "#1D2C52",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 8.44,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Monitoring",
+          "el": "button",
+          "count": 1,
+          "route": "monitoring"
+        }
+      ],
+      "minNormal": 4.93,
+      "minBesar": null,
+      "placeholder": [
+        {
+          "el": "input#udate",
+          "ph": "13/12/2026",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#utime",
+          "ph": "13.01",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_4",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_5",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_1",
+          "ph": "Angka yang terbaca di meter",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_2",
+          "ph": "Pemakaian hari ini, kg",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_3",
+          "ph": "Pemakaian hari ini, Liter",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-input"
+        },
+        {
+          "el": "input#uSearch",
+          "ph": "Nama meter atau tanggal",
+          "fg": "#8FA3BC",
+          "bg": "#0F1828",
+          "ratio": 6.88,
+          "route": "utility-riwayat"
+        }
+      ],
+      "batasKomponenTerendah": [
+        {
+          "el": "button.alertrow",
+          "teks": "2 alat kalibrasi terlambat\nPer",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "1 pemakaian menunggu persetuju",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "1 material stok habis\nPerlu ba",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.alertrow",
+          "teks": "+2 kelompok lainnya\nLihat semu",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.kpi",
+          "teks": "Utility\n3/5\n3 input terlambat",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#0B1220",
+          "border": "#26334A",
+          "vsLuar": 1.48,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.kpi",
+          "teks": "Biaya\nRp2,77 jt\nutility hari i",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#0B1220",
+          "border": "#26334A",
+          "vsLuar": 1.48,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.kpi",
+          "teks": "POC\n—\nterlambat diisi",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#0B1220",
+          "border": "#26334A",
+          "vsLuar": 1.48,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.kpi",
+          "teks": "Sparepart\nRp10 rb\ndisetujui, 1",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#0B1220",
+          "border": "#26334A",
+          "vsLuar": 1.48,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Listrik\n2.000\nkWh\nWBP 1.000 · ",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        },
+        {
+          "el": "button.ubox",
+          "teks": "Air PDAM\n9\nm³\nNaik 8,4%\nvs kem",
+          "bgSendiri": "#131C2E",
+          "bgLuar": "#131C2E",
+          "border": "#26334A",
+          "vsLuar": 1.34,
+          "vsDalam": 1.34,
+          "w": 1,
+          "route": "beranda"
+        }
+      ],
+      "batasDiukur": 61
+    },
+    "loginTerang": {
+      "pairs": [
+        {
+          "fg": "#52657C",
+          "bg": "#FFFFFF",
+          "size": 13,
+          "weight": 400,
+          "large": false,
+          "need": 4.5,
+          "ratio": 5.98,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Masuk dengan NIK karyawan.",
+          "el": "p.sub",
+          "count": 1
+        },
+        {
+          "fg": "#FFFFFF",
+          "bg": "#00268C",
+          "size": 14,
+          "weight": 700,
+          "large": false,
+          "need": 4.5,
+          "ratio": 12.68,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Masuk",
+          "el": "button#loginBtn.btn.block",
+          "count": 1
+        },
+        {
+          "fg": "#14213D",
+          "bg": "#FFFFFF",
+          "size": 18,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 15.97,
+          "pass": true,
+          "disabled": false,
+          "contoh": "Masuk",
+          "el": "h2#loginTitle",
+          "count": 1
+        },
+        {
+          "fg": "#14213D",
+          "bg": "#FFFFFF",
+          "size": 13,
+          "weight": 600,
+          "large": false,
+          "need": 4.5,
+          "ratio": 15.97,
+          "pass": true,
+          "disabled": false,
+          "contoh": "NIK",
+          "el": "label",
+          "count": 3
+        }
+      ],
+      "gagal": [],
+      "fields": [
+        {
+          "el": "input#username",
+          "type": "text",
+          "label": "NIK",
+          "via": "label",
+          "autocomplete": "username",
+          "inputmode": "numeric",
+          "ariaInvalid": null,
+          "describedby": ""
+        },
+        {
+          "el": "input#pass",
+          "type": "password",
+          "label": "Kata sandi",
+          "via": "label",
+          "autocomplete": "current-password",
+          "inputmode": "",
+          "ariaInvalid": null,
+          "describedby": ""
+        }
+      ],
+      "targets": [
+        {
+          "el": "input#username",
+          "name": "NIK",
+          "w": 310,
+          "h": 48,
+          "rawW": 310,
+          "rawH": 48,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false
+        },
+        {
+          "el": "input#pass",
+          "name": "Kata sandi",
+          "w": 310,
+          "h": 48,
+          "rawW": 310,
+          "rawH": 48,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false
+        },
+        {
+          "el": "button#eyeBtn.eyebtn",
+          "name": "Lihat kata sandi",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false
+        },
+        {
+          "el": "button#loginBtn.btn.block",
+          "name": "Masuk",
+          "w": 310,
+          "h": 46,
+          "rawW": 310,
+          "rawH": 46,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false
+        },
+        {
+          "el": "button#forgotBtn.link",
+          "name": "Lupa kata sandi?",
+          "w": 110,
+          "h": 44,
+          "rawW": 110,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false
+        }
+      ],
+      "unnamed": [],
+      "headings": [
+        "H2:Masuk"
+      ]
+    }
+  },
+  "targets": {
+    "terang": {
+      "total": 298,
+      "nonInline": 298,
+      "terkecil10": [
+        {
+          "el": "button#menuBtn.iconbtn",
+          "name": "Semua modul",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#searchBtn.iconbtn",
+          "name": "Pencarian",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#bellBtn.iconbtn",
+          "name": "Perlu perhatian, 9 item",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#profileBtn.avatar",
+          "name": "Buka profil pengguna",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button.link",
+          "name": "Lihat semua perhatian",
+          "w": 153,
+          "h": 44,
+          "rawW": 153,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Hari ini",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Minggu ini",
+          "w": 60,
+          "h": 44,
+          "rawW": 60,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Bulan ini",
+          "w": 48,
+          "h": 44,
+          "rawW": 48,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button.link",
+          "name": "Lihat detail",
+          "w": 93,
+          "h": 44,
+          "rawW": 93,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#menuBtn.iconbtn",
+          "name": "Semua modul",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "monitoring"
+        }
+      ],
+      "diBawah24": [],
+      "diBawah44": 0,
+      "diBawah44Contoh": [],
+      "inlineLink": 0
+    },
+    "gelap": {
+      "total": 298,
+      "nonInline": 298,
+      "terkecil10": [
+        {
+          "el": "button#menuBtn.iconbtn",
+          "name": "Semua modul",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#searchBtn.iconbtn",
+          "name": "Pencarian",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#bellBtn.iconbtn",
+          "name": "Perlu perhatian, 9 item",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#profileBtn.avatar",
+          "name": "Buka profil pengguna",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button.link",
+          "name": "Lihat semua perhatian",
+          "w": 153,
+          "h": 44,
+          "rawW": 153,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Hari ini",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Minggu ini",
+          "w": 60,
+          "h": 44,
+          "rawW": 60,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button",
+          "name": "Bulan ini",
+          "w": 48,
+          "h": 44,
+          "rawW": 48,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button.link",
+          "name": "Lihat detail",
+          "w": 93,
+          "h": 44,
+          "rawW": 93,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "beranda"
+        },
+        {
+          "el": "button#menuBtn.iconbtn",
+          "name": "Semua modul",
+          "w": 44,
+          "h": 44,
+          "rawW": 44,
+          "rawH": 44,
+          "viaLabel": false,
+          "inlineLink": false,
+          "disabled": false,
+          "route": "monitoring"
+        }
+      ],
+      "diBawah24": [],
+      "diBawah44": 0,
+      "diBawah44Contoh": [],
+      "inlineLink": 0
+    }
+  },
+  "names": {
+    "terang": {
+      "tanpaNamaAtauPlaceholder": []
+    },
+    "gelap": {
+      "tanpaNamaAtauPlaceholder": []
+    }
+  },
+  "labels": {
+    "terang": {
+      "totalField": 40,
+      "tanpaLabel": [],
+      "contoh": [
+        {
+          "el": "input#udate",
+          "type": "text",
+          "label": "Tanggal *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "numeric",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#utime",
+          "type": "text",
+          "label": "Waktu *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "numeric",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_4",
+          "type": "text",
+          "label": "Pembacaan WBP, kWh * (selisih × 1.000 kWh)",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_4",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_5",
+          "type": "text",
+          "label": "Pembacaan LWBP, kWh * (selisih × 1.000 kWh)",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_5",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_1",
+          "type": "text",
+          "label": "Pembacaan Meter Air, m³ *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_1",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_2",
+          "type": "text",
+          "label": "Pemakaian Gas, kg *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_2",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_3",
+          "type": "text",
+          "label": "Pemakaian Solar, Liter *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_3",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#uSearch",
+          "type": "search",
+          "label": "Cari riwayat",
+          "via": "label",
+          "autocomplete": "",
+          "inputmode": "",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-riwayat"
+        }
+      ]
+    },
+    "gelap": {
+      "totalField": 40,
+      "tanpaLabel": [],
+      "contoh": [
+        {
+          "el": "input#udate",
+          "type": "text",
+          "label": "Tanggal *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "numeric",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#utime",
+          "type": "text",
+          "label": "Waktu *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "numeric",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_4",
+          "type": "text",
+          "label": "Pembacaan WBP, kWh * (selisih × 1.000 kWh)",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_4",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_5",
+          "type": "text",
+          "label": "Pembacaan LWBP, kWh * (selisih × 1.000 kWh)",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_5",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_1",
+          "type": "text",
+          "label": "Pembacaan Meter Air, m³ *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_1",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_2",
+          "type": "text",
+          "label": "Pemakaian Gas, kg *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_2",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#u_3",
+          "type": "text",
+          "label": "Pemakaian Solar, Liter *",
+          "via": "label",
+          "autocomplete": "off",
+          "inputmode": "decimal",
+          "ariaInvalid": null,
+          "describedby": "ucalc_3",
+          "route": "utility-input"
+        },
+        {
+          "el": "input#uSearch",
+          "type": "search",
+          "label": "Cari riwayat",
+          "via": "label",
+          "autocomplete": "",
+          "inputmode": "",
+          "ariaInvalid": null,
+          "describedby": "",
+          "route": "utility-riwayat"
+        }
+      ]
+    }
+  },
+  "structure": {
+    "terang": {
+      "beranda": {
+        "headings": [
+          "H1:Selamat siang, Administrator",
+          "H2:Perlu perhatian",
+          "H2:Pemakaian utility",
+          "H2:Biaya sparepart"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Beranda — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "monitoring": {
+        "headings": [
+          "H1:Monitoring",
+          "H2:Meter hari ini",
+          "H2:Tren 7 hari (7–13 Des 2026), Listrik LWB"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Monitoring — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "utility-input": {
+        "headings": [
+          "H1:Input Utility",
+          "H3:Listrik",
+          "H3:Air",
+          "H3:Gas",
+          "H3:Solar"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Input Utility — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "utility-riwayat": {
+        "headings": [
+          "H1:Riwayat Utility",
+          "H2:Riwayat pembacaan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Riwayat Utility — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "poc": {
+        "headings": [
+          "H1:POC",
+          "H2:Hasil produksi",
+          "H2:Riwayat"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "POC — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart": {
+        "headings": [
+          "H1:Stok Sparepart",
+          "H2:Stok material"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Stok Sparepart — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-input": {
+        "headings": [
+          "H1:Input Stok",
+          "H2:Khusus Admin Sparepart"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Input Stok — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-pakai": {
+        "headings": [
+          "H1:Pemakaian Sparepart",
+          "H2:Pemakaian baru"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pemakaian Sparepart — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-riwayat": {
+        "headings": [
+          "H1:Riwayat Pemakaian",
+          "H2:Riwayat pemakaian"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Riwayat Pemakaian — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "peringatan": {
+        "headings": [
+          "H1:Perlu perhatian"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Perlu perhatian — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "laporan": {
+        "headings": [
+          "H1:Laporan",
+          "H2:Ringkasan manajemen",
+          "H2:Biaya utility 14 hari",
+          "H2:Ringkasan 7 hari",
+          "H2:Unduh laporan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Laporan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "kalibrasi": {
+        "headings": [
+          "H1:Kalibrasi",
+          "H2:Jadwal",
+          "H2:Daftar alat"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Kalibrasi — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "pengguna": {
+        "headings": [
+          "H1:Pengguna",
+          "H2:Daftar pengguna",
+          "H2:Buat akun",
+          "H2:Impor daftar NIK"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pengguna — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "import": {
+        "headings": [
+          "H1:Impor data",
+          "H2:Impor berkas",
+          "H2:Isi template"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Impor data — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "pengaturan": {
+        "headings": [
+          "H1:Pengaturan",
+          "H2:Angka awal meter",
+          "H2:Anggaran bulanan sparepart",
+          "H2:Tarif meter"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pengaturan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "audit": {
+        "headings": [
+          "H1:Catatan perubahan",
+          "H2:Catatan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Catatan perubahan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      }
+    },
+    "gelap": {
+      "beranda": {
+        "headings": [
+          "H1:Selamat siang, Administrator",
+          "H2:Perlu perhatian",
+          "H2:Pemakaian utility",
+          "H2:Biaya sparepart"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Beranda — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "monitoring": {
+        "headings": [
+          "H1:Monitoring",
+          "H2:Meter hari ini",
+          "H2:Tren 7 hari (7–13 Des 2026), Listrik LWB"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Monitoring — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "utility-input": {
+        "headings": [
+          "H1:Input Utility",
+          "H3:Listrik",
+          "H3:Air",
+          "H3:Gas",
+          "H3:Solar"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Input Utility — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "utility-riwayat": {
+        "headings": [
+          "H1:Riwayat Utility",
+          "H2:Riwayat pembacaan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 5,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Riwayat Utility — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "poc": {
+        "headings": [
+          "H1:POC",
+          "H2:Hasil produksi",
+          "H2:Riwayat"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "POC — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart": {
+        "headings": [
+          "H1:Stok Sparepart",
+          "H2:Stok material"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Stok Sparepart — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-input": {
+        "headings": [
+          "H1:Input Stok",
+          "H2:Khusus Admin Sparepart"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Input Stok — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-pakai": {
+        "headings": [
+          "H1:Pemakaian Sparepart",
+          "H2:Pemakaian baru"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pemakaian Sparepart — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "sparepart-riwayat": {
+        "headings": [
+          "H1:Riwayat Pemakaian",
+          "H2:Riwayat pemakaian"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 7,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Riwayat Pemakaian — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "peringatan": {
+        "headings": [
+          "H1:Perlu perhatian"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Perlu perhatian — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "laporan": {
+        "headings": [
+          "H1:Laporan",
+          "H2:Ringkasan manajemen",
+          "H2:Biaya utility 14 hari",
+          "H2:Ringkasan 7 hari",
+          "H2:Unduh laporan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Laporan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "kalibrasi": {
+        "headings": [
+          "H1:Kalibrasi",
+          "H2:Jadwal",
+          "H2:Daftar alat"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Kalibrasi — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "pengguna": {
+        "headings": [
+          "H1:Pengguna",
+          "H2:Daftar pengguna",
+          "H2:Buat akun",
+          "H2:Impor daftar NIK"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pengguna — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "import": {
+        "headings": [
+          "H1:Impor data",
+          "H2:Impor berkas",
+          "H2:Isi template"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Impor data — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "pengaturan": {
+        "headings": [
+          "H1:Pengaturan",
+          "H2:Angka awal meter",
+          "H2:Anggaran bulanan sparepart",
+          "H2:Tarif meter"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Pengaturan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      },
+      "audit": {
+        "headings": [
+          "H1:Catatan perubahan",
+          "H2:Catatan"
+        ],
+        "landmarks": {
+          "main": 1,
+          "nav": 10,
+          "header": 0
+        },
+        "ariaCurrent": 2,
+        "posTabindex": 0,
+        "lang": "id",
+        "title": "Catatan perubahan — ESS",
+        "live": [
+          "div#loginMsg.msg:alert",
+          "div#homeMsg.msg:status",
+          "div#limitAlert.alert:alert",
+          "div#uDupMsg.msg.show:status",
+          "div#uMsg.msg:status",
+          "p#pcsHint.info-line:polite",
+          "div#pMsg.msg:status",
+          "div#siMsg.msg:status",
+          "div#adjMsg.msg:status",
+          "div#matStockWarn.stockwarn:alert",
+          "p#issueBtnReason.hint:polite",
+          "div#sMsg.msg:status",
+          "div#expMsg.msg:status",
+          "div#rMsg.msg:status",
+          "div#calMsg.msg:status",
+          "div#usersMsg.msg:status",
+          "div#nuMsg.msg:status",
+          "div#nikImpMsg.msg:status",
+          "div#impMsg.msg:status",
+          "div#setMsg.msg:status",
+          "div#initialMsg.msg:status",
+          "div#budgetMsg.msg:status",
+          "div#tariffMsg.msg:status",
+          "div#auditMsg.msg:status",
+          "div#dlgMsg.msg:status"
+        ],
+        "imgs": [
+          {
+            "alt": "ESS",
+            "src": "/assets/icons/icon-192.png"
+          }
+        ],
+        "overflow390": 0
+      }
+    }
+  },
+  "keyboard": {
+    "login": [
+      {
+        "el": "input#pass",
+        "name": "",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "rgb(226, 233, 242) 0px 0px 0px 1px inset",
+        "rect": [
+          40,
+          384,
+          310,
+          48
+        ]
+      },
+      {
+        "el": "button#eyeBtn",
+        "name": "Lihat kata sandi",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          304,
+          386,
+          44,
+          44
+        ]
+      },
+      {
+        "el": "button#loginBtn",
+        "name": "Masuk",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          40,
+          444,
+          310,
+          46
+        ]
+      },
+      {
+        "el": "button#forgotBtn",
+        "name": "Lupa kata sandi?",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          40,
+          490,
+          110,
+          44
+        ]
+      },
+      {
+        "el": "BODY"
+      },
+      {
+        "el": "input#username",
+        "name": "",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "rgb(226, 233, 242) 0px 0px 0px 1px inset",
+        "rect": [
+          40,
+          301,
+          310,
+          48
+        ]
+      },
+      {
+        "el": "input#pass",
+        "name": "",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "rgb(226, 233, 242) 0px 0px 0px 1px inset",
+        "rect": [
+          40,
+          384,
+          310,
+          48
+        ]
+      },
+      {
+        "el": "button#eyeBtn",
+        "name": "Lihat kata sandi",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          304,
+          386,
+          44,
+          44
+        ]
+      },
+      {
+        "el": "button#loginBtn",
+        "name": "Masuk",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          40,
+          444,
+          310,
+          46
+        ]
+      },
+      {
+        "el": "button#forgotBtn",
+        "name": "Lupa kata sandi?",
+        "outline": "solid 2px rgb(0, 38, 140)",
+        "shadow": "none",
+        "rect": [
+          40,
+          490,
+          110,
+          44
+        ]
+      }
+    ],
+    "beranda30Tab": [
+      {
+        "el": "button#menuBtn.iconbtn",
+        "name": "Semua modul",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 10,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button#searchBtn.iconbtn",
+        "name": "Pencarian",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 10,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button#bellBtn.iconbtn",
+        "name": "Perlu perhatian, 9 item",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 10,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button#profileBtn.avatar",
+        "name": "Buka profil pengguna",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 10,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.link",
+        "name": "Lihat semua perhatian",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 131,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.alertrow",
+        "name": "3 input terlambat diisi. Gas LPG, Solar, POC ",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 175,
+        "h": 65,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.alertrow",
+        "name": "2 alat kalibrasi terlambat. Periode November ",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 239,
+        "h": 66,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.alertrow",
+        "name": "1 permintaan Anda menunggu persetujuan. Rp20.",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 305,
+        "h": 84,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.alertrow",
+        "name": "1 material stok habis. Perlu barang masuk dar",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 388,
+        "h": 66,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.alertrow",
+        "name": "+2 kelompok lainnya Lihat semua yang menunggu",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 454,
+        "h": 52,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.kpi",
+        "name": "Utility, 3 dari 5 meter terisi hari ini, 3 in",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 525,
+        "h": 119,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.kpi",
+        "name": "Biaya utility hari ini, Rp2.769.450",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 525,
+        "h": 119,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.kpi",
+        "name": "POC, terlambat diisi",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 525,
+        "h": 119,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.kpi",
+        "name": "Sparepart disetujui bulan ini, Rp10.000 dari ",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 525,
+        "h": 119,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button",
+        "name": "Hari ini",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 669,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button",
+        "name": "Minggu ini",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 669,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button",
+        "name": "Bulan ini",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 669,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.ubox",
+        "name": "Listrik, 2.000 kWh, Listrik WBP 1.000 kWh, Li",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 538,
+        "h": 186,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.ubox",
+        "name": "Air PDAM, 9 m³, naik 8,4 persen dibanding vs ",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 538,
+        "h": 186,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.ubox",
+        "name": "Gas LPG, belum diisi hari ini, terlambat, dat",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 552,
+        "h": 172,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.ubox",
+        "name": "Solar, belum diisi hari ini, terlambat, data ",
+        "outline": "solid 2px",
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38",
+        "y": 552,
+        "h": 172,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.link",
+        "name": "Lihat detail",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 693,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button.active",
+        "name": "Beranda",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 781,
+        "h": 63,
+        "vh": 844,
+        "tertutupNavBawah": true
+      },
+      {
+        "el": "button",
+        "name": "Monitoring",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 781,
+        "h": 63,
+        "vh": 844,
+        "tertutupNavBawah": true
+      },
+      {
+        "el": "button#quickBtn.center",
+        "name": "Input cepat",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 769,
+        "h": 75,
+        "vh": 844,
+        "tertutupNavBawah": true
+      },
+      {
+        "el": "button",
+        "name": "Laporan",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 781,
+        "h": 63,
+        "vh": 844,
+        "tertutupNavBawah": true
+      },
+      {
+        "el": "button#moreBtn",
+        "name": "Semua modul",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 781,
+        "h": 63,
+        "vh": 844,
+        "tertutupNavBawah": true
+      },
+      {
+        "el": "button#menuBtn.iconbtn",
+        "name": "Semua modul",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 2,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      },
+      {
+        "el": "button#searchBtn.iconbtn",
+        "name": "Pencarian",
+        "outline": "solid 2px",
+        "shadow": "none",
+        "y": 10,
+        "h": 44,
+        "vh": 844,
+        "tertutupNavBawah": false
+      }
+    ],
+    "skipLink": false,
+    "sheetInputCepat": {
+      "enterKeyboard": {
+        "dialogVisible": true,
+        "expanded": "true",
+        "haspopup": "dialog"
+      },
+      "buka": {
+        "expanded": "true",
+        "fokus": "sheetClose",
+        "dialog": "Input cepat"
+      },
+      "tutupEscape": {
+        "expanded": "false",
+        "fokus": "quickBtn"
+      }
+    },
+    "panelLonceng": {
+      "enterKeyboard": {
+        "panelVisible": true,
+        "expanded": "true",
+        "haspopup": "dialog"
+      },
+      "buka": {
+        "expanded": "true",
+        "fokus": "BUTTON:3 input terlambat diisi\nGas LP"
+      },
+      "tutupEscape": {
+        "expanded": "false",
+        "fokus": "bellBtn",
+        "panelVisible": false
+      }
+    },
+    "combo": {
+      "sebelum": {
+        "role": "combobox",
+        "expanded": "true",
+        "controls": "matList",
+        "activedesc": null,
+        "listRole": "listbox",
+        "options": 1
+      },
+      "activedescSesudahArrowDown": "matList-opt0",
+      "sesudahEnter": {
+        "value": "GK230077 — O-RING VITON",
+        "warn": "Stok habis — tersedia 0 pcs\nPermintaan tetap bisa diajukan dengan alasan persetujuan khusus, tetapi stok tidak ada sampa",
+        "issueDisabled": false,
+        "reason": ""
+      }
+    },
+    "berandaGelap30Tab": [
+      {
+        "el": "button#menuBtn.iconbtn",
+        "name": "Semua modul",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      },
+      {
+        "el": "button#searchBtn.iconbtn",
+        "name": "Pencarian",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      },
+      {
+        "el": "button#bellBtn.iconbtn",
+        "name": "Perlu perhatian, 9 item",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      },
+      {
+        "el": "button#profileBtn.avatar",
+        "name": "Buka profil pengguna",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      },
+      {
+        "el": "button.link",
+        "name": "Lihat semua perhatian",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.alertrow",
+        "name": "3 input terlambat diisi. Gas LPG, Solar,",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.alertrow",
+        "name": "2 alat kalibrasi terlambat. Periode Nove",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.alertrow",
+        "name": "1 permintaan Anda menunggu persetujuan. ",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.alertrow",
+        "name": "1 material stok habis. Perlu barang masu",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.alertrow",
+        "name": "+2 kelompok lainnya Lihat semua yang men",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.kpi",
+        "name": "Utility, 3 dari 5 meter terisi hari ini,",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.kpi",
+        "name": "Biaya utility hari ini, Rp2.769.450",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.kpi",
+        "name": "POC, terlambat diisi",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.kpi",
+        "name": "Sparepart disetujui bulan ini, Rp10.000 ",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button",
+        "name": "Hari ini",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#1B2740",
+        "rasioOutline": 6.4,
+        "shadow": "none"
+      },
+      {
+        "el": "button",
+        "name": "Minggu ini",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#1B2740",
+        "rasioOutline": 6.4,
+        "shadow": "none"
+      },
+      {
+        "el": "button",
+        "name": "Bulan ini",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#1B2740",
+        "rasioOutline": 6.4,
+        "shadow": "none"
+      },
+      {
+        "el": "button.ubox",
+        "name": "Listrik, 2.000 kWh, Listrik WBP 1.000 kW",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.ubox",
+        "name": "Air PDAM, 9 m³, naik 8,4 persen dibandin",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.ubox",
+        "name": "Gas LPG, belum diisi hari ini, terlambat",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.ubox",
+        "name": "Solar, belum diisi hari ini, terlambat, ",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "rgba(0, 38, 140, 0.04) 0px 1px 2px 0px, rgba(0, 38, 140, 0.0"
+      },
+      {
+        "el": "button.link",
+        "name": "Lihat detail",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button.active",
+        "name": "Beranda",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button",
+        "name": "Monitoring",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button#quickBtn.center",
+        "name": "Input cepat",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button",
+        "name": "Laporan",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button#moreBtn",
+        "name": "Semua modul",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#131C2E",
+        "rasioOutline": 7.32,
+        "shadow": "none"
+      },
+      {
+        "el": "button#menuBtn.iconbtn",
+        "name": "Semua modul",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      },
+      {
+        "el": "button#searchBtn.iconbtn",
+        "name": "Pencarian",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "#8FA8F0",
+        "bgLuar": "#0B1220",
+        "rasioOutline": 8.05,
+        "shadow": "none"
+      }
+    ],
+    "sheetTrapGelap": {
+      "buka": {
+        "expanded": "true",
+        "haspopup": "dialog"
+      },
+      "trap12Tab": [
+        {
+          "fokus": "BUTTON:Input utility\nListrik, ai",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Input POC\nHasil produksi ",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Pemakaian sparepart\nPermi",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "sheetClose",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Input utility\nListrik, ai",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Input POC\nHasil produksi ",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Pemakaian sparepart\nPermi",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "sheetClose",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Input utility\nListrik, ai",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Input POC\nHasil produksi ",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "BUTTON:Pemakaian sparepart\nPermi",
+          "diDalamDialog": true
+        },
+        {
+          "fokus": "sheetClose",
+          "diDalamDialog": true
+        }
+      ],
+      "tutupEscape": {
+        "expanded": "false",
+        "fokus": "quickBtn"
+      }
+    },
+    "popoverTopbar": [
+      {
+        "id": "menuBtn",
+        "name": "Semua modul",
+        "expanded": "false",
+        "haspopup": "dialog"
+      },
+      {
+        "id": "searchBtn",
+        "name": "Pencarian",
+        "expanded": "false",
+        "haspopup": "dialog"
+      },
+      {
+        "id": "bellBtn",
+        "name": "Perlu perhatian, 9 item",
+        "expanded": "false",
+        "haspopup": "dialog"
+      },
+      {
+        "id": "profileBtn",
+        "name": "Buka profil pengguna",
+        "expanded": "false",
+        "haspopup": "dialog"
+      },
+      {
+        "id": "quickBtn",
+        "name": "Input cepat",
+        "expanded": "false",
+        "haspopup": "dialog"
+      },
+      {
+        "id": "moreBtn",
+        "name": "Semua modul",
+        "expanded": "false",
+        "haspopup": "dialog"
+      }
+    ]
+  },
+  "errors": {
+    "loginSalah": {
+      "msgs": [
+        {
+          "el": "loginMsg",
+          "role": "alert",
+          "live": null,
+          "text": "NIK atau kata sandi salah. Periksa lagi, lalu coba masuk.",
+          "visible": true
+        },
+        {
+          "el": "homeMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "limitAlert",
+          "role": "alert",
+          "live": null,
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "uDupMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "uMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "pcsHint",
+          "role": null,
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "pMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "siMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "adjMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "matStockWarn",
+          "role": "alert",
+          "live": null,
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "issueBtnReason",
+          "role": null,
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "sMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "expMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "rMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "calMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "usersMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "nuMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "nikImpMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "impMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "setMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "initialMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "budgetMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "tariffMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "auditMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        },
+        {
+          "el": "dlgMsg",
+          "role": "status",
+          "live": "polite",
+          "text": "",
+          "visible": false
+        }
+      ],
+      "usernameInvalid": "true",
+      "passInvalid": "true",
+      "usernameDescribedby": "loginMsg",
+      "passDescribedby": "loginMsg",
+      "fokus": "pass",
+      "bodyHasErrorText": true
+    },
+    "pemakaian": {
+      "qtyLabel": "qty",
+      "qtyInvalid": null,
+      "qtyDescribedby": null,
+      "issueDisabled": false
+    },
+    "utilityFieldIds": [
+      "udate",
+      "",
+      "utime",
+      "",
+      "u_4",
+      "u_5",
+      "u_1",
+      "u_2",
+      "u_3"
+    ],
+    "utilitySimpanKosong": {
+      "msg": "Isi minimal satu meter dulu.",
+      "role": "status",
+      "visible": true,
+      "fokus": "u_2",
+      "invalidFields": [
+        "u_2"
+      ],
+      "describedby": [
+        "udate:-",
+        ":-",
+        "utime:-",
+        ":-",
+        "u_4:ucalc_4",
+        "u_5:ucalc_5",
+        "u_1:ucalc_1",
+        "u_2:ucalc_2 uMsg"
+      ]
+    },
+    "pocButtons": [
+      ":",
+      "savePBtn:Simpan POC",
+      ":Koreksi",
+      ":Koreksi",
+      "pMore:Tampilkan lebih banyak"
+    ],
+    "pocNegatif": {
+      "msg": "Hasil produksi harus bilangan bulat lebih dari 0 pcs.",
+      "role": "status",
+      "visible": true,
+      "fokus": "weight",
+      "pcsInvalid": "true",
+      "pcsDescribedby": "pcsHint"
+    }
+  },
+  "reflow": {
+    "320-terang": [
+      {
+        "route": "beranda",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "monitoring",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "utility-input",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "utility-riwayat",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "poc",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-input",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-pakai",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-riwayat",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "peringatan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "laporan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "kalibrasi",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "pengguna",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "import",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "pengaturan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "audit",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "rute-acak-xyz",
+        "overflow": 0,
+        "bodyOverflow": 0
+      }
+    ],
+    "320-gelap": [
+      {
+        "route": "beranda",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "monitoring",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "utility-input",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "utility-riwayat",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "poc",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-input",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-pakai",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "sparepart-riwayat",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "peringatan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "laporan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "kalibrasi",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "pengguna",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "import",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "pengaturan",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "audit",
+        "overflow": 0,
+        "bodyOverflow": 0
+      },
+      {
+        "route": "rute-acak-xyz",
+        "overflow": 0,
+        "bodyOverflow": 0
+      }
+    ]
+  },
+  "zoom": {
+    "teksRoot200": [
+      {
+        "route": "beranda",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "monitoring",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "utility-input",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "utility-riwayat",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "poc",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "sparepart",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "sparepart-input",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "sparepart-pakai",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "sparepart-riwayat",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "peringatan",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "laporan",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "kalibrasi",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "pengguna",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "import",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "pengaturan",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      },
+      {
+        "route": "audit",
+        "overflow": 0,
+        "rootPx": "32px",
+        "navLabel": [
+          {
+            "t": "Beranda",
+            "x": 2,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Monitoring",
+            "x": 79.1875,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Input",
+            "x": 166.984375,
+            "y": 741.8125,
+            "w": 56,
+            "h": 102.1875,
+            "sw": 56,
+            "cw": 56
+          },
+          {
+            "t": "Laporan",
+            "x": 233.59375,
+            "y": 753.8125,
+            "w": 77.203125,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          },
+          {
+            "t": "Lainnya",
+            "x": 310.796875,
+            "y": 753.8125,
+            "w": 77.1875,
+            "h": 90.1875,
+            "sw": 77,
+            "cw": 77
+          }
+        ],
+        "navTumpuk": 0
+      }
+    ],
+    "pageScale2": {
+      "innerWidth": 390,
+      "visualScale": 2,
+      "overflow": 0
+    },
+    "viewport195-terang": [
+      {
+        "route": "beranda",
+        "overflow": 0
+      },
+      {
+        "route": "utility-input",
+        "overflow": 25
+      },
+      {
+        "route": "sparepart-pakai",
+        "overflow": 0
+      },
+      {
+        "route": "laporan",
+        "overflow": 0
+      }
+    ],
+    "viewport195-gelap": [
+      {
+        "route": "beranda",
+        "overflow": 0
+      },
+      {
+        "route": "utility-input",
+        "overflow": 25
+      },
+      {
+        "route": "sparepart-pakai",
+        "overflow": 0
+      },
+      {
+        "route": "laporan",
+        "overflow": 0
+      }
+    ]
+  },
+  "cwv": {
+    "loginRuns": [
+      {
+        "lcpMs": 1504,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 428,
+        "ttfbMs": 151,
+        "transferKB": 75,
+        "resourceCount": 4,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1181
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 488
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1247
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 649
+          }
+        ]
+      },
+      {
+        "lcpMs": 1504,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 416,
+        "ttfbMs": 150,
+        "transferKB": 75,
+        "resourceCount": 4,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1190
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 486
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1252
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 642
+          }
+        ]
+      },
+      {
+        "lcpMs": 1504,
+        "lcpEl": "IMG.logo-img login-logo http://127.0.0.1:3373/assets/icons/logo-login-360.png",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 424,
+        "ttfbMs": 150,
+        "transferKB": 75,
+        "resourceCount": 4,
+        "resources": [
+          {
+            "name": "inter-latin-var.woff2",
+            "kb": 72,
+            "durMs": 1185
+          },
+          {
+            "name": "splash-light-poster.jpg",
+            "kb": 16,
+            "durMs": 483
+          },
+          {
+            "name": "logo-login-360.png",
+            "kb": 88,
+            "durMs": 1249
+          },
+          {
+            "name": "space-grotesk-latin-var.woff2",
+            "kb": 22,
+            "durMs": 643
+          }
+        ]
+      }
+    ],
+    "berandaRuns": [
+      {
+        "lcpMs": 844,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 844,
+        "ttfbMs": 3,
+        "transferKB": 301
+      },
+      {
+        "lcpMs": 884,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 884,
+        "ttfbMs": 6,
+        "transferKB": 301
+      },
+      {
+        "lcpMs": 860,
+        "lcpEl": "B. ",
+        "cls": 0,
+        "shifts": [],
+        "fcpMs": 860,
+        "ttfbMs": 3,
+        "transferKB": 301
+      }
+    ],
+    "interaksi": {
+      "durasiSkenarioMs": 2967,
+      "events": [
+        {
+          "name": "pointerover",
+          "duration": 24,
+          "start": 3674,
+          "processing": 1,
+          "inputDelay": 22
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerenter",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 23
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "start": 3674,
+          "processing": 2,
+          "inputDelay": 23
+        },
+        {
+          "name": "touchstart",
+          "duration": 24,
+          "start": 3674,
+          "processing": 1,
+          "inputDelay": 25
+        },
+        {
+          "name": "gotpointercapture",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "lostpointercapture",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerout",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "pointerleave",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "touchend",
+          "duration": 24,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 26
+        },
+        {
+          "name": "mouseover",
+          "duration": 64,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 29
+        },
+        {
+          "name": "mousedown",
+          "duration": 64,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 29
+        },
+        {
+          "name": "mouseup",
+          "duration": 64,
+          "start": 3674,
+          "processing": 0,
+          "inputDelay": 30
+        },
+        {
+          "name": "click",
+          "duration": 64,
+          "start": 3674,
+          "processing": 12,
+          "inputDelay": 30
+        },
+        {
+          "name": "pointerover",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerenter",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 48
+        },
+        {
+          "name": "pointerdown",
+          "duration": 48,
+          "start": 4473,
+          "processing": 1,
+          "inputDelay": 48
+        },
+        {
+          "name": "touchstart",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 50
+        },
+        {
+          "name": "gotpointercapture",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerup",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "lostpointercapture",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerout",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "pointerleave",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "touchend",
+          "duration": 48,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 51
+        },
+        {
+          "name": "mouseout",
+          "duration": 88,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 54
+        },
+        {
+          "name": "mouseover",
+          "duration": 88,
+          "start": 4473,
+          "processing": 1,
+          "inputDelay": 54
+        },
+        {
+          "name": "mousedown",
+          "duration": 88,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 55
+        },
+        {
+          "name": "mouseup",
+          "duration": 88,
+          "start": 4473,
+          "processing": 0,
+          "inputDelay": 55
+        },
+        {
+          "name": "click",
+          "duration": 88,
+          "start": 4473,
+          "processing": 8,
+          "inputDelay": 55
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "start": 5261,
+          "processing": 5,
+          "inputDelay": 1
+        }
+      ],
+      "longtasks": [
+        117
+      ],
+      "cls": 0,
+      "eventTerlama": 88
+    },
+    "ringkas": {
+      "kondisi": "Chromium headless, viewport 390x844 isMobile+touch, CPU throttling 4x (CDP), jaringan Slow 4G emulasi CDP (latency 150ms, down 1,6 Mbps, up 750 Kbps), splash dimatikan (ess-splash=1), server staging lokal 127.0.0.1 (TTFB lokal, bukan internet)",
+      "loginLcpMedianMs": 1504,
+      "loginClsMedian": 0,
+      "berandaLcpMedianMs": 860,
+      "berandaClsMedian": 0,
+      "inp": "TIDAK terukur sebagai INP lapangan (butuh data pengguna nyata/CrUX p75); proxy lab = Event Timing duration terlama pada skenario ketuk di atas"
+    }
+  },
+  "motion": {
+    "reduced": {
+      "maxTransitionDetik": 0,
+      "maxAnimationDetik": 0,
+      "contoh": "",
+      "mediaReduce": true
+    }
+  },
+  "statusCues": {
+    "beranda": [
+      "Gas LPG, Solar, POC · terakhir lengkap 11 Des",
+      "Terlambat",
+      "Periode November 2026 · QA-CAL-001, QA-CAL-002",
+      "Terlambat",
+      "Rp20.000 · tertua 13 Des · Gudang 4000",
+      "Menunggu",
+      "Perlu barang masuk dari Admin Sparepart",
+      "Stok habis",
+      "Lihat semua yang menunggu tindakan",
+      "Sama 0,0% vs kemarin (12 Des)",
+      "Naik 8,4% vs kemarin (12 Des)",
+      "Anggaran belum diatur"
+    ],
+    "sparepart": [
+      "Stok menipis",
+      "Stok habis"
+    ],
+    "sparepart-riwayat": [
+      "Menunggu persetujuan",
+      "Disetujui"
+    ],
+    "kalibrasi": [
+      "Terlambat 13 hari",
+      "Terlambat 13 hari",
+      "Jatuh tempo 31 Des 2026"
+    ],
+    "peringatan": [
+      "Gas LPG, Solar, POC · terakhir lengkap 11 Des",
+      "Terlambat",
+      "Periode November 2026 · QA-CAL-001, QA-CAL-002",
+      "Terlambat",
+      "Rp20.000 · tertua 13 Des · Gudang 4000",
+      "Menunggu",
+      "Perlu barang masuk dari Admin Sparepart",
+      "Stok habis",
+      "Periode Desember 2026 · QA-CAL-003",
+      "Jatuh tempo",
+      "Tersedia 5 atau kurang, Gudang 4000",
+      "Stok menipis"
+    ]
+  },
+  "shots": [
+    "gerbang5-a11y-ulang-390-beranda-terang.png",
+    "gerbang5-a11y-ulang-390-beranda-gelap.png",
+    "gerbang5-a11y-ulang-390-login-fokus-keyboard.png",
+    "gerbang5-a11y-ulang-390-login-error.png",
+    "gerbang5-a11y-ulang-390-beranda-fokus-keyboard.png",
+    "gerbang5-a11y-ulang-390-sparepart-pakai-stok0.png",
+    "gerbang5-a11y-ulang-390-utility-error.png",
+    "gerbang5-a11y-ulang-390-poc-error.png",
+    "gerbang5-a11y-ulang-390-utility-input.png",
+    "gerbang5-a11y-ulang-320-beranda-terang.png",
+    "gerbang5-a11y-ulang-320-utility-input-terang.png",
+    "gerbang5-a11y-ulang-320-sparepart-pakai-terang.png",
+    "gerbang5-a11y-ulang-320-beranda-gelap.png",
+    "gerbang5-a11y-ulang-320-utility-input-gelap.png",
+    "gerbang5-a11y-ulang-320-sparepart-pakai-gelap.png",
+    "gerbang5-a11y-ulang-390-zoom-teks200-beranda-terang.png",
+    "gerbang5-a11y-ulang-390-zoom-teks200-utility-input-terang.png",
+    "gerbang5-a11y-ulang-390-zoom-browser200-beranda-terang.png",
+    "gerbang5-a11y-ulang-195-setara-zoom200-beranda-terang.png",
+    "gerbang5-a11y-ulang-195-setara-zoom200-beranda-gelap.png",
+    "gerbang5-a11y-ulang-390-beranda-gelap-fokus-keyboard.png"
+  ]
+}
