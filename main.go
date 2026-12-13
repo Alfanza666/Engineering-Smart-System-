@@ -1718,7 +1718,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.14.0">
+<meta name="ess-version" content="1.15.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -1830,6 +1830,7 @@ code,.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 #splash.dark{background:var(--splash-dark)}
 #splash.gone{opacity:0;pointer-events:none}
 #splash video{width:min(100%,1100px);max-height:100dvh;aspect-ratio:16/9;object-fit:contain;display:block}
+#splash.vert video{width:100%;height:100dvh;aspect-ratio:auto;object-fit:cover}
 #splash .skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border-radius:var(--r-field);background:rgba(0,38,140,.92);color:var(--primary-ink);font-weight:700;font-size:var(--t-body)}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 *{box-sizing:border-box}
@@ -2901,35 +2902,44 @@ table.ors td.rowhead{text-align:left;font-weight:500}
 </head>
 <body>
 <div id="splash" aria-hidden="true" hidden>
-  <video id="splashVideo" muted autoplay playsinline preload="none" poster="/assets/splash-light-poster.jpg"></video>
+  <video id="splashVideo" muted autoplay playsinline preload="none"></video>
   <button class="skip" type="button">Lewati</button>
 </div>
 <script>
-(function(){
+/* Splash SETELAH LOGIN saja (owner 14 Des 2026): mobile video vertikal
+   baru, desktop video horizontal lama dipercepat; semua tanpa suara
+   (audio track di-strip + muted). Sekali per sesi login, bisa dilewati,
+   reduced-motion dihormati, tidak menahan operator. */
+window.__essSplash=function(){
   var sp=document.getElementById('splash'),v=document.getElementById('splashVideo');
+  if(!sp||!v||sp.dataset.done)return;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var seen=false;try{seen=sessionStorage.getItem('ess-splash')==='1'}catch(e){}
+  var seen=false;try{seen=sessionStorage.getItem('ess-splash-login')==='1'}catch(e){}
   if(reduce||seen){sp.remove();return}
-  try{sessionStorage.setItem('ess-splash','1')}catch(e){}
+  try{sessionStorage.setItem('ess-splash-login','1')}catch(e){}
+  sp.dataset.done='1';
   var dark=document.documentElement.dataset.theme==='dark';
-  if(dark){sp.classList.add('dark');v.poster='/assets/splash-dark-poster.jpg'}
+  var vert=window.matchMedia&&window.matchMedia('(max-width:820px)').matches;
+  if(dark)sp.classList.add('dark');
+  if(vert)sp.classList.add('vert');
+  v.muted=true;v.volume=0;
+  v.poster='/assets/splash-'+(vert?'v-':'')+(dark?'dark':'light')+'-poster.jpg';
+  v.src='/assets/splash-'+(vert?'v-':'')+(dark?'dark':'light')+'.mp4';
   sp.hidden=false;
   var done=false;
   function finish(){if(done)return;done=true;document.removeEventListener('keydown',onKey,true);
+    try{v.pause()}catch(e){}
     sp.classList.add('gone');setTimeout(function(){sp.remove()},420)}
-  function onKey(e){e.preventDefault();e.stopPropagation();finish()}
-  sp.addEventListener('click',function(e){e.stopPropagation();finish()});
+  function onKey(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();finish()}}
+  sp.addEventListener('click',function(){finish()});
   document.addEventListener('keydown',onKey,true);
   v.addEventListener('ended',finish);
   v.addEventListener('error',finish);
-  /* Video splash owner tetap, tetapi unduhannya ditunda sesudah paint
-     pertama agar tidak berebut bandwidth dengan logo/form login (LCP). */
-  function mulaiVideo(){if(done)return;v.src=dark?'/assets/splash-dark.mp4':'/assets/splash-light.mp4';
-    var p=v.play();if(p&&p.catch)p.catch(finish)}
-  if(document.readyState==='complete')setTimeout(mulaiVideo,350);
-  else window.addEventListener('load',function(){setTimeout(mulaiVideo,350)});
-  setTimeout(finish,5600);
-})();
+  var p=v.play();if(p&&p.catch)p.catch(finish);
+  setTimeout(finish,vert?5600:4200);
+};
+</script>
+<script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
 </script>
 <div class="login-screen" id="loginScreen">
@@ -3469,7 +3479,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.14.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.15.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -3872,7 +3882,7 @@ function openMore(ev){
     b.addEventListener('click',function(){closeSheet();go(b.getAttribute('data-mod'))})});
   $('sheetLogout').addEventListener('click',async function(){closeSheet();
     try{await api('/api/logout','POST',{})}catch(e){}
-    T='';ME=null;localStorage.removeItem('ess_t');localStorage.removeItem('ess_me');setLoggedIn(false);hideMsg('loginMsg')});
+    T='';ME=null;localStorage.removeItem('ess_t');localStorage.removeItem('ess_me');try{sessionStorage.removeItem('ess-splash-login')}catch(e){}setLoggedIn(false);hideMsg('loginMsg')});
 }
 function pendingList(){return DATA.issues.filter(function(x){return x.status==='PENDING'}).sort(function(a,b){return a.id-b.id})}
 function pageHeadChips(){
@@ -5662,11 +5672,11 @@ $('loginForm').addEventListener('submit',async function(ev){ev.preventDefault();
     var j=await api('/api/login','POST',{username:username,password:$('pass').value});
     T=j.token;ME={username:j.username||username,name:j.name||'',role:j.role,must_change:!!j.must_change_password};localStorage.setItem('ess_t',T);localStorage.setItem('ess_me',JSON.stringify(ME));
     var oldPw=$('pass').value;$('pass').value='';
-    ME.must_change=false;setLoggedIn(true);await loadAll();go('beranda');document.body.classList.add('ready')});
+    ME.must_change=false;setLoggedIn(true);if(window.__essSplash)window.__essSplash();await loadAll();go('beranda');document.body.classList.add('ready')});
   }catch(e){loginError(humanErr(e),'err','pass')}});
 Array.prototype.forEach.call(document.querySelectorAll('[data-logout]'),function(b){b.addEventListener('click',async function(){
   try{await api('/api/logout','POST',{})}catch(e){}
-  T='';ME=null;localStorage.removeItem('ess_t');localStorage.removeItem('ess_me');setLoggedIn(false);hideMsg('loginMsg')})});
+  T='';ME=null;localStorage.removeItem('ess_t');localStorage.removeItem('ess_me');try{sessionStorage.removeItem('ess-splash-login')}catch(e){}setLoggedIn(false);hideMsg('loginMsg')})});
 /* material dipilih lewat pencarian (combo), bukan dropdown scroll */
 
 var UORDER=[5,4,1,2,3];
@@ -6458,7 +6468,7 @@ if($('issueTime'))$('issueTime').value=witaParts().time;
 stampUTime();
 restoreDraft();pocValidate();buildNav();
 if(T&&ME){ME.must_change=false;
-  {setLoggedIn(true);go((location.hash||'#beranda').slice(1),false);
+  {setLoggedIn(true);if(window.__essSplash)window.__essSplash();go((location.hash||'#beranda').slice(1),false);
     setTimeout(function(){document.body.classList.add('ready')},4000);
     loadAll().catch(function(e){document.body.classList.add('ready');if(T)showMsg('homeMsg',humanErr(e),'err')})}}
 else setLoggedIn(false);
@@ -6596,7 +6606,7 @@ function openProfile(trigger){
     +'<p class="hint">Otomatis mengikuti tema perangkat. Pilihan tersimpan di perangkat ini.</p></div>'
     +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
     +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
-    +'<p class="sub mt8">ESS v1.14.0</p>','profile',trigger||$('navProfile')))return;
+    +'<p class="sub mt8">ESS v1.15.0</p>','profile',trigger||$('navProfile')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
@@ -10477,7 +10487,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.14.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.15.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -11676,7 +11686,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.14.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.15.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -12709,7 +12719,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.14.0 listening on", port)
+	fmt.Println("ESS Go v1.15.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 

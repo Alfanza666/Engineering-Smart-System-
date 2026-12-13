@@ -1,4 +1,9 @@
 ESS Go changelog
+v1.15.0 (14 Des 2026) — Splash setelah login: vertikal mobile, horizontal desktop dipercepat, tanpa suara
+- Video vertikal baru owner (720x1280, 10 dtk) dipasang untuk mobile (<=820px): dipercepat 2x jadi 5,07 dtk, 540x960, terang 173KB gelap 197KB. Desktop tetap video horizontal lama dipercepat 1,4x: 5,03 -> 3,67 dtk.
+- Semua video splash TANPA SUARA: audio track di-strip (ffprobe audio=0 keempat file) + atribut muted + volume 0.
+- Splash hanya SETELAH LOGIN (login baru maupun sesi tersimpan masuk Beranda), tidak pernah di layar login; sekali per sesi login (logout mereset), tombol Lewati/tap/Escape, transisi fade ke Beranda, prefers-reduced-motion dilewati, timeout pengaman mobile 5,6 dtk desktop 4,2 dtk.
+- Bukti: qa/v115/probe.mjs 10/10 PASS, screenshot login tanpa splash + splash mobile terang/gelap + desktop.
 v1.14.0 (14 Des 2026) — Konversi gas berbasis meter m3 (owner 14 Des 04:27 WITA)
 - Rumus terverifikasi dari Excel Daily_Report_Utility sheet DES26: Y=Meteran Gas (m3), Z=Y berikutnya-Y, AA Kg=Z x 1,8315 x 5,462, AB Tabung=AA/50. 1-12 Des 2026 cocok ORS pembulatan 2 desimal (1 Des 51343,26->51369,12 delta 25,86 kg 258,69; 12 Des 51596,95->51617,68 delta 20,73 kg 207,38). Excel tidak menamai kedua faktor, jadi ESS menyebut Faktor 1 (tetap 1,8315) dan Faktor 2 (default 5,462); sheet NOV26 Faktor 2 bervariasi harian sehingga bisa diatur Administrator.
 - Input Gas sekarang pembacaan meter akhir m3, bukan kg langsung. Server menghitung kg=selisih x Faktor 1 x Faktor 2, MMBtu=kg x 0,043506105, biaya=kg x Rp19.279; kg kiriman klien diabaikan. Meter mundur ditolak klien+server, duplikat tetap 409. Default tanggal Input Utility = kemarin (H+1), tetap bisa diganti; untuk 13 Des meter awal 51617,68.

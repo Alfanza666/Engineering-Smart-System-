@@ -1,0 +1,16 @@
+{
+ "pass": 10,
+ "fail": 0,
+ "results": [
+  "PASS login mobile: splash TIDAK tampil sebelum login ",
+  "PASS setelah login mobile: vertikal terang {\"src\":\"/assets/splash-v-light.mp4\",\"muted\":true,\"vol\":0,\"vert\":true,\"dur\":5.066016}",
+  "PASS tanpa suara: muted+volume0 ",
+  "PASS lewati: splash hilang, Beranda tampil ",
+  "PASS reload sesi sama: splash tidak ulang ",
+  "PASS mobile gelap: vertikal gelap /assets/splash-v-dark.mp4",
+  "PASS login desktop: splash tidak tampil ",
+  "PASS desktop: horizontal lama, durasi dipercepat ~3,7d {\"src\":\"/assets/splash-light.mp4\",\"vert\":false,\"dur\":3.666667,\"muted\":true}",
+  "PASS desktop: selesai sendiri ke Beranda ",
+  "PASS reduced-motion: splash dilewati "
+ ]
+}
