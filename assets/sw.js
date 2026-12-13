@@ -1,4 +1,4 @@
-/* ESS service worker v1.5.0 — shell offline, data API tidak pernah di-cache. */
+/* ESS service worker v1.17.0 — shell offline, data API tidak pernah di-cache. */
 var CACHE = 'ess-shell-v1.5.0';
 var SHELL = [
   '/',
@@ -48,4 +48,54 @@ self.addEventListener('fetch', function (e) {
       return res;
     });
   }));
+});
+
+/* Web Push v1.17.0: selalu tampilkan notifikasi (syarat userVisibleOnly),
+   klik membuka deep-link ESS yang sudah terbuka atau jendela baru. */
+self.addEventListener('push', function (e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {
+    data = { title: 'ESS Plant Banjarmasin', body: e.data ? e.data.text() : '' };
+  }
+  var title = data.title || 'ESS Plant Banjarmasin';
+  var options = {
+    body: data.body || '',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/icon-192.png',
+    tag: data.tag || 'ess-notifikasi',
+    renotify: true,
+    data: { url: data.url || '/#beranda' }
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || '/#beranda';
+  var targetUrl = new URL(target, self.location.origin).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var client = list[i];
+      if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+        if ('navigate' in client) client.navigate(targetUrl);
+        return client.focus();
+      }
+    }
+    if (clients.openWindow) return clients.openWindow(targetUrl);
+  }));
+});
+/* Langganan berganti oleh browser: daftar ulang dengan kunci yang sama.
+   Pengikatan ke akun terjadi saat ESS dibuka (sync di halaman); di sini
+   cukup pastikan langganan perangkat tidak hilang. */
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil(
+    fetch('/api/push/key').then(function (r) { return r.json(); }).then(function (j) {
+      var pad = '='.repeat((4 - j.public_key.length % 4) % 4);
+      var b64 = (j.public_key + pad).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = atob(b64), key = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+      return self.registration.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: key
+      });
+    }).catch(function () { /* dibuka lagi, halaman akan sinkron ulang */ })
+  );
 });

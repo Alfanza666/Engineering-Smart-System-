@@ -4,12 +4,18 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/ecdh"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
@@ -22,7 +28,9 @@ import (
 	"io/fs"
 	"log"
 	"math"
+	"math/big"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -248,6 +256,15 @@ type Tool struct {
 	Resolution string `json:"resolution,omitempty"`
 	Inactive   bool   `json:"inactive,omitempty"`
 	Origin     string `json:"origin,omitempty"`
+	// v1.18.0 aditif (pola Master Tools ORS): identitas alat.
+	Serial         string `json:"serial,omitempty"`
+	Type           string `json:"type,omitempty"`
+	Category       string `json:"category,omitempty"`
+	Scope          string `json:"scope,omitempty"`
+	Department     string `json:"department,omitempty"`
+	Status         string `json:"status,omitempty"` // Active|Inactive|Rusak|Hilang|Mutasi|Not Calib|Baru
+	IntervalMonths int    `json:"interval_months,omitempty"`
+	PIC            string `json:"pic,omitempty"` // Internal|Eksternal|TERA
 }
 type CalSchedule struct {
 	ID       int    `json:"id"`
@@ -258,6 +275,20 @@ type CalSchedule struct {
 	Status   string `json:"status"`
 	Origin   string `json:"origin,omitempty"`
 	DueDate  string `json:"due_date,omitempty"` // YYYY-MM-DD; kosong = akhir bulan Period
+	// v1.18.0 aditif: realisasi satu sumber status (pola ORS, definisi ESS).
+	PIC            string   `json:"pic,omitempty"` // Internal|Eksternal|TERA
+	IntervalMonths int      `json:"interval_months,omitempty"`
+	RealizedDate   string   `json:"realized_date,omitempty"`
+	Result         string   `json:"result,omitempty"` // PASS|NOT PASS
+	CertificateNo  string   `json:"certificate_no,omitempty"`
+	ReportNo       string   `json:"report_no,omitempty"`
+	Vendor         string   `json:"vendor,omitempty"`
+	Cost           *float64 `json:"cost,omitempty"`
+	Remarks        string   `json:"remarks,omitempty"`
+	RealizedBy     string   `json:"realized_by,omitempty"`
+	NextDueDate    string   `json:"next_due_date,omitempty"`
+	MovedFrom      string   `json:"moved_from,omitempty"`
+	MoveReason     string   `json:"move_reason,omitempty"`
 }
 
 // SparepartRequest: permintaan sparepart TANPA kode material (v1.13.0).
@@ -297,7 +328,12 @@ type Store struct {
 	OrsQueue          []OrsSync          `json:"ors_queue,omitempty"`
 	Tools             []Tool             `json:"tools,omitempty"`
 	CalSched          []CalSchedule      `json:"calibration_schedule,omitempty"`
-	NextID            int                `json:"next_id"`
+	// v1.17.0 aditif: langganan Web Push per akun/perangkat + log kirim
+	// ticker (dedup kind+ref+tanggal). Kunci VAPID TIDAK di sini: file
+	// terpisah 0600 (ESS_VAPID_FILE), tidak ikut backup Store.
+	PushSubs []PushSub  `json:"push_subs,omitempty"`
+	PushSent []PushSent `json:"push_sent,omitempty"`
+	NextID   int        `json:"next_id"`
 }
 type session struct {
 	user    User
@@ -441,6 +477,8 @@ func calibrationViews() []calView {
 			}
 		}
 		switch {
+		case validDate(c.RealizedDate):
+			v.ComputedStatus = "SELESAI"
 		case calDoneStatus[strings.ToLower(strings.TrimSpace(c.Status))]:
 			v.ComputedStatus = "SELESAI"
 		case due != "" && due < td:
@@ -681,7 +719,7 @@ func notificationItems(u User) []notifItem {
 			continue
 		}
 		out = append(out, notifItem{"persetujuan", strconv.Itoa(is.ID),
-			"Pemakaian sparepart menunggu persetujuan: " + namaTampilGo(is.Material),
+			"Pengambilan & pemakaian sparepart menunggu persetujuan: " + namaTampilGo(is.Material),
 			fmtNum(is.Qty) + ", " + fmtRp(is.Amount), "sparepart-riwayat?status=menunggu"})
 	}
 	reserved := map[int]float64{}
@@ -708,6 +746,829 @@ func notificationItems(u User) []notifItem {
 		}
 	}
 	return out
+}
+
+// ---- v1.17.0 master Line & Mesin (satu sumber server) ----
+// Daftar persis owner. Frontend mengambil lewat GET /api/master/line-mesin;
+// validasi server whitelist untuk Pengambilan & Pemakaian dan Permintaan
+// Sparepart Baru. Data lama free-text tidak diubah, tetap tampil apa adanya.
+var masterLines = []string{"WB", "SB", "Utility", "Building", "No Line"}
+var masterMachines = []string{
+	"KOMPRESOR", "ROOTS BLOWER", "DOSING PUMP WTP", "AHU MAKE UP",
+	"AHU PACKAGING", "DOSING PUMP WWTP", "SUPLY FAN",
+	"MEDIUM RANGER WATER COOLER", "AC CASSETE", "AC SPLIT WALL",
+	"GROUND WATER TANK", "POMPA", "TRAVO", "GENSET", "PANEL ROOM",
+	"HYDRANT", "COOL ROOM", "CHILLER", "MOTOR BLOWER EXHAUST FAN",
+	"AIR DRAYER", "UV VIQUA VP600", "UV VIQUA VP950", "AIR CURTAIN",
+	"CELLING FAN", "WATER PURIFIER", "FLOUR SIFTER REGULAR LINE SB",
+	"FLOUR SIFTER REGULAR LINE WB", "ROBOT COUPE CL 50 LINE SB",
+	"ROBOT COUPE CL 50 LINE WB", "SCOTSMAN ICE MAKER LINE SB",
+	"SCOTSMAN ICE MAKER LINE WB", "INDUSTRIAL SPIRAL MIXER LINE SB",
+	"INDUSTRIAL SPIRAL MIXER LINE WB", "ELEVATOR 150T WB",
+	"ELEVATOR 150T SB", "DIVEDER ROUNDER WB", "DIVEDER ROUNDER SB",
+	"INTERMEDIATE PROOFER WB", "INTERMEDIATE PROOFER SB",
+	"FIRST FERMENTASI", "FINAL FERMENTASI", "OVEN 1 LINE WB",
+	"OVEN 2 LINE WB", "OVEN 3 LINE SB", "OVEN 4 LINE SB",
+	"SANDWICH YIREN", "MESIN FUJI", "OMORI",
+	"CHECK WEIGHER ISHIDA LINE SB", "CHECK WEIGHER ANRITSU LINE WB",
+	"KWIK LOCK", "BREAD SLICER", "COUNTER MACHINE WB",
+	"COUNTER MACHINE SB", "PU BELT CONVEYOR", "MAKEUP LINE WB",
+	"KWIKLOK 2", "MARKEM IMAJE INK-JET PRINTER", "METAL DETECTOR LOCK",
+	"MODULAR BELT CONVEYOR", "MAKEUP LINE SB", "CODING MACHINE",
+	"CHAIN CONVEYOR WITH PUSHER", "MIXER CREAM", "ROBOT COUPE",
+	"FLOUR SHIFTER TYPE WITH TROLLEY MESH", "PRESSING MOULDER LINE WB",
+	"PRESSING MOULDER LINE SB", "UTILITIES GAS",
+}
+
+func validMasterLine(s string) bool {
+	for _, v := range masterLines {
+		if s == v {
+			return true
+		}
+	}
+	return false
+}
+func validMasterMachine(s string) bool {
+	for _, v := range masterMachines {
+		if s == v {
+			return true
+		}
+	}
+	return false
+}
+
+// validateLineMachine: Line wajib dipilih dari master (termasuk No Line).
+// Mesin wajib untuk Pengambilan & Pemakaian; untuk Permintaan Baru boleh
+// kosong, tetapi bila diisi wajib dari master.
+func validateLineMachine(line, machine string, machineRequired bool) string {
+	if !validMasterLine(line) {
+		return "line wajib dipilih dari daftar: WB, SB, Utility, Building, atau No Line"
+	}
+	if machine == "" {
+		if machineRequired {
+			return "mesin wajib dipilih dari daftar mesin"
+		}
+		return ""
+	}
+	if !validMasterMachine(machine) {
+		return "mesin wajib dipilih dari daftar mesin, tidak bisa diketik bebas"
+	}
+	return ""
+}
+
+// lineLabelGo: tampilan line tanpa prefiks "Line " ganda. Nilai master
+// tampil apa adanya (WB, bukan Line WB); data lama "Line WB" dinormalkan
+// tampilannya saja, data lama lain (mis. Line 2) tampil apa adanya.
+func lineLabelGo(s string) string {
+	t := strings.TrimSpace(s)
+	for _, v := range masterLines {
+		if strings.EqualFold(t, v) || strings.EqualFold(t, "Line "+v) {
+			return v
+		}
+	}
+	return t
+}
+
+// ---- v1.17.0 Web Push stdlib-only (RFC 8030/8291/8292) ----
+// Tanpa dependensi: VAPID ES256 (JWT raw r||s), enkripsi aes128gcm
+// (crypto/ecdh + HKDF manual HMAC-SHA256). Kunci privat VAPID di file
+// terpisah 0600 di samping data (env ESS_VAPID_FILE), TIDAK di Store dan
+// TIDAK ikut /api/backup. Langganan per akun/perangkat di Store (aditif).
+type PushSub struct {
+	Username  string `json:"username"`
+	Endpoint  string `json:"endpoint"`
+	P256dh    string `json:"p256dh"`
+	Auth      string `json:"auth"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+}
+type PushSent struct {
+	Key string `json:"key"` // kind|ref|YYYY-MM-DD
+	At  string `json:"at"`
+}
+type pushPayload struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+	URL   string `json:"url"`
+	Tag   string `json:"tag"`
+	Kind  string `json:"kind,omitempty"`
+	Ref   string `json:"ref,omitempty"`
+}
+
+var (
+	vapidPriv    *ecdsa.PrivateKey
+	vapidPub     []byte // 65 byte titik tak terkompresi
+	vapidSubject = "https://ess.alfanza.my.id"
+	pushClient   = &http.Client{Timeout: 10 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse // jangan ikuti redirect keluar allowlist
+		}}
+)
+
+func b64url(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
+func b64urlDecode(s string) ([]byte, error) {
+	s = strings.TrimSpace(s)
+	if b, err := base64.RawURLEncoding.DecodeString(s); err == nil {
+		return b, nil
+	}
+	return base64.URLEncoding.DecodeString(s)
+}
+
+// initVapid: muat atau buat sekali kunci VAPID. Gagal = push nonaktif,
+// aplikasi tetap jalan (reliability), penyebab tercatat di log tanpa kunci.
+func initVapid() {
+	if sub := strings.TrimSpace(os.Getenv("ESS_VAPID_SUBJECT")); sub != "" &&
+		(strings.HasPrefix(sub, "mailto:") || strings.HasPrefix(sub, "https://")) {
+		vapidSubject = sub
+	}
+	path := strings.TrimSpace(os.Getenv("ESS_VAPID_FILE"))
+	if path == "" {
+		path = filepath.Join(filepath.Dir(dataPath), "ess-vapid.json")
+	}
+	type vapidFile struct {
+		PrivateKey string `json:"private_key"`
+		PublicKey  string `json:"public_key"`
+		CreatedAt  string `json:"created_at"`
+	}
+	if b, err := os.ReadFile(path); err == nil {
+		var vf vapidFile
+		raw, derr := func() ([]byte, error) {
+			if json.Unmarshal(b, &vf) != nil {
+				return nil, fmt.Errorf("json tidak valid")
+			}
+			return b64urlDecode(vf.PrivateKey)
+		}()
+		if derr != nil || len(raw) != 32 {
+			log.Printf("ESS push: file VAPID %s tidak valid, push nonaktif (file tidak ditimpa)", path)
+			return
+		}
+		d := new(big.Int).SetBytes(raw)
+		if d.Sign() <= 0 || d.Cmp(elliptic.P256().Params().N) >= 0 {
+			log.Printf("ESS push: kunci VAPID di luar rentang, push nonaktif")
+			return
+		}
+		priv := &ecdsa.PrivateKey{PublicKey: ecdsa.PublicKey{Curve: elliptic.P256()}, D: d}
+		priv.PublicKey.X, priv.PublicKey.Y = elliptic.P256().ScalarBaseMult(raw)
+		vapidPriv = priv
+		vapidPub = elliptic.Marshal(elliptic.P256(), priv.PublicKey.X, priv.PublicKey.Y)
+		os.Chmod(path, 0600)
+		return
+	} else if !os.IsNotExist(err) {
+		log.Printf("ESS push: file VAPID tidak bisa dibaca (%v), push nonaktif", err)
+		return
+	}
+	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		log.Printf("ESS push: gagal membuat kunci VAPID (%v), push nonaktif", err)
+		return
+	}
+	raw := make([]byte, 32)
+	priv.D.FillBytes(raw)
+	pub := elliptic.Marshal(elliptic.P256(), priv.PublicKey.X, priv.PublicKey.Y)
+	b, _ := json.MarshalIndent(vapidFile{b64url(raw), b64url(pub), nowWITA()}, "", "  ")
+	tmp := path + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		log.Printf("ESS push: gagal menulis file VAPID (%v), push nonaktif", err)
+		return
+	}
+	if _, err := f.Write(b); err != nil {
+		f.Close()
+		log.Printf("ESS push: gagal menulis file VAPID (%v), push nonaktif", err)
+		return
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		log.Printf("ESS push: gagal sync file VAPID (%v), push nonaktif", err)
+		return
+	}
+	f.Close()
+	if err := os.Rename(tmp, path); err != nil {
+		log.Printf("ESS push: gagal memasang file VAPID (%v), push nonaktif", err)
+		return
+	}
+	os.Chmod(path, 0600)
+	vapidPriv, vapidPub = priv, pub
+	log.Printf("ESS push: kunci VAPID baru dibuat di %s (0600)", path)
+}
+
+// validPushEndpoint: hanya layanan push resmi (anti-SSRF). Pengecualian
+// loopback hanya bila operator menyalakan ESS_PUSH_TEST_ENDPOINT=1
+// (staging); produksi tidak menyalakannya.
+func validPushEndpoint(ep string) bool {
+	if len(ep) == 0 || len(ep) > 4096 {
+		return false
+	}
+	u, err := url.Parse(ep)
+	if err != nil || u.Host == "" || u.User != nil {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	if os.Getenv("ESS_PUSH_TEST_ENDPOINT") == "1" &&
+		(host == "127.0.0.1" || host == "localhost") &&
+		(u.Scheme == "http" || u.Scheme == "https") {
+		return true
+	}
+	if u.Scheme != "https" {
+		return false
+	}
+	if port := u.Port(); port != "" && port != "443" {
+		return false
+	}
+	switch {
+	case host == "fcm.googleapis.com":
+		return true
+	case host == "updates.push.services.mozilla.com":
+		return true
+	case strings.HasSuffix(host, ".push.apple.com"):
+		return true
+	case strings.HasSuffix(host, ".notify.windows.com"):
+		return true
+	}
+	return false
+}
+
+func validP256dh(s string) ([]byte, bool) {
+	b, err := b64urlDecode(s)
+	if err != nil || len(b) != 65 || b[0] != 0x04 {
+		return nil, false
+	}
+	x := new(big.Int).SetBytes(b[1:33])
+	y := new(big.Int).SetBytes(b[33:65])
+	if !elliptic.P256().IsOnCurve(x, y) {
+		return nil, false
+	}
+	return b, true
+}
+
+func validatePushSub(sub PushSub) string {
+	if !validPushEndpoint(sub.Endpoint) {
+		return "endpoint notifikasi tidak dikenal, aktifkan ulang dari browser ini"
+	}
+	if _, ok := validP256dh(sub.P256dh); !ok {
+		return "kunci perangkat tidak valid, aktifkan ulang notifikasi"
+	}
+	auth, err := b64urlDecode(sub.Auth)
+	if err != nil || len(auth) != 16 {
+		return "kunci autentikasi perangkat tidak valid, aktifkan ulang notifikasi"
+	}
+	return ""
+}
+
+func hkdfExtract(salt, ikm []byte) []byte {
+	mac := hmac.New(sha256.New, salt)
+	mac.Write(ikm)
+	return mac.Sum(nil)
+}
+func hkdfExpand(prk, info []byte, length int) []byte {
+	var out, t []byte
+	for i := byte(1); len(out) < length; i++ {
+		mac := hmac.New(sha256.New, prk)
+		mac.Write(t)
+		mac.Write(info)
+		mac.Write([]byte{i})
+		t = mac.Sum(nil)
+		out = append(out, t...)
+	}
+	return out[:length]
+}
+
+// encryptPushPayload: aes128gcm RFC 8291. Parameter ephemeral+salt
+// eksplisit agar unit test known-answer vector RFC bisa deterministik.
+func encryptPushPayload(plaintext, uaPub, authSecret []byte, ephPriv *ecdh.PrivateKey, salt []byte) ([]byte, error) {
+	if len(plaintext) > 3993 {
+		return nil, fmt.Errorf("payload push terlalu besar")
+	}
+	if len(salt) != 16 || len(authSecret) != 16 {
+		return nil, fmt.Errorf("salt/auth push tidak valid")
+	}
+	uaKey, err := ecdh.P256().NewPublicKey(uaPub)
+	if err != nil {
+		return nil, err
+	}
+	shared, err := ephPriv.ECDH(uaKey)
+	if err != nil {
+		return nil, err
+	}
+	asPub := ephPriv.PublicKey().Bytes()
+	prkKey := hkdfExtract(authSecret, shared)
+	keyInfo := append([]byte("WebPush: info\x00"), uaPub...)
+	keyInfo = append(keyInfo, asPub...)
+	ikm := hkdfExpand(prkKey, keyInfo, 32)
+	prk := hkdfExtract(salt, ikm)
+	cek := hkdfExpand(prk, []byte("Content-Encoding: aes128gcm\x00"), 16)
+	nonce := hkdfExpand(prk, []byte("Content-Encoding: nonce\x00"), 12)
+	block, err := aes.NewCipher(cek)
+	if err != nil {
+		return nil, err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, err
+	}
+	record := append(append([]byte{}, plaintext...), 0x02) // delimiter akhir
+	ct := gcm.Seal(nil, nonce, record, nil)
+	body := make([]byte, 0, 86+len(ct))
+	body = append(body, salt...)
+	var rs [4]byte
+	binary.BigEndian.PutUint32(rs[:], 4096)
+	body = append(body, rs[:]...)
+	body = append(body, byte(len(asPub)))
+	body = append(body, asPub...)
+	body = append(body, ct...)
+	return body, nil
+}
+
+func encryptPushRandom(plaintext, uaPub, authSecret []byte) ([]byte, error) {
+	eph, err := ecdh.P256().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		return nil, err
+	}
+	return encryptPushPayload(plaintext, uaPub, authSecret, eph, salt)
+}
+
+// vapidAuthHeader: JWT ES256, tanda tangan raw r||s (bukan ASN.1).
+func vapidAuthHeader(endpoint string, now time.Time) (string, error) {
+	if vapidPriv == nil {
+		return "", fmt.Errorf("VAPID belum siap")
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil {
+		return "", err
+	}
+	aud := u.Scheme + "://" + u.Host
+	header, _ := json.Marshal(map[string]string{"typ": "JWT", "alg": "ES256"})
+	claims, _ := json.Marshal(map[string]any{
+		"aud": aud, "exp": now.Add(12 * time.Hour).Unix(), "sub": vapidSubject,
+	})
+	signing := b64url(header) + "." + b64url(claims)
+	digest := sha256.Sum256([]byte(signing))
+	r, s, err := ecdsa.Sign(rand.Reader, vapidPriv, digest[:])
+	if err != nil {
+		return "", err
+	}
+	sig := make([]byte, 64)
+	r.FillBytes(sig[:32])
+	s.FillBytes(sig[32:])
+	return "vapid t=" + signing + "." + b64url(sig) + ", k=" + b64url(vapidPub), nil
+}
+
+type pushStats struct{ Attempted, Sent, Failed, Pruned int }
+
+func sendOnePush(sub PushSub, payload pushPayload) int {
+	if vapidPriv == nil || !validPushEndpoint(sub.Endpoint) {
+		return 0
+	}
+	uaPub, ok := validP256dh(sub.P256dh)
+	if !ok {
+		return 404 // kunci rusak = langganan mati, prune
+	}
+	authSecret, err := b64urlDecode(sub.Auth)
+	if err != nil || len(authSecret) != 16 {
+		return 404
+	}
+	plain, _ := json.Marshal(payload)
+	body, err := encryptPushRandom(plain, uaPub, authSecret)
+	if err != nil {
+		return 0
+	}
+	req, err := http.NewRequest(http.MethodPost, sub.Endpoint, bytes.NewReader(body))
+	if err != nil {
+		return 0
+	}
+	authz, err := vapidAuthHeader(sub.Endpoint, time.Now())
+	if err != nil {
+		return 0
+	}
+	topic := sha256.Sum256([]byte(payload.Kind + "|" + payload.Ref))
+	req.Header.Set("Authorization", authz)
+	req.Header.Set("TTL", "86400")
+	req.Header.Set("Urgency", "high")
+	req.Header.Set("Topic", hex.EncodeToString(topic[:16]))
+	req.Header.Set("Content-Encoding", "aes128gcm")
+	req.Header.Set("Content-Type", "application/octet-stream")
+	resp, err := pushClient.Do(req)
+	if err != nil {
+		return 0
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+	return resp.StatusCode
+}
+
+// deliverPush mengirim TANPA memegang mu; prune 404/410 di bawah mu.
+func deliverPush(subs []PushSub, payload pushPayload) pushStats {
+	stats := pushStats{Attempted: len(subs)}
+	if len(subs) == 0 {
+		return stats
+	}
+	type result struct {
+		endpoint string
+		status   int
+	}
+	results := make(chan result, len(subs))
+	sem := make(chan struct{}, 8)
+	var wg sync.WaitGroup
+	for _, sub := range subs {
+		wg.Add(1)
+		go func(sub PushSub) {
+			defer wg.Done()
+			sem <- struct{}{}
+			st := sendOnePush(sub, payload)
+			<-sem
+			results <- result{sub.Endpoint, st}
+		}(sub)
+	}
+	wg.Wait()
+	close(results)
+	dead := map[string]bool{}
+	for r := range results {
+		switch {
+		case r.status >= 200 && r.status < 300:
+			stats.Sent++
+		case r.status == 404 || r.status == 410:
+			stats.Pruned++
+			dead[r.endpoint] = true
+		default:
+			stats.Failed++
+		}
+	}
+	if len(dead) > 0 {
+		mu.Lock()
+		kept := store.PushSubs[:0]
+		for _, sub := range store.PushSubs {
+			if !dead[sub.Endpoint] {
+				kept = append(kept, sub)
+			}
+		}
+		store.PushSubs = kept
+		if err := save(); err != nil {
+			log.Printf("ESS push: simpan hasil prune gagal: %v", err)
+		}
+		mu.Unlock()
+	}
+	return stats
+}
+
+// collectPushSubsLocked: pemanggil memegang mu. Hanya akun aktif.
+func collectPushSubsLocked(roles map[string]bool, usernames map[string]bool, exclude string) []PushSub {
+	active := map[string]string{}
+	for _, a := range store.Users {
+		if a.Active {
+			active[a.Username] = a.Role
+		}
+	}
+	out := []PushSub{}
+	for _, sub := range store.PushSubs {
+		role, ok := active[sub.Username]
+		if !ok || sub.Username == exclude {
+			continue
+		}
+		if roles != nil && !roles[role] {
+			continue
+		}
+		if usernames != nil && !usernames[sub.Username] {
+			continue
+		}
+		out = append(out, sub)
+	}
+	return out
+}
+
+func roleSet(roles ...string) map[string]bool {
+	out := map[string]bool{}
+	for _, r := range roles {
+		out[r] = true
+	}
+	return out
+}
+
+// queuePushLocked: pemanggil memegang mu; kirim di goroutine tanpa lock.
+func queuePushLocked(subs []PushSub, payload pushPayload) {
+	if len(subs) == 0 || vapidPriv == nil {
+		return
+	}
+	cp := append([]PushSub{}, subs...)
+	go deliverPush(cp, payload)
+}
+
+// pushTickerOnce: utility kemarin kosong, kalibrasi lewat jadwal, stok
+// kritis. Dedup sent-log kind+ref+tanggal: satu kali per hari per item.
+// Item tanpa langganan tujuan tidak ditandai terkirim, agar perangkat
+// yang baru mengaktifkan hari yang sama tetap bisa menerima.
+func pushTickerOnce() {
+	type job struct {
+		subs    []PushSub
+		payload pushPayload
+	}
+	jobs := []job{}
+	mu.Lock()
+	today := todayWITA()
+	sent := map[string]bool{}
+	for _, e := range store.PushSent {
+		sent[e.Key] = true
+	}
+	changed := false
+	// Anti-spam: utility per meter (maks 5), kalibrasi lewat jadwal dan
+	// stok kritis diagregat satu notifikasi per jenis per hari. Dedup
+	// tetap kind+ref+tanggal (ref agregat = "ringkasan").
+	type agg struct {
+		kind, title, goURL string
+		roles              map[string]bool
+		refs               []string
+	}
+	aggs := map[string]*agg{}
+	aggOrder := []string{}
+	addAgg := func(kind, title, goURL string, roles map[string]bool, ref string) {
+		a, ok := aggs[kind]
+		if !ok {
+			a = &agg{kind: kind, title: title, goURL: goURL, roles: roles}
+			aggs[kind] = a
+			aggOrder = append(aggOrder, kind)
+		}
+		a.refs = append(a.refs, ref)
+	}
+	for _, item := range notificationItems(User{Email: "__ticker__", Role: "admin"}) {
+		switch item.Kind {
+		case "input_terlambat":
+			key := item.Kind + "|" + item.Ref + "|" + today
+			if sent[key] {
+				continue
+			}
+			subs := collectPushSubsLocked(roleSet("operator", "shiftleader", "spv", "admin"), nil, "")
+			if len(subs) == 0 {
+				continue
+			}
+			store.PushSent = append(store.PushSent, PushSent{Key: key, At: nowWITA()})
+			sent[key] = true
+			changed = true
+			jobs = append(jobs, job{subs, pushPayload{
+				Title: item.Title, Body: item.Meta, URL: "/#" + item.Go,
+				Tag: "ess-" + item.Kind + "-" + item.Ref, Kind: item.Kind, Ref: item.Ref,
+			}})
+		case "kalibrasi_terlambat":
+			addAgg("kalibrasi_terlambat", "Kalibrasi lewat jadwal", "kalibrasi?filter=terlambat",
+				roleSet("operator", "shiftleader", "spv", "sparepart", "admin"), item.Ref)
+		case "stok_habis", "stok_menipis":
+			goURL := "sparepart?filter=menipis"
+			if item.Kind == "stok_habis" {
+				goURL = "sparepart?filter=habis"
+			}
+			if a, ok := aggs["stok_kritis"]; ok && item.Kind == "stok_habis" {
+				a.goURL = goURL
+			}
+			addAgg("stok_kritis", "Stok kritis", goURL, roleSet("sparepart", "admin"), item.Ref)
+		}
+	}
+	for _, kind := range aggOrder {
+		a := aggs[kind]
+		key := a.kind + "|ringkasan|" + today
+		if sent[key] {
+			continue
+		}
+		subs := collectPushSubsLocked(a.roles, nil, "")
+		if len(subs) == 0 {
+			continue
+		}
+		store.PushSent = append(store.PushSent, PushSent{Key: key, At: nowWITA()})
+		sent[key] = true
+		changed = true
+		shown := a.refs
+		more := ""
+		if len(shown) > 4 {
+			more = fmt.Sprintf(", +%d lainnya", len(shown)-4)
+			shown = shown[:4]
+		}
+		jobs = append(jobs, job{subs, pushPayload{
+			Title: fmt.Sprintf("%s: %d item", a.title, len(a.refs)),
+			Body:  strings.Join(shown, ", ") + more,
+			URL:   "/#" + a.goURL, Tag: "ess-" + a.kind, Kind: a.kind, Ref: "ringkasan",
+		}})
+	}
+	if changed {
+		// Pangkas log >45 hari / maks 5000 entri.
+		cutoff := time.Now().UTC().Add(8*time.Hour).AddDate(0, 0, -45).Format("2006-01-02")
+		kept := store.PushSent[:0]
+		for _, e := range store.PushSent {
+			parts := strings.Split(e.Key, "|")
+			if len(parts) == 3 && parts[2] >= cutoff {
+				kept = append(kept, e)
+			}
+		}
+		store.PushSent = kept
+		if len(store.PushSent) > 5000 {
+			store.PushSent = store.PushSent[len(store.PushSent)-5000:]
+		}
+		if err := save(); err != nil {
+			log.Printf("ESS push: simpan sent-log gagal: %v", err)
+		}
+	}
+	mu.Unlock()
+	for _, j := range jobs {
+		deliverPush(j.subs, j.payload)
+	}
+}
+
+func pushTickerLoop() {
+	interval := 300 * time.Second
+	if v := strings.TrimSpace(os.Getenv("ESS_PUSH_TICK_SECONDS")); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 2 && n <= 3600 {
+			interval = time.Duration(n) * time.Second
+		}
+	}
+	first := interval
+	if first > 30*time.Second {
+		first = 30 * time.Second
+	}
+	time.Sleep(first)
+	for {
+		pushTickerOnce()
+		time.Sleep(interval)
+	}
+}
+
+// registerPush: endpoint master + push + export EG-001.
+func registerPush(mux *http.ServeMux) {
+	mux.HandleFunc("/api/master/line-mesin", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "GET") {
+			return
+		}
+		if _, ok := auth(w, r); !ok {
+			return
+		}
+		writeJSON(w, 200, map[string]any{"lines": masterLines, "machines": masterMachines})
+	})
+	mux.HandleFunc("/api/push/key", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "GET") {
+			return
+		}
+		if vapidPriv == nil {
+			errJSON(w, 503, "notifikasi push belum siap di server")
+			return
+		}
+		writeJSON(w, 200, map[string]string{"public_key": b64url(vapidPub)})
+	})
+	mux.HandleFunc("/api/push/status", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "GET") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok {
+			return
+		}
+		mu.Lock()
+		n := 0
+		for _, sub := range store.PushSubs {
+			if sub.Username == u.Email {
+				n++
+			}
+		}
+		mu.Unlock()
+		writeJSON(w, 200, map[string]any{"ready": vapidPriv != nil, "devices": n})
+	})
+	mux.HandleFunc("/api/push/subscribe", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "POST") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok {
+			return
+		}
+		if vapidPriv == nil {
+			errJSON(w, 503, "notifikasi push belum siap di server")
+			return
+		}
+		var in struct {
+			Endpoint string `json:"endpoint"`
+			P256dh   string `json:"p256dh"`
+			Auth     string `json:"auth"`
+			Keys     struct {
+				P256dh string `json:"p256dh"`
+				Auth   string `json:"auth"`
+			} `json:"keys"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		sub := PushSub{Username: u.Email, Endpoint: strings.TrimSpace(in.Endpoint),
+			P256dh: in.Keys.P256dh, Auth: in.Keys.Auth}
+		if sub.P256dh == "" {
+			sub.P256dh = in.P256dh
+		}
+		if sub.Auth == "" {
+			sub.Auth = in.Auth
+		}
+		if msg := validatePushSub(sub); msg != "" {
+			errJSON(w, 400, msg)
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		snap := snapshot()
+		now := nowWITA()
+		found := false
+		kept := store.PushSubs[:0]
+		for _, old := range store.PushSubs {
+			if old.Endpoint == sub.Endpoint {
+				if old.Username == u.Email {
+					sub.CreatedAt = old.CreatedAt
+					found = true
+				}
+				continue // endpoint sama: milik akun terakhir yang login
+			}
+			kept = append(kept, old)
+		}
+		store.PushSubs = kept
+		if sub.CreatedAt == "" {
+			sub.CreatedAt = now
+		}
+		sub.UpdatedAt = now
+		store.PushSubs = append(store.PushSubs, sub)
+		// Maks 10 perangkat per akun, buang yang paling lama.
+		for {
+			count, oldest := 0, -1
+			for i, old := range store.PushSubs {
+				if old.Username == u.Email {
+					count++
+					if oldest < 0 {
+						oldest = i
+					}
+				}
+			}
+			if count <= 10 || oldest < 0 {
+				break
+			}
+			store.PushSubs = append(store.PushSubs[:oldest], store.PushSubs[oldest+1:]...)
+		}
+		if !persistOrRollback(w, snap) {
+			return
+		}
+		writeJSON(w, 200, map[string]any{"status": "ok", "updated": found})
+	})
+	mux.HandleFunc("/api/push/unsubscribe", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "POST") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok {
+			return
+		}
+		var in struct {
+			Endpoint string `json:"endpoint"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		snap := snapshot()
+		removed := 0
+		kept := store.PushSubs[:0]
+		for _, old := range store.PushSubs {
+			if old.Username == u.Email && old.Endpoint == strings.TrimSpace(in.Endpoint) {
+				removed++
+				continue
+			}
+			kept = append(kept, old)
+		}
+		store.PushSubs = kept
+		if removed > 0 && !persistOrRollback(w, snap) {
+			return
+		}
+		writeJSON(w, 200, map[string]any{"status": "ok", "removed": removed})
+	})
+	mux.HandleFunc("/api/push/test", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "POST") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok {
+			return
+		}
+		if vapidPriv == nil {
+			errJSON(w, 503, "notifikasi push belum siap di server")
+			return
+		}
+		mu.Lock()
+		subs := collectPushSubsLocked(nil, map[string]bool{u.Email: true}, "")
+		mu.Unlock()
+		if len(subs) == 0 {
+			errJSON(w, 409, "belum ada perangkat terdaftar untuk akun ini, aktifkan notifikasi dulu")
+			return
+		}
+		stats := deliverPush(subs, pushPayload{
+			Title: "Uji notifikasi ESS",
+			Body:  "Notifikasi push aktif untuk akun " + u.Name + ".",
+			URL:   "/#beranda", Tag: "ess-uji", Kind: "uji", Ref: u.Email,
+		})
+		writeJSON(w, 200, map[string]any{"attempted": stats.Attempted,
+			"sent": stats.Sent, "failed": stats.Failed, "pruned": stats.Pruned})
+	})
+	mux.HandleFunc("/api/export/eg001", eg001Handler)
 }
 
 // anomalyFor: SPIKE aturan existing (>3x rata-rata 7 sebelumnya);
@@ -846,6 +1707,18 @@ func load() {
 	migrateV1()
 	migrateGasBackfill()
 	deriveMaterialFlags()
+	// Langganan push tidak valid (endpoint di luar allowlist/kunci rusak)
+	// dibuang saat muat agar tidak pernah jadi sasaran kirim.
+	if len(store.PushSubs) > 0 {
+		kept := store.PushSubs[:0]
+		for _, sub := range store.PushSubs {
+			if validatePushSub(sub) == "" && findAccount(sub.Username) != nil {
+				kept = append(kept, sub)
+			}
+		}
+		store.PushSubs = kept
+	}
+	initVapid()
 	if store.NextID == 0 {
 		store.NextID = 1
 	}
@@ -1722,8 +2595,8 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.16.0">
-<meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
+<meta name="ess-version" content="1.18.0">
+<meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3054,8 +3927,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div id="monSparepart" hidden>
         <div class="sumstrip" id="monSpareSum"></div>
         <div class="card">
-          <div class="cardhead"><div><h2>Pemakaian sparepart</h2></div>
-          <div class="seg3" role="group" aria-label="Rentang pemakaian" id="freqRange">
+          <div class="cardhead"><div><h2>Pengambilan & Pemakaian sparepart</h2></div>
+          <div class="seg3" role="group" aria-label="Rentang pengambilan & pemakaian" id="freqRange">
             <button type="button" data-days="30" aria-pressed="false">30 hari</button>
             <button type="button" data-days="90" aria-pressed="true">90 hari</button>
             <button type="button" data-days="0" aria-pressed="false">Semua</button>
@@ -3063,7 +3936,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <div class="hist" id="monFreqList"></div>
         </div>
         <div class="card"><div class="cardhead"><div><h2>Stok perlu perhatian</h2></div>
-        <button class="link" type="button" data-go="sparepart">Lihat stok</button><button class="link" type="button" data-go="sparepart-riwayat">Riwayat pemakaian</button></div>
+        <button class="link" type="button" data-go="sparepart">Lihat stok</button><button class="link" type="button" data-go="sparepart-riwayat">Riwayat pengambilan & pemakaian</button></div>
         <div class="hist" id="monSpareList"></div></div>
         </div>
       </section>
@@ -3127,7 +4000,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart">
         <div class="pagehead"><div><h1>Stok Sparepart</h1><div class="sub">Stok Gudang 4000.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart" aria-current="page">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart" aria-current="page">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="segnav" role="group" aria-label="Saringan stok" id="stockFilterSeg"><button type="button" data-sf="semua" aria-pressed="true">Semua</button><button type="button" data-sf="fast" aria-pressed="false">Fast</button><button type="button" data-sf="slow" aria-pressed="false">Slow</button><button type="button" data-sf="critical" aria-pressed="false">Critical</button><button type="button" data-sf="habis" aria-pressed="false">Stok habis</button><button type="button" data-sf="menipis" aria-pressed="false">Stok menipis</button><button type="button" data-sf="nonaktif" aria-pressed="false">Nonaktif</button></div>
         <div class="sumstrip" id="stockSum"></div>
         <div class="card"><div class="cardhead"><div><h2>Stok material</h2><div class="sub" id="stockCount"></div></div></div>
@@ -3152,7 +4025,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-input">
         <div class="pagehead"><div><h1>Input Stok</h1></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input" aria-current="page">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input" aria-current="page">Input Stok</button><button type="button" data-go="sparepart-pakai">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="card lockedcard" id="stockInLocked" hidden><p class="sub">Peran Anda tidak menginput stok.</p></div>
         <div class="card" id="stockInCard" hidden>
           <div class="cardhead"><div><h2>Barang masuk</h2></div></div>
@@ -3202,19 +4075,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         
       </section>
       <section class="screen" data-screen="sparepart-pakai">
-        <div class="pagehead"><div><h1>Pemakaian Sparepart</h1></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai" aria-current="page">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
-        <div class="card lockedcard" id="issueLocked" hidden><p class="sub">Peran Anda tidak meminta pemakaian sparepart.</p></div>
+        <div class="pagehead"><div><h1>Pengambilan & Pemakaian Sparepart</h1></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai" aria-current="page">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
+        <div class="card lockedcard" id="issueLocked" hidden><p class="sub">Peran Anda tidak membuat pengambilan & pemakaian sparepart.</p></div>
         <div class="card" id="issueCard">
-          <div class="cardhead"><div><h2>Pemakaian baru</h2></div></div>
+          <div class="cardhead"><div><h2>Pengambilan & pemakaian baru</h2></div></div>
           <form id="issueForm" novalidate>
             <div class="grid2">
               <div class="field"><label for="issueDate">Tanggal</label><input id="issueDate" type="date"></div>
               <div class="field"><label for="issueTime">Waktu</label><input id="issueTime" type="time"></div>
               <div class="field"><label for="issueMachine">Mesin <span class="req">*</span></label>
-                <input id="issueMachine" type="text" maxlength="120" placeholder="Contoh: Slicer 1"></div>
-              <div class="field"><label for="issueLine">Line</label>
-                <input id="issueLine" type="text" maxlength="80" placeholder="Contoh: Line 2, boleh dikosongkan"></div>
+                <div class="combo"><input id="issueMachine" type="search" autocomplete="off" placeholder="Ketik untuk mencari mesin">
+                <div class="combo-list" id="issueMachineList" hidden></div></div>
+                <p class="hint">Pilih dari daftar mesin.</p></div>
+              <div class="field"><label for="issueLine">Line <span class="req">*</span></label>
+                <select id="issueLine"><option value="">Pilih line</option></select></div>
               <div class="field full"><label for="matSearch">Kode / Nama Material <span class="req">*</span></label>
                 <div class="combo"><input id="matSearch" type="search" autocomplete="off" placeholder="Kode atau nama material">
                 <div class="combo-list" id="matList" hidden></div></div>
@@ -3225,14 +4100,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <div class="lockwrap"><input id="matUnit" type="text" readonly value="—" aria-label="Satuan dari master material, tidak bisa diubah">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
                 </div>
-              <div class="field"><label>Nilai pemakaian</label><div class="totalbox num" id="matTotal">—</div></div>
+              <div class="field"><label>Nilai pengambilan & pemakaian</label><div class="totalbox num" id="matTotal">—</div></div>
               <div class="field"><label for="issueGiver">Pemberi <span class="req">*</span></label>
                 <input id="issueGiver" type="text" maxlength="120" placeholder="Nama yang menyerahkan"></div>
               <div class="field"><label for="issueReceiver">Penerima <span class="req">*</span></label>
                 <input id="issueReceiver" type="text" maxlength="120" placeholder="Nama yang menerima"></div>
-              <div class="field"><label for="reason">Alasan pemakaian <span class="req">*</span></label>
+              <div class="field"><label for="reason">Alasan pengambilan & pemakaian <span class="req">*</span></label>
                 <input id="reason" type="text" maxlength="300" placeholder="Contoh: ganti seal mesin slicer"></div>
-              <div class="field"><label for="job">Referensi pekerjaan (boleh dikosongkan)</label>
+              <div class="field"><label for="job">Referensi pekerjaan <span class="req">*</span></label>
                 <input id="job" type="text" maxlength="80" placeholder="Contoh: WO-2026-12"></div>
               <div class="field full"><label for="issueNote">Keterangan</label>
                 <input id="issueNote" type="text" maxlength="300" placeholder="Boleh dikosongkan"></div>
@@ -3246,10 +4121,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         
       </section>
       <section class="screen" data-screen="sparepart-riwayat">
-        <div class="pagehead"><div><h1>Riwayat Pemakaian</h1></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat" aria-current="page">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
-        <div class="segnav" role="group" aria-label="Status pemakaian" id="issueStatusSeg"><button type="button" data-ist="semua" aria-pressed="true">Semua</button><button type="button" data-ist="menunggu" aria-pressed="false">Menunggu</button><button type="button" data-ist="disetujui" aria-pressed="false">Disetujui</button><button type="button" data-ist="ditolak" aria-pressed="false">Ditolak</button></div>
-        <div class="card"><h2>Riwayat pemakaian</h2>
+        <div class="pagehead"><div><h1>Riwayat Pengambilan & Pemakaian</h1></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat" aria-current="page">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
+        <div class="segnav" role="group" aria-label="Status pengambilan & pemakaian" id="issueStatusSeg"><button type="button" data-ist="semua" aria-pressed="true">Semua</button><button type="button" data-ist="menunggu" aria-pressed="false">Menunggu</button><button type="button" data-ist="disetujui" aria-pressed="false">Disetujui</button><button type="button" data-ist="ditolak" aria-pressed="false">Ditolak</button></div>
+        <div class="card"><h2>Riwayat pengambilan & pemakaian</h2>
           <div class="field search"><label for="sSearch">Cari riwayat</label><input id="sSearch" type="search" placeholder="Material, alasan, atau referensi"></div>
           <div class="hist" id="sHistory"></div>
           <button class="btn secondary small morebtn" type="button" id="sMore" hidden>Tampilkan lebih banyak</button></div>
@@ -3257,10 +4132,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-baru">
         <div class="pagehead"><div><h1>Permintaan Sparepart Baru</h1><div class="sub">Khusus sparepart yang belum punya kode material.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru" aria-current="page">Permintaan Baru</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru" aria-current="page">Permintaan Baru</button></nav>
         <div class="card lockedcard" id="reqLocked" hidden><p class="sub">Peran Anda tidak membuat permintaan sparepart baru.</p></div>
         <div class="card" id="reqCard">
-          <div class="cardhead"><div><h2>Minta sparepart tanpa kode</h2><div class="sub">Bila material sudah punya kode, gunakan Pemakaian. Peminta tercatat otomatis dari akun login.</div></div></div>
+          <div class="cardhead"><div><h2>Minta sparepart tanpa kode</h2><div class="sub">Bila material sudah punya kode, gunakan Pengambilan & Pemakaian. Peminta tercatat otomatis dari akun login.</div></div></div>
           <form id="reqForm" novalidate>
             <div class="grid2">
               <div class="field"><label for="reqDate">Tanggal</label><input id="reqDate" type="date"></div>
@@ -3273,9 +4148,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
               <div class="field"><label for="reqUnit">Satuan <span class="req">*</span></label>
                 <input id="reqUnit" type="text" maxlength="30" placeholder="Contoh: Pcs, Set, Meter"></div>
               <div class="field"><label for="reqMachine">Mesin</label>
-                <input id="reqMachine" type="text" maxlength="120" placeholder="Contoh: Mixer 2"></div>
-              <div class="field"><label for="reqLine">Line</label>
-                <input id="reqLine" type="text" maxlength="80" placeholder="Contoh: Line 1"></div>
+                <div class="combo"><input id="reqMachine" type="search" autocomplete="off" placeholder="Ketik untuk mencari mesin">
+                <div class="combo-list" id="reqMachineList" hidden></div></div>
+                <p class="hint">Boleh dikosongkan. Bila diisi, pilih dari daftar mesin.</p></div>
+              <div class="field"><label for="reqLine">Line <span class="req">*</span></label>
+                <select id="reqLine"><option value="">Pilih line</option></select></div>
               <div class="field full"><label for="reqReason">Alasan / kebutuhan <span class="req">*</span></label>
                 <input id="reqReason" type="text" maxlength="500" placeholder="Contoh: bearing bunyi, untuk penggantian terjadwal"></div>
             </div>
@@ -3311,6 +4188,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <button class="btn secondary small" type="button" id="lapExpXlsx">Ekspor Excel</button>
             <button class="btn secondary small" type="button" id="lapExpPdf">Ekspor PDF</button>
             <button class="btn secondary small" type="button" id="lapPrint">Cetak</button>
+            <button class="btn secondary small" type="button" id="lapExpEG001" hidden>Export Form EG-001 (Excel)</button>
           </div>
           <div class="msg" id="lapMsg" role="status" aria-live="polite"></div>
           <div id="lapTable"></div>
@@ -3329,13 +4207,20 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div id="lapExtra"></div>
       </section>
       <section class="screen" data-screen="kalibrasi">
-        <div class="pagehead"><div><h1>Kalibrasi</h1></div></div>
-        <div class="segnav" role="group" aria-label="Saringan kalibrasi" id="calFilter"><button type="button" data-calf="semua" aria-pressed="true">Semua</button><button type="button" data-calf="terlambat" aria-pressed="false">Lewat jadwal</button><button type="button" data-calf="jatuh-tempo" aria-pressed="false">Jatuh tempo</button></div>
-        <div class="card"><div class="cardhead"><div><h2>Jadwal</h2><div class="sub" id="calSub"></div></div>
-          <button class="btn secondary small" type="button" id="calReload">Muat ulang</button></div>
+        <div class="pagehead"><div><h1>Kalibrasi</h1><p class="sub">Jadwal alat ukur, realisasi, dan master alat. Selesai berarti tanggal realisasi dan hasil tercatat; lewat jadwal berarti jatuh tempo terlewati tanpa realisasi.</p></div></div>
+        <div class="sumstrip" id="calSum"></div>
+        <div class="segnav" role="group" aria-label="Saringan kalibrasi" id="calFilter"><button type="button" data-calf="semua" aria-pressed="true">Semua</button><button type="button" data-calf="terlambat" aria-pressed="false">Lewat jadwal</button><button type="button" data-calf="jatuh-tempo" aria-pressed="false">Jatuh tempo</button><button type="button" data-calf="selesai" aria-pressed="false">Selesai</button></div>
+        <div class="card"><div class="cardhead"><div><h2>Jadwal dan realisasi</h2><div class="sub" id="calSub"></div></div>
+          <div><button class="btn secondary small" type="button" id="calExport">Ekspor CSV</button> <button class="btn secondary small" type="button" id="calAddSched" hidden>Tambah jadwal</button> <button class="btn secondary small" type="button" id="calReload">Muat ulang</button></div></div>
+          <div class="grid2"><div class="field search"><label for="calSearch">Cari alat</label><input id="calSearch" type="search" placeholder="Kode, nama, atau lokasi"></div>
+          <div class="field"><label for="calPicFilter">PIC</label><select id="calPicFilter"><option value="">Semua PIC</option><option>Internal</option><option>Eksternal</option><option>TERA</option></select></div></div>
           <div class="msg" id="calMsg" role="status" aria-live="polite"></div>
-          <h2 class="subhead" id="calSchedHead" hidden>Jadwal</h2><div class="hist" id="calSched"></div>
-          <h2 class="subhead" id="calToolsHead">Daftar alat</h2><div class="hist" id="calTools"></div>
+          <div id="calForm"></div>
+          <div class="hist" id="calSched"></div>
+        </div>
+        <div class="card"><div class="cardhead"><div><h2>Master alat</h2><div class="sub" id="calToolsSub"></div></div>
+          <button class="btn secondary small" type="button" id="calAddTool" hidden>Tambah alat</button></div>
+          <div class="hist" id="calTools"></div>
         </div>
       </section>
       <section class="screen" data-screen="pengguna">
@@ -3382,7 +4267,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <option value="poc">POC, hasil produksi</option>
             <option value="materials">Material sparepart</option>
             <option value="utility-usage">Pemakaian Solar dan riwayat gas lama (kg)</option>
-            <option value="issues">Riwayat pemakaian sparepart</option>
+            <option value="issues">Riwayat pengambilan & pemakaian sparepart</option>
             <option value="tools">Daftar alat kalibrasi</option>
             <option value="calibration">Jadwal kalibrasi</option></select></div>
           <h2 class="subhead">Isi template</h2>
@@ -3391,7 +4276,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <tr><td>POC</td><td class="wrap">Tanggal, hasil produksi, berat per pcs.</td></tr>
             <tr><td>Material</td><td class="wrap">Kode, nama, satuan, stok awal, harga satuan, alasan stok awal. Material yang sudah ada tidak ditimpa; barisnya duplikat.</td></tr>
             <tr><td>Pemakaian Solar dan riwayat gas lama</td><td class="wrap">Tanggal, nama meter, pemakaian, satuan. Solar dalam Liter. Gas LPG kg langsung hanya untuk riwayat lama sebelum rantai meter; gas baru wajib lewat Utility dengan meter akhir m³.</td></tr>
-            <tr><td>Riwayat pemakaian</td><td class="wrap">Tanggal, kode, nama, jumlah, satuan, harga satuan, nilai, penyetuju wajib.</td></tr>
+            <tr><td>Riwayat pengambilan & pemakaian</td><td class="wrap">Tanggal, kode, nama, jumlah, satuan, harga satuan, nilai, penyetuju wajib.</td></tr>
             <tr><td>Alat kalibrasi</td><td class="wrap">Kode, nama, lokasi, parameter, merek, rentang, resolusi, status.</td></tr>
             <tr><td>Jadwal kalibrasi</td><td class="wrap">Periode, kode, nama, lokasi, status.</td></tr>
           </tbody></table></div>
@@ -3409,6 +4294,15 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="pengaturan">
         <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Perubahan beralasan, tercatat, dan berlaku untuk pencatatan berikutnya.</div></div></div>
+        <div class="card"><div class="cardhead"><div><h2>Notifikasi push</h2></div></div>
+          <p class="sub" id="pushStatusS">Memeriksa dukungan notifikasi di perangkat ini…</p>
+          <p class="hint">Notifikasi masuk walau ESS tertutup: pengambilan & pemakaian menunggu persetujuan, hasil persetujuan, permintaan sparepart baru, utility kemarin kosong, kalibrasi lewat jadwal, dan stok kritis. Di iPhone/iPad, ESS harus dibuka dari ikon Layar Utama: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.</p>
+          <div class="btnrow mt12">
+            <button class="btn small" type="button" id="pushEnableS">Aktifkan notifikasi</button>
+            <button class="btn secondary small" type="button" id="pushDisableS" hidden>Nonaktifkan</button>
+            <button class="btn secondary small" type="button" id="pushTestS">Uji notifikasi</button>
+          </div>
+          <div class="msg" id="pushMsgS" role="status" aria-live="polite"></div></div>
         <div class="card"><div class="cardhead"><div><h2>Angka awal meter</h2></div>
           <button class="btn secondary small" type="button" id="setReload">Muat ulang</button></div>
           <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
@@ -3474,7 +4368,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.16.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.18.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -3492,7 +4386,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </form>
       </dialog>
 <script>
-var T=localStorage.getItem('ess_t')||'',ME=null,DATA={meters:[],materials:[],utility:[],poc:[],issues:[],requests:[],settings:null,users:null,audit:null};
+var T=localStorage.getItem('ess_t')||'',ME=null,DATA={meters:[],materials:[],utility:[],poc:[],issues:[],requests:[],settings:null,users:null,audit:null,master:{lines:[],machines:[]}};
 var GAS_ID=2,GAS_PRICE=19279,GAS_MMBTU=0.043506105,GAS_F1=1.8315,GAS_F2=5.462;
 function isAdmin(){return !!(ME&&(ME.role==='administrator'||ME.role==='admin'))}
 function myId(){return ME?(ME.username||ME.email||''):''}
@@ -3788,7 +4682,7 @@ function chip(icon,cat,sz){var svg=(ICON2[icon]||ICON2.grid).replace('fill="curr
 function isSparepart(){return !!(ME&&ME.role==='sparepart')}
 var NAV=[['beranda','Beranda'],['monitoring','Monitoring'],['laporan','Laporan']];
 var UTILITY_NAV=[['utility-input','Input Utility'],['utility-riwayat','Riwayat Utility']];
-var SPARE_NAV=[['sparepart','Stok Sparepart'],['sparepart-input','Input Stok'],['sparepart-pakai','Pemakaian'],['sparepart-riwayat','Riwayat Pemakaian'],['sparepart-baru','Permintaan Sparepart Baru']];
+var SPARE_NAV=[['sparepart','Stok Sparepart'],['sparepart-input','Input Stok'],['sparepart-pakai','Pengambilan & Pemakaian'],['sparepart-riwayat','Riwayat Pengambilan & Pemakaian'],['sparepart-baru','Permintaan Sparepart Baru']];
 var SIDE_EXTRA=[['poc','POC'],['kalibrasi','Kalibrasi']];
 var ADMIN_NAV=[['pengguna','Pengguna'],['import','Impor data'],['pengaturan','Pengaturan'],['audit','Catatan perubahan']];
 var ADMIN_SCREENS={pengguna:1,import:1,pengaturan:1,audit:1};
@@ -3796,7 +4690,7 @@ var ADMIN_SCREENS={pengguna:1,import:1,pengaturan:1,audit:1};
 var MODULE_GROUPS=[
  ['Ringkasan',[['beranda','Beranda',1],['monitoring','Monitoring',1],['laporan','Laporan',1]]],
  ['Utility',[['utility-input','Input Utility',1],['utility-riwayat','Riwayat Utility',1]]],
- ['Sparepart',[['sparepart','Stok Sparepart',1],['sparepart-input','Input Stok',3],['sparepart-pakai','Pemakaian Sparepart',1],['sparepart-riwayat','Riwayat Pemakaian',1],['sparepart-baru','Permintaan Sparepart Baru',1]]],
+ ['Sparepart',[['sparepart','Stok Sparepart',1],['sparepart-input','Input Stok',3],['sparepart-pakai','Pengambilan & Pemakaian Sparepart',1],['sparepart-riwayat','Riwayat Pengambilan & Pemakaian',1],['sparepart-baru','Permintaan Sparepart Baru',1]]],
  ['Operasional',[['poc','POC',1],['kalibrasi','Kalibrasi',1]]],
  ['Sistem',[['pengguna','Pengguna',2],['pengaturan','Pengaturan',2],['import','Impor data',2],['audit','Catatan perubahan',2]]]];
 function modIcon(k){return ICONS[k]||ICON2[k]||ICON2.grid}
@@ -3834,14 +4728,14 @@ function openQuick(){
   if(isSparepart()){
     btns+=qb('stockin','packagePlus','cat-netral','Barang masuk','');
     var pcq=pendingList().length;
-    btns+=qb('sparepart-riwayat','clipboardCheck','cat-netral','Pemakaian menunggu persetujuan',(pcq?pcq+' permintaan menunggu':''));
-    btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','');
+    btns+=qb('sparepart-riwayat','clipboardCheck','cat-netral','Pengambilan & pemakaian menunggu persetujuan',(pcq?pcq+' permintaan menunggu':''));
+    btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pengambilan & pemakaian sparepart','');
     btns+=qb('stockadj','package','cat-netral','Penyesuaian stok','');
     btns+=qb('sparepart-baru','clipboardCheck','cat-netral','Permintaan sparepart baru','');
   }else{
     if(canInput())btns+=qb('utility-input','zap','cat-netral','Input utility','');
     if(canInput())btns+=qb('poc','factory','cat-netral','Input POC','');
-    if(canIssue())btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','');
+    if(canIssue())btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pengambilan & pemakaian sparepart','');
     if(canIssue())btns+=qb('sparepart-baru','clipboardCheck','cat-netral','Permintaan sparepart baru','');
   }
   if(!btns)btns='<p class="empty">Peran Anda tidak menginput data.</p>'
@@ -3922,7 +4816,7 @@ function buildNav(){pageHeadChips();
   markNav(cur?cur.getAttribute('data-screen'):'beranda');
 }
 var ROUTES=['beranda','monitoring','utility-input','utility-riwayat','poc','sparepart','sparepart-input','sparepart-pakai','sparepart-riwayat','sparepart-baru','peringatan','laporan','kalibrasi','pengguna','import','pengaturan','audit'];
-var ROUTE_TITLE={beranda:'Beranda',monitoring:'Monitoring','utility-input':'Input Utility','utility-riwayat':'Riwayat Utility',poc:'POC',sparepart:'Stok Sparepart','sparepart-input':'Input Stok','sparepart-pakai':'Pemakaian Sparepart','sparepart-riwayat':'Riwayat Pemakaian','sparepart-baru':'Permintaan Sparepart Baru',peringatan:'Perlu perhatian',laporan:'Laporan',kalibrasi:'Kalibrasi',pengguna:'Pengguna',import:'Impor data',pengaturan:'Pengaturan',audit:'Catatan perubahan'};
+var ROUTE_TITLE={beranda:'Beranda',monitoring:'Monitoring','utility-input':'Input Utility','utility-riwayat':'Riwayat Utility',poc:'POC',sparepart:'Stok Sparepart','sparepart-input':'Input Stok','sparepart-pakai':'Pengambilan & Pemakaian Sparepart','sparepart-riwayat':'Riwayat Pengambilan & Pemakaian','sparepart-baru':'Permintaan Sparepart Baru',peringatan:'Perlu perhatian',laporan:'Laporan',kalibrasi:'Kalibrasi',pengguna:'Pengguna',import:'Impor data',pengaturan:'Pengaturan',audit:'Catatan perubahan'};
 var NAV_PARENT={beranda:'beranda',monitoring:'monitoring','utility-input':'input','utility-riwayat':'monitoring',poc:'input',sparepart:'lainnya','sparepart-input':'input','sparepart-pakai':'input','sparepart-riwayat':'lainnya','sparepart-baru':'lainnya',peringatan:'lainnya',laporan:'lainnya',kalibrasi:'lainnya',pengguna:'lainnya',import:'lainnya',pengaturan:'lainnya',audit:'lainnya'};
 var PARAM_SPEC={
   beranda:{periode:['hari','minggu','bulan']},
@@ -3930,7 +4824,7 @@ var PARAM_SPEC={
   laporan:{tab:['ringkasan','utility','poc','sparepart'],rincian:['harian','poc','sparepart'],tanggal:'date',bulan:'month'},
   sparepart:{filter:['semua','fast','slow','critical','habis','menipis','nonaktif'],q:'text'},
   'sparepart-riwayat':{status:['semua','menunggu','disetujui','ditolak']},
-  kalibrasi:{filter:['semua','terlambat','jatuh-tempo']},
+  kalibrasi:{filter:['semua','terlambat','jatuh-tempo','selesai']},
   'utility-input':{tanggal:'date'},poc:{tanggal:'date'}};
 var PARAM_DEFAULT={beranda:{periode:'hari'},monitoring:{tab:'ringkasan'},
   laporan:{},sparepart:{filter:'semua'},
@@ -4118,6 +5012,7 @@ async function loadAll(){
   if(isSparepart()||isAdmin()){try{DATA.materialsManage=await api('/api/materials?include_inactive=1')}catch(e){DATA.materialsManage=null}}DATA.utility=res[2]||[];DATA.poc=res[3]||[];DATA.issues=res[4]||[];DATA.stockIns=[];
   if(isSparepart()){try{DATA.stockIns=await api('/api/sparepart/stock-in')}catch(e){DATA.stockIns=[]}}
   try{DATA.requests=await api('/api/sparepart/requests')}catch(e){DATA.requests=[]}
+  try{DATA.master=await api('/api/master/line-mesin');populateLineSelects()}catch(e){DATA.master={lines:[],machines:[]}}
   try{DATA.settings=await api('/api/config');applySettings()}catch(e){DATA.settings=null}
   try{DATA.cal=await api('/api/calibration')}catch(e){DATA.cal=null}
   DATA.overview=null;
@@ -4125,6 +5020,7 @@ async function loadAll(){
     try{DATA.overview=await api('/api/overview')}catch(e){DATA.overview=null}}
   if(selectedMatId&&!DATA.materials.some(function(m){return m.id===selectedMatId}))selectedMatId=null;
   if(selectedSiMatId&&!DATA.materials.some(function(m){return m.id===selectedSiMatId}))selectedSiMatId=null;
+  syncPushSubscription();refreshPushUI();
   matInfo();siMatInfo();buildNav();renderUFields();renderBeranda();renderUtility();renderHistory();renderMonitoringSpare();renderMonitoringAll();renderPocSummary();renderReport7();renderStockIn();renderRequests();
   document.body.classList.add('ready');
 }
@@ -4143,10 +5039,10 @@ function matInfo(){
   var avail=m.stock-res,u=unitLabel(m.unit);
   $('matUnit').value=u;
   $('matTotal').textContent=isFinite(qty)&&qty>0?(priceValidJs(m)?rp(qty*m.last_price):'—'):'—';
-  var info=namaTampil(m.name)+', kode '+m.code+', '+(priceValidJs(m)?'harga satuan '+rp(m.last_price):'harga satuan belum ditetapkan, nilai pemakaian belum dihitung')
+  var info=namaTampil(m.name)+', kode '+m.code+', '+(priceValidJs(m)?'harga satuan '+rp(m.last_price):'harga satuan belum ditetapkan, nilai pengambilan & pemakaian belum dihitung')
     +'. Stok tercatat '+num(m.stock)+' '+u+', sudah dipesan '+num(res)+' '+u+', tersedia '+num(avail)+' '+u+'.';
   if(m.stock_set===false)info+=' Stok awal belum ditetapkan.';
-  if(isFinite(qty)&&qty>0)info+=qty>avail?' Jumlah melebihi stok tersedia. Isi alasan persetujuan khusus di bawah agar permintaan bisa diajukan; persetujuan tetap oleh Admin Sparepart.':' Sesudah pemakaian tersisa '+num(avail-qty)+' '+u+'.';
+  if(isFinite(qty)&&qty>0)info+=qty>avail?' Jumlah melebihi stok tersedia. Isi alasan persetujuan khusus di bawah agar permintaan bisa diajukan; persetujuan tetap oleh Admin Sparepart.':' Sesudah pengambilan & pemakaian tersisa '+num(avail-qty)+' '+u+'.';
   $('matInfo').textContent=info;
   if(warn){
     if(m.stock_set!==false&&avail<=0){
@@ -4467,7 +5363,7 @@ function attentionQueue(){
     var tertua=pend.slice().sort(function(a,b){return a.date<b.date?-1:1})[0];
     groups.push({kind:'persetujuan',p:1,icon:'clipboardCheck',cat:'cat-ok',pill:'Menunggu',pillCls:'wait',
       count:pend.length,
-      title:(pend===pendAll?pend.length+' pemakaian menunggu persetujuan':pend.length+' permintaan Anda menunggu persetujuan'),
+      title:(pend===pendAll?pend.length+' pengambilan & pemakaian menunggu persetujuan':pend.length+' permintaan Anda menunggu persetujuan'),
       meta:rp(nilai),
       go:'sparepart-riwayat?status=menunggu'});
   }
@@ -4914,7 +5810,7 @@ function lapBuild(){
         var m=DATA.materials.filter(function(mm){return mm.id===x.material_id})[0];
         if(x.status==='APPROVED'&&x.amount_known!==false)nilaiSetuju+=x.amount||0;
         rows.push({cells:[tglShort(x.date),x.time||'—',namaTampil(x.material||(m?m.name:''))||('Material '+x.material_id),
-          m?m.code:'—',num(x.qty),m?unitLabel(m.unit):'—',x.machine||'—',x.line||'—',
+          m?m.code:'—',num(x.qty),m?unitLabel(m.unit):'—',x.machine||'—',lineLabel(x.line)||'—',
           x.giver||'—',x.receiver||'—',issueStatusLabel(x),
           x.amount_known===false?'—':lapFmt(x.amount)]});
       });
@@ -4956,7 +5852,7 @@ function lapBuild(){
         labels:daysP.map(function(d){return +d.slice(8)}),
         ratio:daysP.map(function(d){var v=tx.filter(function(x){return x.date===d&&x.status==='APPROVED'&&x.amount_known!==false})
           .reduce(function(a,x){return a+(x.amount||0)},0);return v||null}),target:null};
-      note='Total nilai hanya pemakaian disetujui yang harga satuannya dikenal.';
+      note='Total nilai hanya pengambilan & pemakaian disetujui yang harga satuannya dikenal. Export Form EG-001 hanya memuat yang disetujui.';
     }else if(LAP.per==='bulanan'){
       title='Laporan Sparepart Bulanan — '+LAP.tahun;
       cols=['Month'].concat(BULAN_PANJANG.map(function(b){return b.slice(0,3)})).concat(['Total']);
@@ -4978,10 +5874,10 @@ function lapBuild(){
       rows.push(srow('Budget',function(s){return s.budget}));
       rows.push(srow('Ratio (Rp/pcs)',function(s){return s.amt!=null&&s.poc?s.amt/s.poc:null}));
       rows.push({cells:[{txt:'Target Ratio',cls:'rowhead l'}].concat(pm.map(function(){return '—'})).concat(['—'])});
-      chart1={title:'Biaya Pemakaian Sparepart (Rp) '+LAP.tahun+'',
+      chart1={title:'Biaya Pengambilan & Pemakaian Sparepart (Rp) '+LAP.tahun+'',
         labels:BULAN_PANJANG.map(function(b){return b.slice(0,3)}),
         biaya:pm.map(function(s){return s.amt}),budget:pm.map(function(s){return s.budget})};
-      chart2={title:'Rasio Pemakaian Sparepart (Rp/pcs) '+LAP.tahun+'',
+      chart2={title:'Rasio Pengambilan & Pemakaian Sparepart (Rp/pcs) '+LAP.tahun+'',
         labels:BULAN_PANJANG.map(function(b){return b.slice(0,3)}),
         ratio:pm.map(function(s){return s.amt!=null&&s.poc?s.amt/s.poc:null}),target:null};
       note='Target belum ditetapkan.';
@@ -5013,12 +5909,12 @@ function lapBuild(){
         chartBiaya.push(has?amt:null);chartRatio.push(has&&poc?amt/poc:null);
       });
       total=(weekly?['Total','','']:['','Total','']).concat([lapFmt(totA),num(totP),totP?lapFmt(totA/totP):'—','—','—','—']);
-      chart1={title:'Biaya Pemakaian Sparepart (Rp) '+(weekly?LAP.tahun:periodeLabel(LAP.bulan))+'',
+      chart1={title:'Biaya Pengambilan & Pemakaian Sparepart (Rp) '+(weekly?LAP.tahun:periodeLabel(LAP.bulan))+'',
         labels:chartLabels,biaya:chartBiaya,budget:null};
       chart2={title:'Rasio Pemakaian Sparepart (Rp/pcs) '+(weekly?LAP.tahun:periodeLabel(LAP.bulan))+'',
         labels:chartLabels,ratio:chartRatio,target:null};
       note='Target belum ditetapkan.';
-        +(unknown?' '+unknown+' pemakaian tanpa harga tidak termasuk Good Issue.':'');
+        +(unknown?' '+unknown+' pengambilan & pemakaian tanpa harga tidak termasuk total.':'');
     }
   }else{
     title='Laporan Realisasi Kalibrasi — '+periodeLabel(LAP.bulan);
@@ -5196,6 +6092,7 @@ function renderRoleHome(){
   if($('lapGrup'))$('lapGrup').addEventListener('change',function(){LAP.grup=this.value;renderRoleHome()});
   if($('lapBulan'))$('lapBulan').addEventListener('change',function(){if(this.value)LAP.bulan=this.value;renderRoleHome()});
   if($('lapTahun'))$('lapTahun').addEventListener('change',function(){LAP.tahun=+this.value;renderRoleHome()});
+  if($('lapExpEG001'))$('lapExpEG001').hidden=!(LAP.kel==='sparepart'&&LAP.per==='pengambilan');
   var o=lapBuild();LAP_LAST=o;
   $('lapTableTitle').textContent=o.title;
   $('lapTable').innerHTML=lapTableHtml(o);
@@ -5357,7 +6254,7 @@ function issueRowHtml(r){
   if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'disetujui '+esc(r.approved_by);
   else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak '+esc(r.approved_by);
   var meta=[tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
-  var lokasi=[r.machine,r.line?('Line '+r.line):''].filter(Boolean).join(', ');
+  var lokasi=[r.machine,lineLabel(r.line)].filter(Boolean).join(', ');
   if(lokasi)meta+=', '+esc(lokasi);
   if(r.giver||r.receiver)meta+=', '+esc(r.giver||'—')+' → '+esc(r.receiver||'—');
   if(alasan)meta+=', '+esc(alasan);
@@ -5399,13 +6296,13 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
       ||(issueStatus==='ditolak'&&r.status==='REJECTED')});
   var s=sFilter.filter(function(r){return!sq||cocokCari(issueHay(r),sq)});
   var sCount=$('sCount');
-  if(sCount)sCount.textContent=sq?(s.length+' hasil untuk \''+sq.slice(0,40)+'\''):(s.length+' pemakaian');
+  if(sCount)sCount.textContent=sq?(s.length+' hasil untuk \''+sq.slice(0,40)+'\''):(s.length+' pengambilan & pemakaian');
   $('sHistory').innerHTML=s.length?s.slice(0,histLimit.s).map(issueRowHtml).join('')
     :(sq?kosongCariHtml(sq,'Periksa ejaan kode atau nama material. Tanda hubung tidak perlu diketik, contoh: ORING.')
       :(issueStatus!=='semua'
-        ?'<div class="emptybox" role="status"><b>Tidak ada pemakaian '+({menunggu:'menunggu persetujuan',disetujui:'disetujui',ditolak:'ditolak'}[issueStatus])+'.</b>'
+        ?'<div class="emptybox" role="status"><b>Tidak ada pengambilan & pemakaian '+({menunggu:'menunggu persetujuan',disetujui:'disetujui',ditolak:'ditolak'}[issueStatus])+'.</b>'
           +'<br><button class="btn secondary small" type="button" data-lihat-semua>Lihat semua</button></div>'
-        :'<p class="empty">Belum ada permintaan pemakaian.</p>'));
+        :'<p class="empty">Belum ada permintaan pengambilan & pemakaian.</p>'));
   if(sq)bindHapusCari($('sHistory'),'sSearch',renderHistory);
   Array.prototype.forEach.call($('sHistory').querySelectorAll('[data-lihat-semua]'),function(b){
     b.addEventListener('click',function(){issueStatus='semua';
@@ -5477,7 +6374,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
   if(ibox){
     ibox.hidden=!canManage||!inact.length;
     if(canManage&&inact.length){
-      $('inactiveSummary').textContent='Material nonaktif ('+inact.length+') — tidak tampil di stok dan pemakaian';
+      $('inactiveSummary').textContent='Material nonaktif ('+inact.length+') — tidak tampil di stok dan pengambilan & pemakaian';
       $('inactiveList').innerHTML=inact.slice(0,100).map(function(m){
         return '<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong>'
           +'<div class="meta">'+esc(m.code)+' · stok '+num(m.stock)+' '+esc(unitLabel(m.unit))+'</div></div>'
@@ -5542,7 +6439,7 @@ function renderRequests(){
     var pillCls=q.status==='SELESAI'?'ok':(q.status==='DITOLAK'?'bad':(q.status==='DIPROSES'?'neutral':'wait'));
     var meta=[tgl(q.date),num(q.qty)+' '+esc(q.unit||'')].join(' · ');
     if(q.spec)meta+=', '+esc(q.spec);
-    var lokasi=[q.machine,q.line?('Line '+q.line):''].filter(Boolean).join(', ');
+    var lokasi=[q.machine,lineLabel(q.line)].filter(Boolean).join(', ');
     if(lokasi)meta+=', '+esc(lokasi);
     var act=canManage?'<div class="reqact"><label class="sr-only" for="reqStatus'+q.id+'">Status permintaan '+esc(q.name)+'</label>'
       +'<select id="reqStatus'+q.id+'">'
@@ -5934,8 +6831,10 @@ $('issueForm').addEventListener('submit',async function(ev){ev.preventDefault();
   var overrideReason=($('issueOverride')||{}).value?$('issueOverride').value.trim():'';
   if(mat){var res=DATA.issues.filter(function(x){return x.material_id===mat.id&&x.status==='PENDING'&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
     if(qty>mat.stock-res&&overrideReason.length<10){showMsg('sMsg','Jumlah melebihi stok tersedia '+num(mat.stock-res)+' '+mat.unit+' (stok tercatat '+num(mat.stock)+', sudah dipesan '+num(res)+'). Isi alasan persetujuan khusus, atau kurangi jumlahnya.','warn');return}}
-  if(!$('issueMachine').value.trim()||!$('issueGiver').value.trim()||!$('issueReceiver').value.trim()){showMsg('sMsg','Mesin, pemberi, dan penerima wajib diisi.','warn');return}
-  if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan dan referensi pekerjaan wajib diisi.','warn');return}
+  var lmErr=validLineMachineClient($('issueLine').value,$('issueMachine').value.trim(),true);
+  if(lmErr){showMsg('sMsg',lmErr,'warn');return}
+  if(!$('issueGiver').value.trim()||!$('issueReceiver').value.trim()){showMsg('sMsg','Pemberi dan penerima wajib diisi.','warn');return}
+  if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan & pemakaian dan referensi pekerjaan wajib diisi.','warn');return}
   try{await busy('issue',$('issueBtn'),'Mengirim…',async function(){
       var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),giver:$('issueGiver').value.trim(),receiver:$('issueReceiver').value.trim(),override_reason:overrideReason});
       showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+'. Menunggu persetujuan Admin Sparepart.','ok');
@@ -5948,6 +6847,8 @@ $('reqForm').addEventListener('submit',async function(ev){ev.preventDefault();hi
   if(!isFinite(qty)||qty<=0){showMsg('reqMsg','Jumlah harus lebih dari 0.','warn');return}
   if(!$('reqUnit').value.trim()){showMsg('reqMsg','Satuan wajib diisi, contoh Pcs, Set, Meter.','warn');return}
   if($('reqReason').value.trim().length<5){showMsg('reqMsg','Alasan atau kebutuhan wajib diisi, minimal 5 karakter.','warn');return}
+  var lmErr2=validLineMachineClient($('reqLine').value,$('reqMachine').value.trim(),false);
+  if(lmErr2){showMsg('reqMsg',lmErr2,'warn');return}
   try{await busy('reqnew',$('reqBtn'),'Mengirim…',async function(){
       var q=await api('/api/sparepart/requests','POST',{name:$('reqName').value.trim(),spec:$('reqSpec').value.trim(),qty:qty,unit:$('reqUnit').value.trim(),machine:$('reqMachine').value.trim(),line:$('reqLine').value.trim(),reason:$('reqReason').value.trim(),date:$('reqDate').value||today()});
       showMsg('reqMsg','Permintaan '+q.name+' terkirim. Status: Menunggu, dikelola Admin Sparepart.','ok');
@@ -6133,46 +7034,144 @@ async function loadCalibration(){
     renderCalibration();renderAlerts();buildNav();
   }catch(e){showMsg('calMsg',humanErr(e),'err')}
 }
+function canCalManage(){return ME&&(isAdmin()||ME.role==='spv'||ME.role==='shiftleader')}
 function renderCalibration(){
   var j=DATA.cal;if(!j)return;
   var schedAll=(j.schedule||[]).filter(function(x){return !x.tool_inactive});
   var tools=j.tools||[],sum=j.summary||{};
-  if(!schedAll.length&&!tools.length){
-    $('calSub').textContent=isAdmin()?'Belum ada data kalibrasi. Impor daftar alat dan jadwal dari menu Impor data.':'Jadwal kalibrasi belum tersedia.';
-    $('calSched').innerHTML='';$('calTools').innerHTML='';
-    if($('calSchedHead'))$('calSchedHead').hidden=true;
-    if($('calToolsHead'))$('calToolsHead').hidden=true;
-    return;
-  }
-  if($('calSchedHead'))$('calSchedHead').hidden=true;
-  if($('calToolsHead'))$('calToolsHead').hidden=!tools.length;
-  var bagian=[];
-  if(sum.terlambat)bagian.push(sum.terlambat+' lewat jadwal');
-  if(sum.jatuh_tempo)bagian.push(sum.jatuh_tempo+' jatuh tempo');
-  $('calSub').textContent='';
+  var q=($('calSearch')?$('calSearch').value:'').toLowerCase();
+  var picF=$('calPicFilter')?$('calPicFilter').value:'';
+  sumTiles($('calSum'),[['Jadwal bulan ini',num(sum.bulan_ini||0),''],
+    ['Lewat jadwal',num(sum.terlambat||0),sum.terlambat?'perlu realisasi':''],
+    ['Selesai',num(sum.selesai||0),'dari '+num(schedAll.length)+' jadwal'],
+    ['Realisasi',sum.realisasi_pct==null?'—':num(sum.realisasi_pct)+'%',sum.pass!=null?('PASS '+num(sum.pass)+' · NOT PASS '+num(sum.not_pass||0)):'']]);
+  $('calAddSched').hidden=!canCalManage();$('calAddTool').hidden=!canCalManage();
+  $('calSub').textContent=schedAll.length?('Master alat tampil '+tools.length+' dari 154 alat ORS; sisanya menunggu ekspor lengkap.'):'Belum ada jadwal. Tambah jadwal atau impor dari menu Impor data.';
+  $('calToolsSub').textContent=tools.length+' alat tampil dari 154 alat ORS.';
   var sched=schedAll.filter(function(x){
+    if(picF&&(x.pic||'')!==picF)return false;
+    if(q&&((x.code+' '+x.name+' '+(x.location||'')).toLowerCase().indexOf(q)<0))return false;
     return calFilter==='semua'
       ||(calFilter==='terlambat'&&x.computed_status==='TERLAMBAT')
-      ||(calFilter==='jatuh-tempo'&&x.computed_status==='JATUH_TEMPO')});
+      ||(calFilter==='jatuh-tempo'&&x.computed_status==='JATUH_TEMPO')
+      ||(calFilter==='selesai'&&x.computed_status==='SELESAI')});
   $('calSched').innerHTML=sched.length?sched.map(function(x){
     var pill=x.computed_status==='TERLAMBAT'?'<span class="pill bad">Lewat jadwal'+(x.days_overdue?' · '+x.days_overdue+' hari':'')+'</span>'
-      :x.computed_status==='JATUH_TEMPO'?'<span class="pill warn">Jatuh tempo'+(x.due_date?' '+tgl(x.due_date):'')+'</span>'
-      :x.computed_status==='SELESAI'?'<span class="pill ok">Selesai</span>'
+      :x.computed_status==='JATUH_TEMPO'?'<span class="pill warn">Jatuh tempo '+tgl(x.due_date)+'</span>'
+      :x.computed_status==='SELESAI'?'<span class="pill ok">Selesai'+(x.result?' · '+esc(x.result):'')+'</span>'
       :'<span class="pill wait">Terjadwal</span>';
-    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">Periode '+esc(periodeLabel(x.period))+(x.location?', '+esc(namaTampil(x.location)):'')+'</div></div><div class="rowside">'+pill+'</div></div>'}).join('')
-    :'<div class="emptybox" role="status">'+(calFilter==='terlambat'?'<b>Tidak ada alat yang lewat jadwal.</b>':'<b>Tidak ada alat jatuh tempo.</b>')
-      +'<br><button class="btn secondary small" type="button" data-cal-semua>Lihat semua</button></div>';
+    var meta=['Periode '+periodeLabel(x.period),'jatuh tempo '+tgl(x.due_date)];
+    if(x.location)meta.push(namaTampil(x.location));
+    if(x.pic)meta.push('PIC '+x.pic);
+    if(x.interval_months)meta.push('interval '+x.interval_months+' bulan');
+    if(x.realized_date)meta.push('realisasi '+tgl(x.realized_date));
+    if(x.certificate_no)meta.push('sertifikat '+x.certificate_no);
+    if(x.next_due_date)meta.push('berikutnya '+tgl(x.next_due_date));
+    if(x.remarks)meta.push(x.remarks);
+    var act=(canCalManage()&&x.computed_status!=='SELESAI')
+      ?'<button class="btn secondary small" type="button" data-cal-real="'+x.id+'">Realisasi</button> <button class="btn secondary small" type="button" data-cal-move="'+x.id+'">Geser</button>':'';
+    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">'+esc(meta.join(' · '))+'</div></div><div class="rowside">'+pill+' '+act+'</div></div>'}).join('')
+    :'<div class="emptybox" role="status"><b>Tidak ada jadwal pada saringan ini.</b><br><button class="btn secondary small" type="button" data-cal-semua>Lihat semua</button></div>';
   Array.prototype.forEach.call($('calSched').querySelectorAll('[data-cal-semua]'),function(b){
-    b.addEventListener('click',function(){calFilter='semua';
-      Array.prototype.forEach.call(document.querySelectorAll('#calFilter button'),function(x){
-        x.setAttribute('aria-pressed',String(x.getAttribute('data-calf')==='semua'))});
-      setUrlState('kalibrasi',{filter:'semua'},true);renderCalibration()})});
-  $('calTools').innerHTML=tools.map(function(x){
-    var meta=[x.location,x.parameter,x.brand,x.range,x.resolution].filter(Boolean)
+    b.addEventListener('click',function(){calFilter='semua';renderCalibration()})});
+  Array.prototype.forEach.call($('calSched').querySelectorAll('[data-cal-real]'),function(b){
+    b.addEventListener('click',function(){calRealForm(+b.getAttribute('data-cal-real'))})});
+  Array.prototype.forEach.call($('calSched').querySelectorAll('[data-cal-move]'),function(b){
+    b.addEventListener('click',function(){calMoveForm(+b.getAttribute('data-cal-move'))})});
+  var tlist=tools.filter(function(x){return !q||((x.code+' '+x.name+' '+(x.location||'')).toLowerCase().indexOf(q)>=0)});
+  $('calTools').innerHTML=tlist.length?tlist.map(function(x){
+    var meta=[x.location,x.parameter,x.brand,x.serial,x.category,x.status,x.pic,x.interval_months?('interval '+x.interval_months+' bulan'):''].filter(Boolean)
       .map(function(v){return namaTampil(v)}).join(', ');
-    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">'+esc(meta)+'</div></div><div class="rowside">'+(x.inactive?'<span class="pill bad">Tidak aktif</span>':'')+'</div></div>'}).join('');
+    return'<div class="row"><div class="main"><strong>'+esc(x.code)+', '+esc(namaTampil(x.name))+'</strong><div class="meta">'+esc(meta)+'</div></div><div class="rowside">'
+      +(x.inactive?'<span class="pill bad">Tidak aktif</span>':'')
+      +(canCalManage()?' <button class="btn secondary small" type="button" data-cal-tool="'+x.id+'">Ubah</button>':'')+'</div></div>'}).join('')
+    :'<p class="empty">Tidak ada alat pada pencarian ini.</p>';
+  Array.prototype.forEach.call($('calTools').querySelectorAll('[data-cal-tool]'),function(b){
+    b.addEventListener('click',function(){calToolForm(+b.getAttribute('data-cal-tool'))})});
+}
+function calFind(id){return ((DATA.cal&&DATA.cal.schedule)||[]).filter(function(x){return x.id===id})[0]}
+function calField(id,label,inner){return'<div class="field"><label for="'+id+'">'+label+'</label>'+inner+'</div>'}
+function calRealForm(id){
+  var x=calFind(id);if(!x)return;
+  $('calForm').innerHTML='<form id="calRealF" class="card" novalidate><h2>Realisasi '+esc(x.code)+'</h2><p class="sub">'+esc(namaTampil(x.name))+' · jatuh tempo '+tgl(x.due_date)+'</p><div class="grid2">'
+    +calField('crDate','Tanggal realisasi','<input id="crDate" type="date" required value="'+today()+'">')
+    +calField('crPic','PIC','<select id="crPic"><option>Internal</option><option>Eksternal</option><option>TERA</option></select>')
+    +calField('crResult','Hasil','<select id="crResult"><option>PASS</option><option>NOT PASS</option></select>')
+    +calField('crInterval','Interval berikutnya (bulan)','<input id="crInterval" type="number" min="0" max="120" value="'+(x.interval_months||'')+'" placeholder="Contoh: 12">')
+    +calField('crCert','Nomor sertifikat','<input id="crCert" type="text" placeholder="Wajib untuk Eksternal/TERA">')
+    +calField('crReport','Nomor laporan','<input id="crReport" type="text">')
+    +calField('crVendor','Vendor','<input id="crVendor" type="text">')
+    +calField('crCost','Biaya (Rp)','<input id="crCost" type="number" min="0" step="any">')
+    +calField('crRemarks','Catatan','<input id="crRemarks" type="text">')
+    +'</div><button class="btn" type="submit" id="crBtn">Simpan realisasi</button> <button class="btn secondary" type="button" id="crCancel">Batal</button></form>';
+  if(x.pic)$('crPic').value=x.pic;
+  $('crCancel').addEventListener('click',function(){$('calForm').innerHTML=''});
+  $('calRealF').addEventListener('submit',async function(ev){ev.preventDefault();
+    try{var j=await busy('calreal',$('crBtn'),'Menyimpan…',function(){return api('/api/calibration/'+id+'/realize','POST',{
+      realized_date:$('crDate').value,pic:$('crPic').value,result:$('crResult').value,
+      interval_months:+$('crInterval').value||0,certificate_no:$('crCert').value.trim(),
+      report_no:$('crReport').value.trim(),vendor:$('crVendor').value.trim(),
+      cost:$('crCost').value===''?null:+$('crCost').value,remarks:$('crRemarks').value.trim()})});
+      $('calForm').innerHTML='';await loadCalibration();
+      showMsg('calMsg','Realisasi '+x.code+' tersimpan.'+(j.next_due_date?' Jadwal berikutnya '+tgl(j.next_due_date)+'.':''),'ok');
+    }catch(e){showMsg('calMsg',humanErr(e),'err')}});
+  $('crDate').focus();
+}
+function calMoveForm(id){
+  var x=calFind(id);if(!x)return;
+  $('calForm').innerHTML='<form id="calMoveF" class="card" novalidate><h2>Geser jadwal '+esc(x.code)+'</h2><div class="grid2">'
+    +calField('cmDue','Jatuh tempo baru','<input id="cmDue" type="date" required value="'+esc(x.due_date||'')+'">')
+    +calField('cmReason','Alasan','<input id="cmReason" type="text" required placeholder="Alasan penggeseran">')
+    +'</div><button class="btn" type="submit" id="cmBtn">Simpan geser</button> <button class="btn secondary" type="button" id="cmCancel">Batal</button></form>';
+  $('cmCancel').addEventListener('click',function(){$('calForm').innerHTML=''});
+  $('calMoveF').addEventListener('submit',async function(ev){ev.preventDefault();
+    try{await busy('calmove',$('cmBtn'),'Menyimpan…',function(){return api('/api/calibration/'+id+'/move','POST',{due_date:$('cmDue').value,reason:$('cmReason').value.trim()})});
+      $('calForm').innerHTML='';await loadCalibration();showMsg('calMsg','Jadwal '+x.code+' digeser.','ok');
+    }catch(e){showMsg('calMsg',humanErr(e),'err')}});
+}
+function calSchedForm(){
+  $('calForm').innerHTML='<form id="calSchedF" class="card" novalidate><h2>Tambah jadwal</h2><div class="grid2">'
+    +calField('csCode','Kode alat','<input id="csCode" type="text" required>')+calField('csName','Nama alat','<input id="csName" type="text" required>')
+    +calField('csDue','Jatuh tempo','<input id="csDue" type="date" required>')+calField('csLoc','Lokasi','<input id="csLoc" type="text">')
+    +calField('csPic','PIC','<select id="csPic"><option>Internal</option><option>Eksternal</option><option>TERA</option></select>')
+    +calField('csInterval','Interval (bulan)','<input id="csInterval" type="number" min="0" max="120" placeholder="Contoh: 12">')
+    +'</div><button class="btn" type="submit" id="csBtn">Simpan jadwal</button> <button class="btn secondary" type="button" id="csCancel">Batal</button></form>';
+  $('csCancel').addEventListener('click',function(){$('calForm').innerHTML=''});
+  $('calSchedF').addEventListener('submit',async function(ev){ev.preventDefault();
+    try{await busy('calsched',$('csBtn'),'Menyimpan…',function(){return api('/api/calibration/schedule','POST',{
+      code:$('csCode').value.trim(),name:$('csName').value.trim(),due_date:$('csDue').value,location:$('csLoc').value.trim(),
+      pic:$('csPic').value,interval_months:+$('csInterval').value||0})});
+      $('calForm').innerHTML='';await loadCalibration();showMsg('calMsg','Jadwal tersimpan.','ok');
+    }catch(e){showMsg('calMsg',humanErr(e),'err')}});
+}
+function calToolForm(id){
+  var x=id?((DATA.cal&&DATA.cal.tools)||[]).filter(function(t){return t.id===id})[0]:null;
+  x=x||{};
+  $('calForm').innerHTML='<form id="calToolF" class="card" novalidate><h2>'+(id?'Ubah alat':'Tambah alat')+'</h2><div class="grid2">'
+    +calField('ctCode','Kode','<input id="ctCode" type="text" required value="'+esc(x.code||'')+'">')
+    +calField('ctName','Nama','<input id="ctName" type="text" required value="'+esc(x.name||'')+'">')
+    +calField('ctLoc','Lokasi','<input id="ctLoc" type="text" value="'+esc(x.location||'')+'">')
+    +calField('ctSerial','Nomor seri','<input id="ctSerial" type="text" value="'+esc(x.serial||'')+'">')
+    +calField('ctBrand','Merek','<input id="ctBrand" type="text" value="'+esc(x.brand||'')+'">')
+    +calField('ctStatus','Status','<select id="ctStatus"><option>Active</option><option>Inactive</option><option>Rusak</option><option>Hilang</option><option>Mutasi</option><option>Not Calib</option><option>Baru</option></select>')
+    +calField('ctPic','PIC','<select id="ctPic"><option>Internal</option><option>Eksternal</option><option>TERA</option></select>')
+    +calField('ctInterval','Interval (bulan)','<input id="ctInterval" type="number" min="0" max="120" value="'+(x.interval_months||'')+'">')
+    +'</div><button class="btn" type="submit" id="ctBtn">Simpan alat</button> <button class="btn secondary" type="button" id="ctCancel">Batal</button></form>';
+  if(x.status)$('ctStatus').value=x.status;if(x.pic)$('ctPic').value=x.pic;
+  $('ctCancel').addEventListener('click',function(){$('calForm').innerHTML=''});
+  $('calToolF').addEventListener('submit',async function(ev){ev.preventDefault();
+    try{await busy('caltool',$('ctBtn'),'Menyimpan…',function(){return api('/api/calibration/tools','POST',{
+      code:$('ctCode').value.trim(),name:$('ctName').value.trim(),location:$('ctLoc').value.trim(),serial:$('ctSerial').value.trim(),
+      brand:$('ctBrand').value.trim(),status:$('ctStatus').value,pic:$('ctPic').value,interval_months:+$('ctInterval').value||0})});
+      $('calForm').innerHTML='';await loadCalibration();showMsg('calMsg','Alat tersimpan.','ok');
+    }catch(e){showMsg('calMsg',humanErr(e),'err')}});
 }
 $('calReload').addEventListener('click',loadCalibration);
+if($('calSearch'))$('calSearch').addEventListener('input',renderCalibration);
+if($('calPicFilter'))$('calPicFilter').addEventListener('change',renderCalibration);
+if($('calAddSched'))$('calAddSched').addEventListener('click',calSchedForm);
+if($('calAddTool'))$('calAddTool').addEventListener('click',function(){calToolForm(0)});
+if($('calExport'))$('calExport').addEventListener('click',function(){window.location='/api/calibration/export.csv'});
 /* --- Pengaturan: /api/config, angka awal, Faktor 2 gas, tarif. --- */
 function fmtInput(v){return v==null||v===''?'':String(v).replace('.',',')}
 function initialStateText(){
@@ -6277,12 +7276,12 @@ function validDateStr(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
 function auditLabel(a){
   var map={ganti_kata_sandi:'Kata sandi diganti',buat_user:'Pengguna dibuat',buat_reading:'Pembacaan utility dicatat',
     koreksi_reading:'Pembacaan utility dikoreksi',buat_poc:'POC dicatat',koreksi_poc:'POC dikoreksi',
-    buat_issue:'Permintaan pemakaian dibuat',setujui_good_issue:'Pemakaian disetujui',
-    setujui_good_issue_khusus:'Pemakaian disetujui khusus (stok tidak cukup)',tolak_good_issue:'Pemakaian ditolak',
+    buat_issue:'Pengambilan & pemakaian dibuat',setujui_good_issue:'Pengambilan & pemakaian disetujui',
+    setujui_good_issue_khusus:'Pengambilan & pemakaian disetujui khusus (stok tidak cukup)',tolak_good_issue:'Pengambilan & pemakaian ditolak',
     stock_in:'Barang masuk dicatat',penyesuaian_stok:'Stok disesuaikan (opname)',
     penetapan_stok_awal:'Stok awal/harga satuan ditetapkan',
     import_utility:'Impor Utility',import_poc:'Impor POC',import_materials:'Impor Material',
-    'import_utility-usage':'Impor Pemakaian Solar dan Riwayat Gas Lama',import_issues:'Impor Riwayat Pemakaian',
+    'import_utility-usage':'Impor Pemakaian Solar dan Riwayat Gas Lama',import_issues:'Impor Riwayat Pengambilan & Pemakaian',
     import_tools:'Impor Alat Kalibrasi',import_calibration:'Impor Jadwal Kalibrasi',
     set_initial_meter:'Angka awal meter diatur',atur_faktor2_gas:'Faktor 2 gas diatur',backfill_meter_gas:'Meter awal-akhir gas dilengkapi',atur_anggaran_sparepart:'Anggaran sparepart diatur',
     atur_tarif_meter:'Tarif meter diatur',restore_backup:'Data dipulihkan dari backup'};
@@ -6297,7 +7296,7 @@ function auditEntity(e){
   if(m[1]==='meter'){var mm=DATA.meters.filter(function(x){return String(x.id)===m[2]})[0];return mm?meterLabel(mm.id,mm.name):'Meter '+m[2]}
   if(m[1]==='material'){var mat=DATA.materials.filter(function(x){return String(x.id)===m[2]||x.code===m[2]})[0];
     return mat?('Material '+mat.code+' — '+mat.name):'Material '+m[2]}
-  var kind={user:'Pengguna',reading:'Pembacaan',poc:'POC',issue:'Permintaan pemakaian'}[m[1]];
+  var kind={user:'Pengguna',reading:'Pembacaan',poc:'POC',issue:'Pengambilan & pemakaian'}[m[1]];
   if(m[1]==='user'){var u=(DATA.users||[]).filter(function(x){return x.username===m[2]})[0];return kind+' '+(u?(u.name||m[2]):m[2])}
   return kind+' nomor '+m[2];
 }
@@ -6357,7 +7356,7 @@ var IMP_TEMPLATES={
   tools:'code;name;location;parameter;brand;range;resolution;active\r\nAUP-14001;Timbangan Digital;Produksi;Berat;;60Kg;0,01;aktif\r\n',
   calibration:'period;code;name;location;status\r\n2026-12;AUP-14049;Timer OHP WB;Produksi;Terjadwal\r\n'};
 var IMP_HEADERS={utility:['date','value'],poc:['date','pcs'],materials:['code','name','unit'], 'utility-usage':['date','usage'],issues:['date','code','qty'],tools:['code','name'],calibration:['period','code','name']};
-var IMP_LABEL={utility:'Utility',poc:'POC',materials:'Material','utility-usage':'Pemakaian Solar dan Riwayat Gas Lama',issues:'Riwayat pemakaian',tools:'Alat kalibrasi',calibration:'Jadwal kalibrasi'};
+var IMP_LABEL={utility:'Utility',poc:'POC',materials:'Material','utility-usage':'Pemakaian Solar dan Riwayat Gas Lama',issues:'Riwayat pengambilan & pemakaian',tools:'Alat kalibrasi',calibration:'Jadwal kalibrasi'};
 $('tplBtn').addEventListener('click',function(){
   var kind=$('impKind').value;
   downloadBlob(new Blob(['\ufeff'+IMP_TEMPLATES[kind]],{type:'text/csv;charset=utf-8'}),'template-impor-'+kind+'.csv');
@@ -6449,6 +7448,20 @@ $('importForm').addEventListener('submit',async function(ev){ev.preventDefault()
 if($('lapExpXlsx'))$('lapExpXlsx').addEventListener('click',function(){lapExport('xlsx',this)});
 if($('lapExpPdf'))$('lapExpPdf').addEventListener('click',function(){lapExport('pdf',this)});
 if($('lapPrint'))$('lapPrint').addEventListener('click',function(){setPrintMeta();window.print()});
+if($('lapExpEG001'))$('lapExpEG001').addEventListener('click',async function(){
+  var btn=this;hideMsg('lapMsg');
+  try{await busy('lapeg001',btn,'Menyiapkan…',async function(){
+    var r=await fetch('/api/export/eg001?month='+encodeURIComponent(LAP.bulan),
+      {headers:{'Authorization':'Bearer '+T}});
+    if(r.status===401)sessionExpired();
+    if(!r.ok){var j=null;try{j=await r.json()}catch(e){}
+      throw new Error((j&&j.error)||('Export Form EG-001 gagal ('+r.status+')'))}
+    var blob=await r.blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='FORM_EG-001_'+LAP.bulan+'.xlsx';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    showMsg('lapMsg','Form EG-001 '+periodeLabel(LAP.bulan)+' terunduh. Isinya transaksi disetujui bulan itu, format persis template EG-001.','ok');
+  })}catch(e){showMsg('lapMsg',humanErr(e),'err')}});
 window.addEventListener('beforeprint',setPrintMeta);
 Array.prototype.forEach.call(document.querySelectorAll('#lapKel button'),function(b){
   b.addEventListener('click',function(){LAP.kel=b.getAttribute('data-kel');LAP.per=LAP_PER[LAP.kel][0][0];LAP.sortK='';renderRoleHome()})});
@@ -6533,7 +7546,7 @@ $('bellBtn').addEventListener('click',function(){
   inp.addEventListener('input',function(){
     var q=inp.value.trim(),out=$('searchOut');
     if(normCari(q).length<2){out.innerHTML='<p class="empty">Ketik minimal 2 huruf. Contoh: kode material atau nama modul.</p>';return}
-    var alias={'good issue':'Pemakaian','thermometer':'Termometer','import':'Impor data'};
+    var alias={'good issue':'Pengambilan & Pemakaian','thermometer':'Termometer','import':'Impor data'};
     var qAlias=alias[q.toLowerCase()]||'';
     var mods=[];
     MODULE_GROUPS.forEach(function(g){g[1].forEach(function(m){
@@ -6588,6 +7601,108 @@ if(window.matchMedia){
   var mq=window.matchMedia('(prefers-color-scheme: dark)');
   if(mq.addEventListener)mq.addEventListener('change',function(){if(themePref()==='auto')applyTheme()});
 }
+
+/* Notifikasi Web Push: aktif/nonaktif per perangkat, status izin,
+   tombol uji ke akun sendiri. iOS hanya bisa dari ikon Layar Utama. */
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function pushIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function pushStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function urlB64ToU8(s){
+  var pad='='.repeat((4-s.length%4)%4),b64=(s+pad).replace(/-/g,'+').replace(/_/g,'/');
+  var raw=atob(b64),out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function pushRegistration(){
+  if(!('serviceWorker' in navigator))return null;
+  try{return await navigator.serviceWorker.ready}catch(e){return null}
+}
+async function pushSubscription(){
+  var reg=await pushRegistration();if(!reg||!reg.pushManager)return null;
+  try{return await reg.pushManager.getSubscription()}catch(e){return null}
+}
+async function refreshPushUI(){
+  var sub=pushSupported()?await pushSubscription():null;
+  var perm=('Notification' in window)?Notification.permission:'unsupported';
+  var txt;
+  if(!pushSupported()){
+    txt=pushIOS()&&!pushStandalone()
+      ?'Belum bisa diaktifkan dari browser ini. Di iPhone/iPad: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.'
+      :'Browser ini tidak mendukung notifikasi push.';
+  }else if(perm==='denied'){
+    txt='Izin notifikasi ditolak di browser ini. Ubah izin notifikasi ESS di pengaturan browser/situs, lalu muat ulang.';
+  }else if(sub&&perm==='granted'){
+    txt='Aktif di perangkat ini untuk akun '+(ME?(ME.name||ME.username):'')+'. Izin: diizinkan.';
+  }else{
+    txt='Belum aktif di perangkat ini. Izin: '+(perm==='granted'?'diizinkan':'belum diminta')+'.';
+  }
+  ['P','S'].forEach(function(sfx){
+    var st=$('pushStatus'+sfx);if(st)st.textContent=txt;
+    var en=$('pushEnable'+sfx),dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
+    if(en)en.hidden=!!sub||!pushSupported()||perm==='denied';
+    if(dis)dis.hidden=!sub;
+    if(te)te.disabled=!sub;
+  });
+}
+async function enablePush(msgId){
+  hideMsg(msgId);
+  if(!pushSupported()){
+    showMsg(msgId,pushIOS()?'Di iPhone/iPad, tambahkan ESS ke Layar Utama dulu (Bagikan, lalu Tambahkan ke Layar Utama), buka dari ikon itu, baru aktifkan notifikasi.':'Browser ini tidak mendukung notifikasi push.','warn');
+    return;
+  }
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm!=='granted'){showMsg(msgId,'Izin notifikasi tidak diberikan. Aktifkan izin notifikasi ESS di pengaturan browser.','warn');refreshPushUI();return}
+    var reg=await pushRegistration();
+    if(!reg)throw new Error('Service worker belum siap, muat ulang ESS lalu coba lagi.');
+    var key=await api('/api/push/key');
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+        applicationServerKey:urlB64ToU8(key.public_key)});
+    }
+    await api('/api/push/subscribe','POST',sub.toJSON());
+    showMsg(msgId,'Notifikasi aktif di perangkat ini. Ketuk Uji notifikasi untuk memastikan.','ok');
+  }catch(e){showMsg(msgId,humanErr(e),'err')}
+  refreshPushUI();
+}
+async function disablePush(msgId){
+  hideMsg(msgId);
+  try{
+    var sub=await pushSubscription();
+    if(sub){
+      try{await api('/api/push/unsubscribe','POST',{endpoint:sub.endpoint})}catch(e){}
+      await sub.unsubscribe();
+    }
+    showMsg(msgId,'Notifikasi nonaktif di perangkat ini. Akun lain/perangkat lain tidak berubah.','ok');
+  }catch(e){showMsg(msgId,humanErr(e),'err')}
+  refreshPushUI();
+}
+async function testPush(msgId){
+  hideMsg(msgId);
+  try{
+    var r=await api('/api/push/test','POST',{});
+    if(r.sent>0)showMsg(msgId,'Notifikasi uji terkirim ke '+r.sent+' perangkat akun ini.','ok');
+    else showMsg(msgId,'Notifikasi uji belum terkirim ('+r.failed+' gagal, '+r.pruned+' perangkat kedaluwarsa dibersihkan). Aktifkan ulang notifikasi.','warn');
+  }catch(e){showMsg(msgId,humanErr(e),'err')}
+  refreshPushUI();
+}
+function bindPushUI(sfx){
+  var en=$('pushEnable'+sfx),dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
+  if(en&&!en._pushBound){en._pushBound=1;en.addEventListener('click',function(){enablePush('pushMsg'+sfx)})}
+  if(dis&&!dis._pushBound){dis._pushBound=1;dis.addEventListener('click',function(){disablePush('pushMsg'+sfx)})}
+  if(te&&!te._pushBound){te._pushBound=1;te.addEventListener('click',function(){testPush('pushMsg'+sfx)})}
+}
+bindPushUI('S');
+/* Perangkat bersama: langganan existing diikat ulang ke akun yang login. */
+async function syncPushSubscription(){
+  try{
+    if(!pushSupported()||Notification.permission!=='granted')return;
+    var sub=await pushSubscription();
+    if(sub)await api('/api/push/subscribe','POST',sub.toJSON());
+  }catch(e){}
+}
 function openProfile(trigger){
   var nm=ME?(ME.name||ME.username||''):'';
   if(!openPop('<h2>'+esc(nm)+'</h2><p class="sub">'+esc(roleName(ME?ME.role:''))+', Plant Banjarmasin</p>'
@@ -6596,12 +7711,20 @@ function openProfile(trigger){
     +'<button type="button" data-theme-pref="dark">Gelap</button>'
     +'<button type="button" data-theme-pref="auto">Otomatis</button></div>'
     +'<p class="hint">Otomatis mengikuti perangkat.</p></div>'
+    +'<div class="field mt12"><label>Notifikasi push</label>'
+    +'<p class="hint" id="pushStatusP">Memeriksa dukungan notifikasi…</p>'
+    +'<p class="hint">Di iPhone/iPad: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi di sini.</p>'
+    +'<div class="btnrow mt12"><button class="btn small" type="button" id="pushEnableP">Aktifkan notifikasi</button>'
+    +'<button class="btn secondary small" type="button" id="pushDisableP" hidden>Nonaktifkan</button>'
+    +'<button class="btn secondary small" type="button" id="pushTestP">Uji notifikasi</button></div>'
+    +'<div class="msg" id="pushMsgP" role="status" aria-live="polite"></div></div>'
     +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
     +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
     ,'profile',trigger||$('navProfile')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
+  bindPushUI('P');refreshPushUI();
   $('popChangePw').addEventListener('click',function(){closePop();changePasswordDialog()});
   $('popLogout').addEventListener('click',function(){
     closePop();var b=document.querySelector('[data-logout]');if(b)b.click()})}
@@ -6695,6 +7818,75 @@ function stockChipHtml(m){
   if(av===0)return '<i class="bad">Stok habis — tersedia 0 '+u+'</i>';
   if(av<=5)return '<i class="warn">Stok menipis — tersedia '+num(av)+' '+u+'</i>';
   return '<i>Tersedia '+num(av)+' '+u+'</i>';
+}
+
+/* Master Line & Mesin dari server (satu sumber): line select persis
+   WB/SB/Utility/Building/No Line, mesin searchable dropdown. */
+function lineLabel(v){
+  var t=String(v||'').trim(),lines=(DATA.master&&DATA.master.lines)||[];
+  for(var i=0;i<lines.length;i++){
+    if(t.toLowerCase()===lines[i].toLowerCase()||t.toLowerCase()===('line '+lines[i]).toLowerCase())return lines[i];
+  }
+  return t;
+}
+function populateLineSelects(){
+  ['issueLine','reqLine'].forEach(function(id){
+    var sel=$(id);if(!sel)return;
+    var cur=sel.value;
+    sel.innerHTML='<option value="">Pilih line</option>'+((DATA.master&&DATA.master.lines)||[])
+      .map(function(l){return '<option value="'+esc(l)+'">'+esc(l)+'</option>'}).join('');
+    if(cur)sel.value=cur;
+  });
+}
+function makeMachineCombo(inputId,listId){
+  var inp=$(inputId),list=$(listId);if(!inp||!list)return;
+  var selIdx=-1,current=[];
+  inp.setAttribute('role','combobox');inp.setAttribute('aria-expanded','false');
+  inp.setAttribute('aria-controls',listId);inp.setAttribute('aria-autocomplete','list');
+  list.setAttribute('role','listbox');
+  function close(){list.hidden=true;selIdx=-1;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant')}
+  function render(){
+    var machines=(DATA.master&&DATA.master.machines)||[];
+    if(!machines.length){
+      list.innerHTML='<div class="combo-empty">Daftar mesin belum termuat. Periksa koneksi, lalu muat ulang.</div>';
+      list.hidden=false;inp.setAttribute('aria-expanded','true');return;
+    }
+    var q=inp.value.trim();
+    var all=q?machines.filter(function(m){return cocokCari(m,q)}):machines.slice();
+    current=all.slice(0,12);
+    if(!current.length){
+      list.innerHTML='<div class="combo-empty"><b>Tidak ada mesin untuk \''+esc(q.slice(0,40))+'\'</b>'
+        +'<br>Mesin wajib dipilih dari daftar, tidak bisa diketik bebas.</div>';
+      list.hidden=false;inp.setAttribute('aria-expanded','true');return;
+    }
+    list.innerHTML=current.map(function(m,i){
+      return '<button type="button" id="'+listId+'-opt'+i+'" class="combo-item'+(i===selIdx?' sel':'')+'" data-machine="'+esc(m)+'" role="option" aria-selected="'+(i===selIdx)+'"><b>'+esc(m)+'</b></button>'}).join('')
+      +(all.length>12?'<div class="combo-empty">+'+(all.length-12)+' mesin lain, persempit kata kunci.</div>':'');
+    list.hidden=false;inp.setAttribute('aria-expanded','true');
+    if(selIdx>=0)inp.setAttribute('aria-activedescendant',listId+'-opt'+selIdx);
+    else inp.removeAttribute('aria-activedescendant');
+    Array.prototype.forEach.call(list.querySelectorAll('[data-machine]'),function(b){
+      b.addEventListener('click',function(){inp.value=b.getAttribute('data-machine');close();inp.focus()})});
+  }
+  inp.addEventListener('input',function(){selIdx=-1;render()});
+  inp.addEventListener('focus',render);
+  inp.addEventListener('keydown',function(e){
+    if(list.hidden)return;
+    if(e.key==='ArrowDown'){e.preventDefault();selIdx=Math.min(current.length-1,selIdx+1);render()}
+    else if(e.key==='ArrowUp'){e.preventDefault();selIdx=Math.max(0,selIdx-1);render()}
+    else if(e.key==='Enter'&&selIdx>=0&&current[selIdx]){e.preventDefault();inp.value=current[selIdx];close()}
+    else if(e.key==='Escape')close();
+  });
+  document.addEventListener('click',function(e){if(!list.contains(e.target)&&e.target!==inp)close()});
+}
+makeMachineCombo('issueMachine','issueMachineList');
+makeMachineCombo('reqMachine','reqMachineList');
+function validLineMachineClient(line,machine,machineRequired){
+  var lines=(DATA.master&&DATA.master.lines)||[],machines=(DATA.master&&DATA.master.machines)||[];
+  if(lines.indexOf(line)<0)return 'Line wajib dipilih dari daftar: WB, SB, Utility, Building, atau No Line.';
+  if(!machine)return machineRequired?'Mesin wajib dipilih dari daftar mesin.':'';
+  if(machines.indexOf(machine)<0)return 'Mesin wajib dipilih dari daftar mesin, tidak bisa diketik bebas.';
+  return '';
 }
 function makeCombo(inputId,listId,onPick){
   var inp=$(inputId),list=$(listId);if(!inp||!list)return;
@@ -6956,7 +8148,7 @@ async function renderFreq(){
       +'<div class="meta">'+esc(x.code||'')+' · '+x.count+' kali'
       +(x.last?' · terakhir '+tgl(x.last):'')+'</div></div>'
       +'<div class="rowside"><div class="amt">'+num(x.qty)+' '+esc(unitLabel(x.unit||''))+'</div></div></div>'}).join('')
-    :'<p class="empty">Belum ada pemakaian disetujui '+rentang+'.</p>';
+    :'<p class="empty">Belum ada pengambilan & pemakaian disetujui '+rentang+'.</p>';
 }
 var monTab='ringkasan';
 function setMonTab(tab,push){
@@ -8015,7 +9207,7 @@ func importHandler(kind string) http.HandlerFunc {
 				approver := cell(row, h, "approved_by", "approver", "disetujui_oleh", "penyetuju")
 				if approver == "" || strings.EqualFold(approver, "ORS (impor)") {
 					addFull(rn, "gagal", "TANPA_PERSETUJUAN_TERCATAT",
-						code+" "+name+" "+date+": riwayat pemakaian tanpa persetujuan tercatat ditolak; isi kolom approved_by dengan penyetuju sebenarnya", nil, nil)
+						code+" "+name+" "+date+": riwayat pengambilan & pemakaian tanpa persetujuan tercatat ditolak; isi kolom approved_by dengan penyetuju sebenarnya", nil, nil)
 					continue
 				}
 				var mat *Material
@@ -8036,7 +9228,7 @@ func importHandler(kind string) http.HandlerFunc {
 					}
 				}
 				if dup {
-					add(rn, "dilewati", "duplikat: riwayat pemakaian "+code+" "+date+" sudah tercatat, baris dilewati")
+					add(rn, "dilewati", "duplikat: riwayat pengambilan & pemakaian "+code+" "+date+" sudah tercatat, baris dilewati")
 					continue
 				}
 				requester := cell(row, h, "requested_by", "peminta")
@@ -8300,7 +9492,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 				sp += is.Amount
 			}
 		}
-		rows = append(rows, []string{"Pemakaian disetujui", "", "", "", "", fmtRp(sp), "", "", "", "", "", ""})
+		rows = append(rows, []string{"Pengambilan & pemakaian disetujui", "", "", "", "", fmtRp(sp), "", "", "", "", "", ""})
 		summary["total_utility_cost"] = round(total)
 		summary["meters"] = perMeter
 		summary["poc"] = poc
@@ -8742,7 +9934,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 		rows = append(rows, []string{"", t["date"].(string), costTxt, pocTxt, ratioTxt})
 	}
 	budget := budgetView(key, sp, pendAmtMonth)
-	budgetTxt := "Anggaran bulanan belum diatur; angka di atas adalah total pemakaian disetujui."
+	budgetTxt := "Anggaran bulanan belum diatur; angka di atas adalah total pengambilan & pemakaian disetujui."
 	if budget["monthly_budget"] != nil {
 		if budget["status"] == "melebihi" {
 			budgetTxt = fmt.Sprintf("Melewati anggaran sebesar %s dari %s.",
@@ -8754,7 +9946,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 		}
 	}
 	rows = append(rows, []string{},
-		[]string{"Sparepart — pemakaian disetujui " + monthLabelID(key), fmtRp(sp), fmt.Sprintf("%d pemakaian", spCount)},
+		[]string{"Sparepart — pengambilan & pemakaian disetujui " + monthLabelID(key), fmtRp(sp), fmt.Sprintf("%d transaksi", spCount)},
 		[]string{"Anggaran", budgetTxt})
 	for _, t := range topSp {
 		rows = append(rows, []string{fmt.Sprintf("%d. %s", t["rank"].(int), t["name"].(string)),
@@ -8764,7 +9956,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 	rows = append(rows,
 		[]string{"Nilai stok", fmtRp(stockValue),
 			fmt.Sprintf("dari %d dari %d material aktif berharga valid; %d material harganya belum ditetapkan", included, active, belumHarga)},
-		[]string{"Pemakaian belum bernilai", fmt.Sprintf("%d pemakaian belum bernilai dan tidak masuk total di atas", spUnknown)})
+		[]string{"Pengambilan & pemakaian belum bernilai", fmt.Sprintf("%d transaksi belum bernilai dan tidak masuk total di atas", spUnknown)})
 
 	summary["month"] = key
 	summary["month_label"] = monthLabelID(key)
@@ -8934,6 +10126,455 @@ func pdfBytes(title string, rows [][]string) []byte {
 	return buf.Bytes()
 }
 
+// ---- v1.17.0 Export Form EG-001 (ISO) ----
+// Struktur persis template owner FORM_EG-001_5_srrp.xlsx: satu sheet
+// EG-001-1, kop PT + Nomor EG-001/Revisi 01/Tanggal Berlaku 1 Maret 2022,
+// judul Form Permintaan & Penggunaan Spare Part, Tanggal + Plant
+// Banjarmasin, blok Permintaan (C-I) dan Penggunaan (J-P) berdampingan,
+// Keterangan (Q), 13 baris data (11-23), note retur, tanda tangan
+// Dibuat Oleh / Diperiksa-Disetujui Oleh, landscape A4 skala 67%.
+// Dihasilkan ulang stdlib (zip+xml) TANPA external link/defined name
+// rusak/absPath dari berkas asal. Isi: transaksi APPROVED bulan terpilih
+// (yang benar-benar keluar & dipakai); >13 baris = sheet EG-001-2 dst.
+type egCell struct {
+	val   string
+	num   *float64
+	font  int    // 1=10, 2=10 bold, 3=14 bold, 4=10 italic
+	align int    // 0 kiri, 1 tengah wrap, 2 kiri wrap, 3 kanan
+	edges [4]int // kiri,kanan,atas,bawah: 0 none,1 thin,2 medium
+}
+
+func eg001SheetXML(cells map[string]egCell, styleIdx map[string]int, styles *[]string) string {
+	colLetter := func(n int) string {
+		s := ""
+		for n > 0 {
+			n--
+			s = string(rune('A'+n%26)) + s
+			n /= 26
+		}
+		return s
+	}
+	styleFor := func(c egCell) int {
+		key := fmt.Sprintf("%d|%d|%v", c.font, c.align, c.edges)
+		if idx, ok := styleIdx[key]; ok {
+			return idx
+		}
+		borderStyle := func(v int) string {
+			switch v {
+			case 1:
+				return `<left style="thin"><color auto="1"/></left>`
+			case 2:
+				return `<left style="medium"><color auto="1"/></left>`
+			}
+			return `<left/>`
+		}
+		_ = borderStyle
+		idx := len(*styles) + 1 // indeks 0 = gaya Normal bawaan
+		styleIdx[key] = idx
+		*styles = append(*styles, key)
+		return idx
+	}
+	widths := []float64{4.3046875, 3.765625, 15.73828125, 11.296875, 36.72265625,
+		4.3046875, 4.16796875, 13.85546875, 14.390625, 15.73828125, 4.83984375,
+		36.72265625, 4.3046875, 4.16796875, 7.53125, 10.89453125, 15.73828125, 3.765625}
+	heights := map[int]float64{1: 15, 6: 18.75, 8: 15, 10: 26.25, 31: 15}
+	for row := 11; row <= 23; row++ {
+		heights[row] = 22.5 // keterangan digital 2 baris tidak terpotong
+	}
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+		`<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+		`<dimension ref="B1:R31"/>` +
+		`<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>` +
+		`<sheetFormatPr defaultColWidth="23.13671875" defaultRowHeight="14.25"/><cols>`)
+	for i, wd := range widths {
+		fmt.Fprintf(&b, `<col min="%d" max="%d" width="%v" customWidth="1"/>`, i+1, i+1, wd)
+	}
+	b.WriteString(`</cols><sheetData>`)
+	// Kumpulkan sel per baris agar urutan XML sah.
+	byRow := map[int][]string{}
+	for ref := range cells {
+		row := 0
+		for _, ch := range ref {
+			if ch >= '0' && ch <= '9' {
+				row = row*10 + int(ch-'0')
+			}
+		}
+		byRow[row] = append(byRow[row], ref)
+	}
+	for row := 1; row <= 31; row++ {
+		ht := ""
+		if h, ok := heights[row]; ok {
+			ht = fmt.Sprintf(` ht="%v" customHeight="1"`, h)
+		}
+		fmt.Fprintf(&b, `<row r="%d"%s>`, row, ht)
+		refs := byRow[row]
+		sort.Slice(refs, func(i, j int) bool {
+			ci, cj := 0, 0
+			for _, ch := range refs[i] {
+				if ch >= 'A' && ch <= 'Z' {
+					ci = ci*26 + int(ch-'A'+1)
+				}
+			}
+			for _, ch := range refs[j] {
+				if ch >= 'A' && ch <= 'Z' {
+					cj = cj*26 + int(ch-'A'+1)
+				}
+			}
+			return ci < cj
+		})
+		for _, ref := range refs {
+			c := cells[ref]
+			si := styleFor(c)
+			if c.num != nil {
+				fmt.Fprintf(&b, `<c r="%s" s="%d"><v>%v</v></c>`, ref, si, *c.num)
+			} else if c.val != "" {
+				fmt.Fprintf(&b, `<c r="%s" s="%d" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>`,
+					ref, si, xmlEsc(c.val))
+			} else {
+				fmt.Fprintf(&b, `<c r="%s" s="%d"/>`, ref, si)
+			}
+		}
+		b.WriteString(`</row>`)
+	}
+	b.WriteString(`</sheetData>` +
+		`<mergeCells count="12">` +
+		`<mergeCell ref="O3:P3"/><mergeCell ref="O4:P4"/><mergeCell ref="O5:P5"/>` +
+		`<mergeCell ref="C6:Q6"/><mergeCell ref="C9:I9"/><mergeCell ref="J9:P9"/>` +
+		`<mergeCell ref="Q9:Q10"/><mergeCell ref="C26:D26"/><mergeCell ref="H26:J26"/>` +
+		`<mergeCell ref="M26:P26"/><mergeCell ref="H30:J30"/><mergeCell ref="M30:P30"/>` +
+		`</mergeCells>` +
+		`<pageMargins left="0.25" right="0.25" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>` +
+		`<pageSetup paperSize="9" orientation="landscape" scale="67"/>` +
+		`</worksheet>`)
+	_ = colLetter
+	return b.String()
+}
+
+func eg001Cells(periodLabel string, rows []egRow) map[string]egCell {
+	cells := map[string]egCell{}
+	set := func(ref, val string, font, align int, edges [4]int) {
+		cells[ref] = egCell{val: val, font: font, align: align, edges: edges}
+	}
+	none := [4]int{}
+	// Bingkai luar medium B1:R31.
+	for col := 2; col <= 18; col++ {
+		letter := string(rune('A' + col - 1))
+		e := none
+		e[2] = 2
+		if col == 2 {
+			e[0] = 2
+		}
+		if col == 18 {
+			e[1] = 2
+		}
+		cells[letter+"1"] = egCell{font: 1, edges: e}
+		e2 := none
+		e2[3] = 2
+		if col == 2 {
+			e2[0] = 2
+		}
+		if col == 18 {
+			e2[1] = 2
+		}
+		cells[letter+"31"] = egCell{font: 1, edges: e2}
+	}
+	for row := 2; row <= 30; row++ {
+		cells[fmt.Sprintf("B%d", row)] = egCell{font: 1, edges: [4]int{2, 0, 0, 0}}
+		cells[fmt.Sprintf("R%d", row)] = egCell{font: 1, edges: [4]int{0, 2, 0, 0}}
+	}
+	set("C2", "PT. Nippon Indosari Corpindo,Tbk", 2, 0, none)
+	set("O3", "Nomor", 1, 0, none)
+	set("Q3", ": EG-001", 1, 0, none)
+	set("O4", "Revisi", 1, 0, none)
+	set("Q4", ": 01", 1, 0, none)
+	set("O5", "Tanggal Berlaku", 1, 0, none)
+	set("Q5", ": 1 Maret 2022", 1, 0, none)
+	set("C6", "Form Permintaan &  Penggunaan Spare Part", 3, 1, none)
+	set("C7", "Tanggal               :", 1, 0, none)
+	set("D7", periodLabel, 1, 0, none)
+	set("C8", "Plant                     :", 1, 0, none)
+	set("D8", "Banjarmasin", 1, 0, none)
+	// Blok tabel C9:Q23, grid thin, tepi luar medium.
+	tableCell := func(col, row int, val string, font, align int, num *float64) {
+		letter := string(rune('A' + col - 1))
+		e := [4]int{1, 1, 1, 1}
+		if col == 3 {
+			e[0] = 2
+		}
+		if col == 17 {
+			e[1] = 2
+		}
+		if row == 9 {
+			e[2] = 2
+		}
+		if row == 23 {
+			e[3] = 2
+		}
+		cells[fmt.Sprintf("%s%d", letter, row)] = egCell{val: val, num: num, font: font, align: align, edges: e}
+	}
+	for col := 3; col <= 17; col++ {
+		tableCell(col, 9, "", 2, 1, nil)
+		tableCell(col, 10, "", 2, 1, nil)
+		for row := 11; row <= 23; row++ {
+			tableCell(col, row, "", 1, 2, nil)
+		}
+	}
+	setTable := func(ref, val string) {
+		c := cells[ref]
+		c.val = val
+		cells[ref] = c
+	}
+	setTable("C9", "Permintaan Spare Part")
+	setTable("J9", "Penggunaan Spare Part")
+	setTable("Q9", "Keterangan")
+	headers := map[string]string{
+		"C10": "Mesin", "D10": "Line", "E10": "Nama Spare Part", "F10": "Qty",
+		"G10": "Sat", "H10": "Paraf Pemberi (Spare Part)",
+		"I10": "Paraf Penerima (Engineering)", "J10": "Mesin", "K10": "Line",
+		"L10": "Nama Spare Part", "M10": "Qty", "N10": "Sat",
+		"O10": "Waktu (Jam)", "P10": "Paraf User (Produksi)",
+	}
+	for ref, val := range headers {
+		setTable(ref, val)
+	}
+	for i, r := range rows {
+		if i >= 13 {
+			break
+		}
+		row := 11 + i
+		qty := r.Qty
+		put := func(col int, val string, align int, num *float64) {
+			letter := string(rune('A' + col - 1))
+			ref := fmt.Sprintf("%s%d", letter, row)
+			c := cells[ref]
+			c.val, c.align, c.num = val, align, num
+			cells[ref] = c
+		}
+		put(3, r.Machine, 2, nil)
+		put(4, lineLabelGo(r.Line), 1, nil)
+		put(5, r.Material, 2, nil)
+		put(6, "", 1, &qty)
+		put(7, r.Unit, 1, nil)
+		put(8, r.Giver, 2, nil)
+		put(9, r.Receiver, 2, nil)
+		put(10, r.Machine, 2, nil)
+		put(11, lineLabelGo(r.Line), 1, nil)
+		put(12, r.Material, 2, nil)
+		put(13, "", 1, &qty)
+		put(14, r.Unit, 1, nil)
+		put(15, r.Time, 1, nil)
+		put(16, r.Receiver, 2, nil)
+		put(17, r.Note, 2, nil)
+	}
+	set("C24", "Note : Apabila ada sisa/selisih lebih jumlah spare part, maka WAJIB di retur/kembalikan ke gudang Spare part", 4, 0, none)
+	set("C26", "Dibuat Oleh", 1, 1, none)
+	set("M26", "Diperiksa/Disetujui Oleh", 1, 1, none)
+	set("C30", "(Operator/SL Engineering)", 1, 0, none)
+	set("M30", "(Section Head/Head Engineering)", 1, 0, none)
+	return cells
+}
+
+type egRow struct {
+	Machine, Line, Material, Unit, Giver, Receiver, Time, Note string
+	Qty                                                        float64
+}
+
+func eg001Workbook(periodLabel string, rows []egRow) []byte {
+	pages := (len(rows) + 12) / 13
+	if pages == 0 {
+		pages = 1
+	}
+	styleIdx := map[string]int{}
+	styleKeys := []string{}
+	sheets := []string{}
+	for pg := 0; pg < pages; pg++ {
+		start, end := pg*13, pg*13+13
+		if end > len(rows) {
+			end = len(rows)
+		}
+		sheets = append(sheets, eg001SheetXML(eg001Cells(periodLabel, rows[start:end]), styleIdx, &styleKeys))
+	}
+	// styles.xml dari kunci gaya yang benar-benar dipakai.
+	edgeXML := func(tag string, v int) string {
+		switch v {
+		case 1:
+			return `<` + tag + ` style="thin"><color auto="1"/></` + tag + `>`
+		case 2:
+			return `<` + tag + ` style="medium"><color auto="1"/></` + tag + `>`
+		}
+		return `<` + tag + `/>`
+	}
+	var borders, xfs strings.Builder
+	xfs.WriteString(`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`)
+	borders.WriteString(`<border><left/><right/><top/><bottom/><diagonal/></border>`)
+	// styleIdx nilai 0 = xf bawaan; geser semua +1 saat menulis sel tidak
+	// mungkin (sudah tertulis), jadi kunci pertama memakai indeks 0 dan
+	// xf pertama adalah gaya itu, bukan bawaan. Bangun ulang urutan:
+	borders.Reset()
+	xfs.Reset()
+	borders.WriteString(`<border><left/><right/><top/><bottom/><diagonal/></border>`)
+	xfs.WriteString(`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`)
+	for _, key := range styleKeys {
+		var font, align int
+		var e [4]int
+		fmt.Sscanf(key, "%d|%d|[%d %d %d %d]", &font, &align, &e[0], &e[1], &e[2], &e[3])
+		borders.WriteString(`<border>` + edgeXML("left", e[0]) + edgeXML("right", e[1]) +
+			edgeXML("top", e[2]) + edgeXML("bottom", e[3]) + `<diagonal/></border>`)
+		borderID := 0
+		for i, k := range styleKeys {
+			if k == key {
+				borderID = i + 1
+				break
+			}
+		}
+		alignXML := ""
+		switch align {
+		case 1:
+			alignXML = `<alignment horizontal="center" vertical="center" wrapText="1"/>`
+		case 2:
+			alignXML = `<alignment vertical="center" wrapText="1"/>`
+		case 3:
+			alignXML = `<alignment horizontal="right" vertical="center"/>`
+		default:
+			alignXML = `<alignment vertical="center"/>`
+		}
+		fmt.Fprintf(&xfs, `<xf numFmtId="0" fontId="%d" fillId="0" borderId="%d" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">%s</xf>`,
+			font, borderID, alignXML)
+	}
+	if len(styleKeys) == 0 {
+		borders.WriteString(`<border><left/><right/><top/><bottom/><diagonal/></border>`)
+		xfs.WriteString(`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`)
+	}
+	stylesXML := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+		`<fonts count="5">` +
+		`<font><sz val="11"/><name val="Calibri"/></font>` +
+		`<font><sz val="10"/><name val="Calibri"/></font>` +
+		`<font><b/><sz val="10"/><name val="Calibri"/></font>` +
+		`<font><b/><sz val="14"/><name val="Calibri"/></font>` +
+		`<font><i/><sz val="10"/><name val="Calibri"/></font></fonts>` +
+		`<fills count="2"><fill><patternFill patternType="none"/></fill>` +
+		`<fill><patternFill patternType="gray125"/></fill></fills>` +
+		fmt.Sprintf(`<borders count="%d">%s</borders>`, len(styleKeys)+1, borders.String()) +
+		`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+		fmt.Sprintf(`<cellXfs count="%d">%s</cellXfs>`, len(styleKeys)+1, xfs.String()) +
+		`<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+	var workbook, rels, contentTypes, defined strings.Builder
+	workbook.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ` +
+		`xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`)
+	rels.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`)
+	contentTypes.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+		`<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+		`<Default Extension="xml" ContentType="application/xml"/>` +
+		`<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+		`<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`)
+	for i := range sheets {
+		fmt.Fprintf(&workbook, `<sheet name="EG-001-%d" sheetId="%d" r:id="rId%d"/>`, i+1, i+1, i+1)
+		fmt.Fprintf(&rels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet%d.xml"/>`, i+1, i+1)
+		fmt.Fprintf(&contentTypes, `<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`, i+1)
+		fmt.Fprintf(&defined, `<definedName name="_xlnm.Print_Area" localSheetId="%d">'EG-001-%d'!$B$1:$R$31</definedName>`, i, i+1)
+	}
+	fmt.Fprintf(&rels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`, len(sheets)+1)
+	rels.WriteString(`</Relationships>`)
+	contentTypes.WriteString(`</Types>`)
+	workbook.WriteString(`</sheets><definedNames>` + defined.String() + `</definedNames></workbook>`)
+	files := map[string]string{
+		"[Content_Types].xml":        contentTypes.String(),
+		"_rels/.rels":                `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+		"xl/workbook.xml":            workbook.String(),
+		"xl/_rels/workbook.xml.rels": rels.String(),
+		"xl/styles.xml":              stylesXML,
+	}
+	names := []string{"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml"}
+	for i, sh := range sheets {
+		name := fmt.Sprintf("xl/worksheets/sheet%d.xml", i+1)
+		files[name] = sh
+		names = append(names, name)
+	}
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, name := range names {
+		fw, _ := zw.Create(name)
+		fw.Write([]byte(files[name]))
+	}
+	zw.Close()
+	return buf.Bytes()
+}
+
+func eg001Handler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "GET") {
+		return
+	}
+	if _, ok := auth(w, r); !ok {
+		return
+	}
+	month := r.URL.Query().Get("month")
+	if _, err := time.Parse("2006-01", month); err != nil {
+		errJSON(w, 400, "bulan harus format YYYY-MM, contoh 2026-12")
+		return
+	}
+	mu.Lock()
+	materials := map[int]Material{}
+	for _, m := range store.Materials {
+		materials[m.ID] = m
+	}
+	issues := []Issue{}
+	for _, is := range store.Issues {
+		if is.Status == "APPROVED" && strings.HasPrefix(is.Date, month) {
+			issues = append(issues, is)
+		}
+	}
+	mu.Unlock()
+	sort.Slice(issues, func(i, j int) bool {
+		if issues[i].Date != issues[j].Date {
+			return issues[i].Date < issues[j].Date
+		}
+		if issues[i].Time != issues[j].Time {
+			return issues[i].Time < issues[j].Time
+		}
+		return issues[i].ID < issues[j].ID
+	})
+	rows := []egRow{}
+	for _, is := range issues {
+		m := materials[is.MaterialID]
+		noteParts := []string{}
+		if t, err := time.Parse("2006-01-02", is.Date); err == nil {
+			noteParts = append(noteParts, t.Format("02-01-2006"))
+		}
+		if m.Code != "" {
+			noteParts = append(noteParts, "Kode "+m.Code)
+		}
+		if is.Reason != "" && !strings.EqualFold(is.Reason, "Riwayat pemakaian ORS") &&
+			!strings.EqualFold(is.Reason, "Riwayat Good Issue ORS") {
+			noteParts = append(noteParts, is.Reason)
+		}
+		if is.JobRef != "" && !strings.EqualFold(is.JobRef, "ORS") {
+			noteParts = append(noteParts, "Ref "+is.JobRef)
+		}
+		if is.Note != "" {
+			noteParts = append(noteParts, is.Note)
+		}
+		machine := is.Machine
+		if machine == "" {
+			machine = "Belum tercatat"
+		}
+		rows = append(rows, egRow{
+			Machine: machine, Line: is.Line,
+			Material: namaTampilGo(is.Material), Unit: satuanTampilGo(m.Unit),
+			Giver: is.Giver, Receiver: is.Receiver, Time: is.Time,
+			Note: strings.Join(noteParts, " · "), Qty: is.Qty,
+		})
+	}
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", "attachment; filename=FORM_EG-001_"+month+".xlsx")
+	w.Write(eg001Workbook(monthLabelID(month), rows))
+}
+
 // --- Registrasi endpoint backend v1 ---
 
 // duplicateReading mencari reading meter+tanggal yang sudah tercatat.
@@ -8969,13 +10610,13 @@ func auditLabelGo(action string) string {
 	labels := map[string]string{
 		"import_utility": "Impor Utility", "import_poc": "Impor POC",
 		"import_materials": "Impor Material", "import_utility-usage": "Impor Pemakaian Gas LPG dan Solar",
-		"import_issues": "Impor Riwayat Pemakaian", "import_tools": "Impor Alat Kalibrasi",
-		"import_calibration": "Impor Jadwal Kalibrasi", "import_user": "Impor Pengguna",
+		"import_issues": "Impor Riwayat Pengambilan & Pemakaian", "import_tools": "Impor Alat Kalibrasi",
+		"import_calibration": "Impor Jadwal Kalibrasi", "realisasi_kalibrasi": "Realisasi Kalibrasi", "geser_jadwal_kalibrasi": "Geser Jadwal Kalibrasi", "tambah_jadwal_kalibrasi": "Tambah Jadwal Kalibrasi", "tambah_alat_kalibrasi": "Tambah Alat Kalibrasi", "ubah_alat_kalibrasi": "Ubah Alat Kalibrasi", "import_user": "Impor Pengguna",
 		"penetapan_stok_awal": "Stok awal/harga satuan ditetapkan",
 		"penyesuaian_stok":    "Stok disesuaikan (opname)", "stock_in": "Barang masuk dicatat",
-		"setujui_good_issue":        "Pemakaian disetujui",
-		"setujui_good_issue_khusus": "Pemakaian disetujui khusus (stok tidak cukup)",
-		"tolak_good_issue":          "Pemakaian ditolak", "buat_issue": "Permintaan pemakaian dibuat",
+		"setujui_good_issue":        "Pengambilan & pemakaian disetujui",
+		"setujui_good_issue_khusus": "Pengambilan & pemakaian disetujui khusus (stok tidak cukup)",
+		"tolak_good_issue":          "Pengambilan & pemakaian ditolak", "buat_issue": "Pengambilan & pemakaian dibuat",
 		"set_initial_meter": "Angka awal meter diatur", "atur_anggaran_sparepart": "Anggaran sparepart diatur",
 		"atur_tarif_meter": "Tarif meter diatur", "atur_faktor2_gas": "Faktor 2 gas diatur",
 		"backfill_meter_gas": "Meter awal-akhir gas dilengkapi", "restore_backup": "Data dipulihkan dari backup",
@@ -9015,7 +10656,7 @@ func auditEntityGo(entity string) string {
 		return "Permintaan sparepart baru nomor " + strings.TrimPrefix(entity, "sparepart_request:")
 	}
 	if strings.HasPrefix(entity, "issue:") {
-		return "Permintaan pemakaian nomor " + strings.TrimPrefix(entity, "issue:")
+		return "Pengambilan & pemakaian nomor " + strings.TrimPrefix(entity, "issue:")
 	}
 	if strings.HasPrefix(entity, "user:") {
 		return "Pengguna " + strings.TrimPrefix(entity, "user:")
@@ -9749,6 +11390,20 @@ func registerBackend(mux *http.ServeMux) {
 		mux.HandleFunc("/api/import/"+kind, importHandler(kind))
 		mux.HandleFunc("/api/import/"+kind+"/preview", importHandler(kind))
 	}
+	mux.HandleFunc("/api/calibration/export.csv", calExportHandler)
+	mux.HandleFunc("/api/calibration/schedule", calScheduleCreateHandler)
+	mux.HandleFunc("/api/calibration/tools", calToolUpsertHandler)
+	mux.HandleFunc("/api/calibration/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/realize") {
+			calRealizeHandler(w, r)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/move") {
+			calMoveHandler(w, r)
+			return
+		}
+		errJSON(w, 404, "not found")
+	})
 	mux.HandleFunc("/api/calibration", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "GET") {
 			return
@@ -9763,11 +11418,22 @@ func registerBackend(mux *http.ServeMux) {
 			tools = []Tool{}
 		}
 		sched := calibrationViews()
-		summary := map[string]int{"terlambat": 0, "jatuh_tempo": 0, "terjadwal": 0, "selesai": 0, "alat_nonaktif": 0}
+		summary := map[string]int{"terlambat": 0, "jatuh_tempo": 0, "terjadwal": 0, "selesai": 0, "alat_nonaktif": 0,
+			"bulan_ini": 0, "pass": 0, "not_pass": 0, "total": 0}
+		bulanIni := todayWITA()[:7]
 		for _, v := range sched {
 			if v.ToolInactive {
 				summary["alat_nonaktif"]++
 				continue
+			}
+			summary["total"]++
+			if v.Period == bulanIni {
+				summary["bulan_ini"]++
+			}
+			if v.Result == "PASS" {
+				summary["pass"]++
+			} else if v.Result == "NOT PASS" {
+				summary["not_pass"]++
 			}
 			switch v.ComputedStatus {
 			case "TERLAMBAT":
@@ -9780,7 +11446,17 @@ func registerBackend(mux *http.ServeMux) {
 				summary["terjadwal"]++
 			}
 		}
-		writeJSON(w, 200, map[string]any{"tools": tools, "schedule": sched, "summary": summary,
+		var realisasiPct *float64
+		if summary["total"] > 0 {
+			pct := round(float64(summary["selesai"]) / float64(summary["total"]) * 100)
+			realisasiPct = &pct
+		}
+		summaryOut := map[string]any{}
+		for k, v := range summary {
+			summaryOut[k] = v
+		}
+		summaryOut["realisasi_pct"] = realisasiPct
+		writeJSON(w, 200, map[string]any{"tools": tools, "schedule": sched, "summary": summaryOut,
 			"date":            todayWITA(),
 			"tools_total_ors": 154, "note": "Master tools lengkap 154 alat menunggu ekspor ORS owner; yang tampil adalah data terimport."})
 	})
@@ -10277,6 +11953,18 @@ func registerBackend(mux *http.ServeMux) {
 				return
 			}
 		}
+		for _, sub := range restored.PushSubs {
+			if validatePushSub(sub) != "" || sub.Username == "" {
+				errJSON(w, 400, "backup berisi langganan notifikasi tidak valid; restore ditolak, data lama utuh")
+				return
+			}
+		}
+		for _, e := range restored.PushSent {
+			if len(e.Key) == 0 || len(e.Key) > 200 {
+				errJSON(w, 400, "backup berisi log notifikasi tidak valid; restore ditolak, data lama utuh")
+				return
+			}
+		}
 		seenPoc := map[string]bool{}
 		for _, pc := range restored.POCs {
 			if seenPoc[pc.Date] {
@@ -10474,7 +12162,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.16.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.18.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -11633,8 +13321,10 @@ func main() {
 	mux := http.NewServeMux()
 	registerBackend(mux)
 	registerLangkah2(mux)
+	registerPush(mux)
 	registerPWA(mux)
 	registerPlantHero(mux)
+	go pushTickerLoop()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/favicon.ico" {
 			b, err := assetsFS.ReadFile("assets/icons/favicon-32.png")
@@ -11673,7 +13363,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.16.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.18.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -12294,7 +13984,7 @@ func main() {
 		issueDate := todayWITA()
 		if in.Date != "" {
 			if _, err := time.Parse("2006-01-02", in.Date); err != nil || in.Date > issueDate {
-				errJSON(w, 400, "tanggal pemakaian tidak wajar")
+				errJSON(w, 400, "tanggal pengambilan & pemakaian tidak wajar")
 				return
 			}
 			issueDate = in.Date
@@ -12308,12 +13998,16 @@ func main() {
 		// Mesin, Pemberi, Penerima wajib (AidaForm); Line boleh kosong
 		// karena tidak semua mesin berada di line. Waktu kosong =
 		// jam kirim WITA, terisi harus HH:MM yang sah.
-		if in.Machine == "" || in.Giver == "" || in.Receiver == "" {
-			errJSON(w, 400, "mesin, pemberi, dan penerima wajib diisi")
+		if in.Giver == "" || in.Receiver == "" {
+			errJSON(w, 400, "pemberi dan penerima wajib diisi")
 			return
 		}
-		if len(in.Machine) > 120 || len(in.Line) > 80 || len(in.Giver) > 120 || len(in.Receiver) > 120 {
-			errJSON(w, 400, "mesin, line, pemberi, atau penerima terlalu panjang")
+		if msg := validateLineMachine(in.Line, in.Machine, true); msg != "" {
+			errJSON(w, 400, msg)
+			return
+		}
+		if len(in.Giver) > 120 || len(in.Receiver) > 120 {
+			errJSON(w, 400, "pemberi atau penerima terlalu panjang")
 			return
 		}
 		if in.Time == "" {
@@ -12323,7 +14017,7 @@ func main() {
 			return
 		}
 		if in.Reason == "" || in.JobRef == "" {
-			errJSON(w, 400, "alasan pengambilan dan referensi pekerjaan wajib diisi")
+			errJSON(w, 400, "alasan pengambilan & pemakaian dan referensi pekerjaan wajib diisi")
 			return
 		}
 		if len(in.Reason) > 300 || len(in.JobRef) > 80 {
@@ -12371,6 +14065,13 @@ func main() {
 				if !persistOrRollback(w, snap) {
 					return
 				}
+				queuePushLocked(collectPushSubsLocked(roleSet("sparepart", "admin"), nil, u.Email),
+					pushPayload{Title: "Pengambilan & pemakaian menunggu persetujuan",
+						Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) + " " + satuanTampilGo(m.Unit) +
+							", " + iss.Machine + ", " + lineLabelGo(iss.Line),
+						URL: "/#sparepart-riwayat?status=menunggu",
+						Tag: fmt.Sprintf("ess-issue-%d", iss.ID), Kind: "persetujuan",
+						Ref: strconv.Itoa(iss.ID)})
 				writeJSON(w, 201, iss)
 				return
 			}
@@ -12599,6 +14300,13 @@ func main() {
 				if !persistOrRollback(w, snap) {
 					return
 				}
+				queuePushLocked(collectPushSubsLocked(nil,
+					map[string]bool{store.Issues[i].RequestedBy: true}, u.Email),
+					pushPayload{Title: "Pengambilan & pemakaian ditolak",
+						Body: namaTampilGo(store.Issues[i].Material) + ", " + fmtNum(store.Issues[i].Qty),
+						URL:  "/#sparepart-riwayat?status=ditolak",
+						Tag:  fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_ditolak",
+						Ref: strconv.Itoa(id)})
 				writeJSON(w, 200, store.Issues[i])
 				return
 			}
@@ -12650,6 +14358,14 @@ func main() {
 					if !persistOrRollback(w, snap) {
 						return
 					}
+					queuePushLocked(collectPushSubsLocked(nil,
+						map[string]bool{store.Issues[i].RequestedBy: true}, u.Email),
+						pushPayload{Title: "Pengambilan & pemakaian disetujui",
+							Body: namaTampilGo(store.Issues[i].Material) + ", " + fmtNum(store.Issues[i].Qty) +
+								", sisa stok " + fmtNum(mat.Stock) + " " + satuanTampilGo(mat.Unit),
+							URL: "/#sparepart-riwayat?status=disetujui",
+							Tag: fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_disetujui",
+							Ref: strconv.Itoa(id)})
 					writeJSON(w, 200, store.Issues[i])
 					return
 				}
@@ -12709,7 +14425,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.16.0 listening on", port)
+	fmt.Println("ESS Go v1.18.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
@@ -13089,6 +14805,381 @@ func sparepartRequestStatusLabel(s string) string {
 	return s
 }
 
+// ---- Kalibrasi v1.18.0: realisasi/geser/jadwal/alat/ekspor ----
+// Definisi ESS (satu sumber status calibrationViews): SELESAI hanya bila
+// tanggal realisasi + hasil tercatat; % realisasi = selesai/total jadwal
+// aktif; PASS/NOT PASS dihitung terpisah. Sertifikat wajib Eksternal/TERA.
+func calPICValid(p string) bool {
+	return p == "Internal" || p == "Eksternal" || p == "TERA"
+}
+func calManage(u User) bool {
+	return u.Role == "admin" || u.Role == "spv" || u.Role == "shiftleader"
+}
+func calFindIdx(id int) int {
+	for i := range store.CalSched {
+		if store.CalSched[i].ID == id {
+			return i
+		}
+	}
+	return -1
+}
+func addMonthsDate(date string, months int) string {
+	t, err := time.Parse("2006-01-02", date)
+	if err != nil {
+		return ""
+	}
+	return t.AddDate(0, months, 0).Format("2006-01-02")
+}
+
+func calRealizeHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok {
+		return
+	}
+	if !calManage(u) {
+		errJSON(w, 403, "peran Anda tidak berhak mencatat realisasi kalibrasi")
+		return
+	}
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(parts) != 4 || parts[3] != "realize" {
+		errJSON(w, 404, "not found")
+		return
+	}
+	id, err := strconv.Atoi(parts[2])
+	if err != nil || id <= 0 {
+		errJSON(w, 404, "jadwal tidak ditemukan")
+		return
+	}
+	var in struct {
+		RealizedDate   string   `json:"realized_date"`
+		PIC            string   `json:"pic"`
+		Result         string   `json:"result"`
+		IntervalMonths int      `json:"interval_months"`
+		CertificateNo  string   `json:"certificate_no"`
+		ReportNo       string   `json:"report_no"`
+		Vendor         string   `json:"vendor"`
+		Cost           *float64 `json:"cost"`
+		Remarks        string   `json:"remarks"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.PIC = strings.TrimSpace(in.PIC)
+	in.Result = strings.ToUpper(strings.TrimSpace(in.Result))
+	in.CertificateNo = strings.TrimSpace(in.CertificateNo)
+	if msg := checkDate(in.RealizedDate); msg != "" {
+		errJSON(w, 400, "tanggal realisasi: "+msg)
+		return
+	}
+	if !calPICValid(in.PIC) {
+		errJSON(w, 400, "PIC harus Internal, Eksternal, atau TERA")
+		return
+	}
+	if in.Result != "PASS" && in.Result != "NOT PASS" {
+		errJSON(w, 400, "hasil harus PASS atau NOT PASS")
+		return
+	}
+	if (in.PIC == "Eksternal" || in.PIC == "TERA") && in.CertificateNo == "" {
+		errJSON(w, 400, "nomor sertifikat wajib untuk PIC Eksternal/TERA")
+		return
+	}
+	if in.IntervalMonths < 0 || in.IntervalMonths > 120 {
+		errJSON(w, 400, "interval harus 0 sampai 120 bulan")
+		return
+	}
+	if in.Cost != nil && (!finite(*in.Cost) || *in.Cost < 0) {
+		errJSON(w, 400, "biaya tidak boleh negatif")
+		return
+	}
+	if len(in.CertificateNo) > 120 || len(in.ReportNo) > 120 || len(in.Vendor) > 160 || len(in.Remarks) > 500 {
+		errJSON(w, 400, "isian realisasi terlalu panjang")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	idx := calFindIdx(id)
+	if idx < 0 {
+		errJSON(w, 404, "jadwal tidak ditemukan")
+		return
+	}
+	if validDate(store.CalSched[idx].RealizedDate) {
+		errJSON(w, 409, "jadwal ini sudah terealisasi")
+		return
+	}
+	snap := snapshot()
+	before := store.CalSched[idx]
+	c := &store.CalSched[idx]
+	c.RealizedDate = in.RealizedDate
+	c.PIC = in.PIC
+	c.Result = in.Result
+	c.CertificateNo = in.CertificateNo
+	c.ReportNo = strings.TrimSpace(in.ReportNo)
+	c.Vendor = strings.TrimSpace(in.Vendor)
+	c.Cost = in.Cost
+	c.Remarks = strings.TrimSpace(in.Remarks)
+	c.RealizedBy = u.Email
+	if in.IntervalMonths > 0 {
+		c.IntervalMonths = in.IntervalMonths
+	}
+	nextDue := ""
+	if c.IntervalMonths > 0 {
+		nextDue = addMonthsDate(in.RealizedDate, c.IntervalMonths)
+		c.NextDueDate = nextDue
+		period := nextDue[:7]
+		exists := false
+		for _, x := range store.CalSched {
+			if strings.EqualFold(x.Code, c.Code) && x.Period == period && !validDate(x.RealizedDate) {
+				exists = true
+			}
+		}
+		if !exists {
+			store.CalSched = append(store.CalSched, CalSchedule{
+				ID: store.NextID, Period: period, Code: c.Code, Name: c.Name,
+				Location: c.Location, Status: "Terjadwal", Origin: "otomatis-realisasi",
+				DueDate: nextDue, PIC: c.PIC, IntervalMonths: c.IntervalMonths})
+			store.NextID++
+		}
+	}
+	after := *c
+	audit(u.Email, "realisasi_kalibrasi", fmt.Sprintf("calibration:%d", id),
+		in.Result+" "+in.PIC, before, after)
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "schedule": after, "next_due_date": nextDue})
+}
+
+func calMoveHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok {
+		return
+	}
+	if !calManage(u) {
+		errJSON(w, 403, "peran Anda tidak berhak menggeser jadwal kalibrasi")
+		return
+	}
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(parts) != 4 || parts[3] != "move" {
+		errJSON(w, 404, "not found")
+		return
+	}
+	id, err := strconv.Atoi(parts[2])
+	if err != nil || id <= 0 {
+		errJSON(w, 404, "jadwal tidak ditemukan")
+		return
+	}
+	var in struct {
+		DueDate string `json:"due_date"`
+		Reason  string `json:"reason"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Reason = strings.TrimSpace(in.Reason)
+	if !validDate(in.DueDate) || in.DueDate < "2020-01-01" || in.DueDate > "2035-12-31" {
+		errJSON(w, 400, "tanggal jatuh tempo baru tidak valid")
+		return
+	}
+	if len(in.Reason) < 5 || len(in.Reason) > 500 {
+		errJSON(w, 400, "alasan penggeseran wajib diisi, minimal 5 karakter")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	idx := calFindIdx(id)
+	if idx < 0 {
+		errJSON(w, 404, "jadwal tidak ditemukan")
+		return
+	}
+	if validDate(store.CalSched[idx].RealizedDate) {
+		errJSON(w, 409, "jadwal yang sudah terealisasi tidak bisa digeser")
+		return
+	}
+	snap := snapshot()
+	before := store.CalSched[idx]
+	store.CalSched[idx].MovedFrom = calDueDate(before)
+	store.CalSched[idx].DueDate = in.DueDate
+	store.CalSched[idx].Period = in.DueDate[:7]
+	store.CalSched[idx].MoveReason = in.Reason
+	after := store.CalSched[idx]
+	audit(u.Email, "geser_jadwal_kalibrasi", fmt.Sprintf("calibration:%d", id), in.Reason, before, after)
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "schedule": after})
+}
+
+func calScheduleCreateHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok {
+		return
+	}
+	if !calManage(u) {
+		errJSON(w, 403, "peran Anda tidak berhak menambah jadwal kalibrasi")
+		return
+	}
+	var in struct {
+		Code           string `json:"code"`
+		Name           string `json:"name"`
+		DueDate        string `json:"due_date"`
+		Location       string `json:"location"`
+		PIC            string `json:"pic"`
+		IntervalMonths int    `json:"interval_months"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Code = strings.TrimSpace(in.Code)
+	in.Name = strings.TrimSpace(in.Name)
+	in.Location = strings.TrimSpace(in.Location)
+	in.PIC = strings.TrimSpace(in.PIC)
+	if in.Code == "" || len(in.Code) > 60 || len(in.Name) < 3 || len(in.Name) > 200 {
+		errJSON(w, 400, "kode dan nama alat wajib diisi")
+		return
+	}
+	if !validDate(in.DueDate) || in.DueDate < "2020-01-01" || in.DueDate > "2035-12-31" {
+		errJSON(w, 400, "tanggal jatuh tempo tidak valid")
+		return
+	}
+	if in.PIC != "" && !calPICValid(in.PIC) {
+		errJSON(w, 400, "PIC harus Internal, Eksternal, atau TERA")
+		return
+	}
+	if in.IntervalMonths < 0 || in.IntervalMonths > 120 {
+		errJSON(w, 400, "interval harus 0 sampai 120 bulan")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	for _, x := range store.CalSched {
+		if strings.EqualFold(x.Code, in.Code) && x.Period == in.DueDate[:7] && !validDate(x.RealizedDate) {
+			errJSON(w, 409, "jadwal alat ini pada periode tersebut sudah ada")
+			return
+		}
+	}
+	snap := snapshot()
+	c := CalSchedule{ID: store.NextID, Period: in.DueDate[:7], Code: in.Code, Name: in.Name,
+		Location: in.Location, Status: "Terjadwal", Origin: "manual", DueDate: in.DueDate,
+		PIC: in.PIC, IntervalMonths: in.IntervalMonths}
+	store.NextID++
+	store.CalSched = append(store.CalSched, c)
+	audit(u.Email, "tambah_jadwal_kalibrasi", fmt.Sprintf("calibration:%d", c.ID), "", nil, c)
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 201, c)
+}
+
+func calToolUpsertHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok {
+		return
+	}
+	if !calManage(u) {
+		errJSON(w, 403, "peran Anda tidak berhak mengelola master alat")
+		return
+	}
+	var in Tool
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Code = strings.TrimSpace(in.Code)
+	in.Name = strings.TrimSpace(in.Name)
+	in.Status = strings.TrimSpace(in.Status)
+	in.PIC = strings.TrimSpace(in.PIC)
+	if in.Code == "" || len(in.Code) > 60 || len(in.Name) < 3 || len(in.Name) > 200 {
+		errJSON(w, 400, "kode dan nama alat wajib diisi")
+		return
+	}
+	validStatus := map[string]bool{"": true, "Active": true, "Inactive": true, "Rusak": true,
+		"Hilang": true, "Mutasi": true, "Not Calib": true, "Baru": true}
+	if !validStatus[in.Status] {
+		errJSON(w, 400, "status alat tidak dikenal")
+		return
+	}
+	if in.PIC != "" && !calPICValid(in.PIC) {
+		errJSON(w, 400, "PIC harus Internal, Eksternal, atau TERA")
+		return
+	}
+	if in.IntervalMonths < 0 || in.IntervalMonths > 120 {
+		errJSON(w, 400, "interval harus 0 sampai 120 bulan")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	snap := snapshot()
+	in.Inactive = in.Status != "" && in.Status != "Active" && in.Status != "Baru"
+	for i := range store.Tools {
+		if strings.EqualFold(store.Tools[i].Code, in.Code) {
+			before := store.Tools[i]
+			in.ID = before.ID
+			in.Origin = before.Origin
+			// Field lama yang tidak dikirim form dipertahankan.
+			if in.Parameter == "" {
+				in.Parameter = before.Parameter
+			}
+			if in.Range == "" {
+				in.Range = before.Range
+			}
+			if in.Resolution == "" {
+				in.Resolution = before.Resolution
+			}
+			store.Tools[i] = in
+			audit(u.Email, "ubah_alat_kalibrasi", "tool:"+in.Code, "", before, in)
+			if !persistOrRollback(w, snap) {
+				return
+			}
+			writeJSON(w, 200, in)
+			return
+		}
+	}
+	in.ID = store.NextID
+	store.NextID++
+	in.Origin = "manual"
+	store.Tools = append(store.Tools, in)
+	audit(u.Email, "tambah_alat_kalibrasi", "tool:"+in.Code, "", nil, in)
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 201, in)
+}
+
+func calExportHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "GET") {
+		return
+	}
+	if _, ok := auth(w, r); !ok {
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	var b strings.Builder
+	b.WriteString("periode;kode;nama;lokasi;jatuh_tempo;status;pic;interval_bulan;tanggal_realisasi;hasil;sertifikat;berikutnya\r\n")
+	for _, v := range calibrationViews() {
+		row := []string{v.Period, v.Code, v.Name, v.Location, v.DueDate, v.ComputedStatus,
+			v.PIC, strconv.Itoa(v.IntervalMonths), v.RealizedDate, v.Result, v.CertificateNo, v.NextDueDate}
+		for i, c := range row {
+			row[i] = strings.ReplaceAll(strings.ReplaceAll(c, ";", ","), "\n", " ")
+		}
+		b.WriteString(strings.Join(row, ";") + "\r\n")
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", "attachment; filename=kalibrasi.csv")
+	w.Write([]byte(b.String()))
+}
+
 // GET/POST /api/sparepart/requests — permintaan tanpa kode material.
 // Buat: peran peminta (Operator/Shift Leader/SPV/Admin Sparepart/
 // Administrator). Lihat: pengelola + Manajemen semua, peminta hanya
@@ -13152,8 +15243,12 @@ func sparepartRequestsHandler(w http.ResponseWriter, r *http.Request) {
 		errJSON(w, 400, "alasan atau kebutuhan wajib diisi, minimal 5 karakter")
 		return
 	}
-	if len(in.Spec) > 500 || len(in.Machine) > 120 || len(in.Line) > 80 {
-		errJSON(w, 400, "spesifikasi, mesin, atau line terlalu panjang")
+	if len(in.Spec) > 500 {
+		errJSON(w, 400, "spesifikasi terlalu panjang")
+		return
+	}
+	if msg := validateLineMachine(in.Line, in.Machine, false); msg != "" {
+		errJSON(w, 400, msg)
 		return
 	}
 	date := todayWITA()
@@ -13176,6 +15271,11 @@ func sparepartRequestsHandler(w http.ResponseWriter, r *http.Request) {
 	if !persistOrRollback(w, snap) {
 		return
 	}
+	queuePushLocked(collectPushSubsLocked(roleSet("sparepart", "admin"), nil, u.Email),
+		pushPayload{Title: "Permintaan sparepart baru",
+			Body: q.Name + ", " + fmtNum(q.Qty) + " " + q.Unit,
+			URL:  "/#sparepart-baru", Tag: fmt.Sprintf("ess-request-%d", q.ID),
+			Kind: "permintaan_baru", Ref: strconv.Itoa(q.ID)})
 	writeJSON(w, 201, q)
 }
 
