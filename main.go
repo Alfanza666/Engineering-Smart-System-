@@ -420,15 +420,24 @@ type freshnessRow struct {
 	LastDate     string `json:"last_date"`
 	DaysSince    *int   `json:"days_since"`
 	MissingToday bool   `json:"missing_today"`
-	Stale        bool   `json:"stale"`
+	// MissingYesterday: tanggal kemarin belum ada data. Utility diinput
+	// H+1 (owner 14 Des 2026), jadi yang ditandai hanya <= kemarin;
+	// hari berjalan belum terlambat.
+	MissingYesterday bool `json:"missing_yesterday"`
+	Stale            bool `json:"stale"`
 }
 
 func dataFreshness() []freshnessRow {
 	td := todayWITA()
+	kemarin := time.Now().UTC().Add(8*time.Hour).AddDate(0, 0, -1).Format("2006-01-02")
 	last := map[int]string{}
+	adaKemarin := map[int]bool{}
 	for _, r := range store.Readings {
 		if r.Date > last[r.MeterID] {
 			last[r.MeterID] = r.Date
+		}
+		if r.Date == kemarin {
+			adaKemarin[r.MeterID] = true
 		}
 	}
 	out := []freshnessRow{}
@@ -437,27 +446,35 @@ func dataFreshness() []freshnessRow {
 		if name == "" {
 			name = m.Name
 		}
-		row := freshnessRow{MeterID: m.ID, Name: name, LastDate: last[m.ID], MissingToday: last[m.ID] != td, Stale: true}
+		row := freshnessRow{MeterID: m.ID, Name: name, LastDate: last[m.ID], MissingToday: last[m.ID] != td,
+			MissingYesterday: !adaKemarin[m.ID], Stale: true}
 		if row.LastDate != "" {
 			d := daysBetween(row.LastDate, td)
 			row.DaysSince = &d
-			row.Stale = d > 1
+			// H+1: stale hanya bila kemarin belum lengkap, walau hari ini
+			// sudah terisi lebih awal.
+			row.Stale = row.MissingYesterday
 		}
 		out = append(out, row)
 	}
 	lastPOC := ""
+	pocKemarin := false
 	for _, pc := range store.POCs {
 		if pc.Date > lastPOC {
 			lastPOC = pc.Date
 		}
+		if pc.Date == kemarin {
+			pocKemarin = true
+		}
 	}
 	// POC yang belum pernah tercatat bukan data berhenti; baru dihitung
 	// terlambat/belum diisi sesudah pernah ada POC tercatat.
-	row := freshnessRow{MeterID: 0, Name: "POC", LastDate: lastPOC, MissingToday: lastPOC != td, Stale: false}
+	row := freshnessRow{MeterID: 0, Name: "POC", LastDate: lastPOC, MissingToday: lastPOC != td,
+		MissingYesterday: !pocKemarin, Stale: false}
 	if lastPOC != "" {
 		d := daysBetween(lastPOC, td)
 		row.DaysSince = &d
-		row.Stale = d > 1
+		row.Stale = row.MissingYesterday
 	}
 	return append(out, row)
 }
@@ -591,16 +608,15 @@ func notificationItems(u User) []notifItem {
 			if f.MeterID == 0 {
 				tujuan = "poc"
 			}
+			// H+1 (owner 14 Des 2026): hari berjalan tidak ditandai;
+			// hanya tanggal <= kemarin yang belum lengkap.
 			if f.Stale {
 				meta := "belum ada data tercatat"
 				if f.LastDate != "" {
 					meta = "data terakhir " + f.LastDate
 				}
 				out = append(out, notifItem{"input_terlambat", strconv.Itoa(f.MeterID),
-					f.Name + " input belum diisi", meta, tujuan})
-			} else if f.MissingToday {
-				out = append(out, notifItem{"input_hari_ini", strconv.Itoa(f.MeterID),
-					f.Name + " belum diisi hari ini", "data terakhir " + f.LastDate, tujuan})
+					f.Name + " belum diisi s.d. kemarin", meta, tujuan})
 			}
 		}
 	}
@@ -4141,18 +4157,17 @@ function attentionQueue(){
   var td=today(),groups=[];
   var role=ME?ME.role:'';
   var lihatInput=role!=='sparepart';
-  var stale=[],missing=[];
+  /* H+1 (owner 14 Des 2026): utility diinput H+1, pemakaian sparepart
+     hari yang sama. Hari berjalan tidak ditandai belum diisi; yang
+     ditandai hanya tanggal <= kemarin yang belum lengkap. */
+  var kemarin=shiftDay(td,-1),stale=[];
   DATA.meters.forEach(function(m){
-    if(DATA.utility.some(function(r){return r.meter_id===m.id&&r.date===td}))return;
-    var l=lastOfMeter(m.id);
-    var item={nama:meterLabel(m.id,m.name),last:l};
-    if(!l||ageDays(l.date)>=2)stale.push(item);else missing.push(item);
+    if(DATA.utility.some(function(r){return r.meter_id===m.id&&r.date===kemarin}))return;
+    stale.push({nama:meterLabel(m.id,m.name),last:lastOfMeter(m.id)});
   });
   var lastPoc=DATA.poc.slice().sort(function(a,b){return a.date<b.date?1:-1})[0]||null;
-  if(lastPoc&&!DATA.poc.some(function(x){return x.date===td})){
-    var pocItem={nama:'POC',last:lastPoc,poc:true};
-    if(ageDays(lastPoc.date)>=2)stale.push(pocItem);else missing.push(pocItem);
-  }
+  if(lastPoc&&!DATA.poc.some(function(x){return x.date===kemarin}))
+    stale.push({nama:'POC',last:lastPoc,poc:true});
   function namaList(list){return list.map(function(x){return x.nama}).join(', ')}
   function terakhirLengkap(list){
     var ds=list.map(function(x){return x.last?x.last.date:null}).filter(Boolean).sort();
@@ -4162,7 +4177,7 @@ function attentionQueue(){
     var onlyPoc=stale.every(function(x){return x.poc});
     var oldest=terakhirLengkap(stale);
     groups.push({kind:'input_terlambat',p:0,icon:'triangle',cat:'cat-warn',pill:'Belum diisi',pillCls:'bad',
-      count:stale.length,title:stale.length+' input belum diisi',
+      count:stale.length,title:stale.length+' input belum diisi s.d. kemarin',
       meta:namaList(stale)+(oldest?' · terakhir lengkap '+tglShort(oldest):' · belum pernah ada data'),
       go:onlyPoc?'poc':('utility-input'+(oldest?'?tanggal='+oldest:''))});
   }
@@ -4197,13 +4212,6 @@ function attentionQueue(){
       count:habis.length,title:habis.length+' material stok habis',
       meta:(defisit?defisit+' di antaranya defisit · ':'')+(isSparepart()?'Catat barang masuk':'Perlu barang masuk dari Admin Sparepart'),
       go:'sparepart?filter=habis'});
-  }
-  if(lihatInput&&missing.length){
-    var onlyPocM=missing.every(function(x){return x.poc});
-    groups.push({kind:'input_hari_ini',p:2,icon:'zap',cat:'cat-listrik',pill:'Belum diisi',pillCls:'warn',
-      count:missing.length,
-      title:missing.length+(onlyPocM?' POC belum diisi hari ini':' meter belum diisi hari ini'),
-      meta:namaList(missing),go:onlyPocM?'poc':'utility-input'});
   }
   var calDue=cal.filter(function(x){return x.computed_status==='JATUH_TEMPO'});
   if(calDue.length){
@@ -4268,8 +4276,10 @@ function countUp(el,to){
 function renderKpis(nToday,allIds,pend){
   var td=today();
   var groups=[[4,5],[1],[2],[3]];
+  /* H+1: KPI menghitung grup yang kemarin belum lengkap, bukan hari ini. */
+  var kemarin=shiftDay(td,-1);
   var belumGrup=groups.filter(function(ids){return !ids.some(function(id){
-    return DATA.utility.some(function(r){return r.meter_id===id&&r.date===td})})}).length;
+    return DATA.utility.some(function(r){return r.meter_id===id&&r.date===kemarin})})}).length;
   var habis=DATA.materials.filter(isHabis).length;
   var cal=((DATA.cal&&DATA.cal.schedule)||[]).filter(function(x){return !x.tool_inactive});
   var calNext=cal.filter(function(x){return x.computed_status==='JATUH_TEMPO'||x.computed_status==='TERLAMBAT'})
@@ -4283,8 +4293,8 @@ function renderKpis(nToday,allIds,pend){
   }
   var kpis=[
     {key:'util',icon:'zap',cls:'cat-listrik',label:'Utility belum diisi',num:belumGrup,
-     sub:belumGrup?'● hari ini':'✓ lengkap',subCls:belumGrup?'warn':'ok',go:'monitoring',
-     aria:'Utility belum diisi, '+belumGrup+' dari 4 meter utility hari ini'},
+     sub:belumGrup?'● s.d. kemarin':'✓ lengkap s.d. kemarin',subCls:belumGrup?'warn':'ok',go:'monitoring',
+     aria:'Utility belum diisi s.d. kemarin, '+belumGrup+' dari 4 grup utility. Data hari ini diinput besok (H+1)'},
     {key:'stok',icon:'package',cls:'cat-stok',label:'Material stok habis',num:habis,
      sub:habis?'▲ ditinjau':'✓ aman',subCls:habis?'bad':'ok',go:'sparepart?filter=habis',
      aria:'Material stok habis, '+habis+' material'},
@@ -4436,8 +4446,9 @@ function renderUtilBoxes(){
       var lasts=g.ids.map(lastOfMeter).filter(Boolean).sort(function(a,b){return a.date<b.date?1:-1});
       var lt=lasts[0]||null,terlambat=!lt||ageDays(lt.date)>=2;
       detailHtml='<span class="ubox-sub">'+(lt?('terakhir <span class="ubox-date">'+tglShort(lt.date)+'</span>'):'tidak ada catatan')+'</span>'
-        +'<span class="ubox-sub '+(terlambat?'bad':'warn')+'">'+'Belum diisi'+'</span>';
-      detailAria='belum diisi'+', '+(lt?('data terakhir '+tgl(lt.date)+', '+ageLabel(lt.date)):'belum pernah ada data');
+        +'<span class="ubox-sub '+(terlambat?'bad':'ok')+'">'+(terlambat?'Belum diisi s.d. kemarin':'Input besok (H+1)')+'</span>';
+      detailAria=(terlambat?'belum diisi s.d. kemarin':'data hari ini diinput besok (H+1)')
+        +', '+(lt?('data terakhir '+tgl(lt.date)+', '+ageLabel(lt.date)):'belum pernah ada data');
     }
     else if(over){detailHtml='<span class="ubox-sub bad">Lewat batas</span>';detailAria='lewat batas harian'}
     else detailHtml='<span class="ubox-sub">'+esc(det.text)+'</span>';

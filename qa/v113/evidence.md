@@ -24,6 +24,8 @@
 - Kalibrasi Des 2026 sudah ada: AUP-14049 Timer OHP WB, AUP-14046 Timer Mixer2, AUP-14047 Timer Mixer3, AUP-14045 Timer Mixer1 (realisasi kosong/Jatuh tempo). Jan 2027 10 alat rincian belum diambil — tidak dikarang.
 - Verifikasi staging: verify-ors.log (utility 11–13 Des cocok, overview cost/1.000 pcs Rp101.616, 11 hari rasio).
 
+| Peringatan utility menandai hari berjalan padahal input H+1 (owner 04:01 WITA) | KPI/antrean/lonceng/notifikasi hanya <= kemarin; kotak utility "Input besok (H+1)" | probe-h1.log: kemarin belum lengkap = 5 input_terlambat, input_hari_ini 0; sesudah kemarin dilengkapi (hari ini tetap kosong) input_* 0, KPI 0 "lengkap s.d. kemarin", screenshot beranda-operator-h1-lengkap-390-terang.png; sebelum lengkap KPI 3 "s.d. kemarin" semua role (shots-beranda-h1.log) |
+
 ## Pemetaan skill → aturan → keputusan → bukti
 | Skill | Aturan | Keputusan | Bukti |
 |---|---|---|---|
