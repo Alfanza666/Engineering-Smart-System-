@@ -1,0 +1,176 @@
+[
+  {
+    "id": "NAV-01",
+    "name": "urutan nav",
+    "status": "PASS",
+    "detail": "Beranda|Monitoring|Input|Lainnya|Profil"
+  },
+  {
+    "id": "TOP-01",
+    "name": "tanpa hamburger & avatar atas",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "TOP-02",
+    "name": "nama penuh",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "HERO-01",
+    "name": "hero tanpa pill meter",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LBL-01",
+    "name": "nol teks Terlambat di Beranda",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "OVF-01",
+    "name": "overflow beranda 390 = 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "LINE-beranda",
+    "name": "garis aktif beranda",
+    "status": "PASS",
+    "detail": "{\"label\":\"Beranda\",\"left\":\"38.5938px\",\"width\":\"44px\",\"slotW\":77.1875}"
+  },
+  {
+    "id": "LINE-monitoring",
+    "name": "garis aktif monitoring",
+    "status": "PASS",
+    "detail": "{\"label\":\"Monitoring\",\"left\":\"38.5938px\",\"width\":\"44px\",\"slotW\":77.203125}"
+  },
+  {
+    "id": "MON-01",
+    "name": "tab ringkasan aktif & section lain hidden",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "MON-02",
+    "name": "ringkasan ada diagram+angka",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "MON-utility",
+    "name": "tab utility menyaring",
+    "status": "PASS",
+    "detail": "monUtility hash=#monitoring?tab=utility"
+  },
+  {
+    "id": "MON-kalibrasi",
+    "name": "tab kalibrasi menyaring",
+    "status": "PASS",
+    "detail": "monKalibrasi hash=#monitoring?tab=kalibrasi"
+  },
+  {
+    "id": "MON-sparepart",
+    "name": "tab sparepart menyaring",
+    "status": "PASS",
+    "detail": "monSparepart hash=#monitoring?tab=sparepart"
+  },
+  {
+    "id": "MON-03",
+    "name": "kalibrasi maks 5 baris + Lewat jadwal",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "MON-04",
+    "name": "deep-link lama tab=utility",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "PROF-01",
+    "name": "panel profil terbuka dari navbar",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "PROF-02",
+    "name": "Escape menutup + fokus kembali",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "STOK-01",
+    "name": "overflow stok 0 + nama utuh",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-01",
+    "name": "laporan komposisi+pangsa+kelengkapan",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-02",
+    "name": "laporan sparepart top + pangsa",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "LAP-03",
+    "name": "overflow laporan 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "BADGE-01",
+    "name": "badge tampil angka/99+",
+    "status": "PASS",
+    "detail": "6 hidden=false"
+  },
+  {
+    "id": "ERR-01",
+    "name": "tanpa error konsol",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "DARK-01",
+    "name": "overflow gelap 0",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "id": "W320-01",
+    "name": "overflow 320 = 0, brand utuh",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "W320-02",
+    "name": "overflow stok 320 = 0",
+    "status": "PASS",
+    "detail": "0"
+  },
+  {
+    "id": "ROLE-operator",
+    "name": "nav identik operator",
+    "status": "PASS",
+    "detail": "Beranda|Monitoring|Input|Lainnya|Profil"
+  },
+  {
+    "id": "ROLE-sparepart",
+    "name": "nav identik sparepart",
+    "status": "PASS",
+    "detail": "Beranda|Monitoring|Input|Lainnya|Profil"
+  },
+  {
+    "id": "ROLE-management",
+    "name": "nav identik management",
+    "status": "PASS",
+    "detail": "Beranda|Monitoring|Input|Lainnya|Profil"
+  }
+]

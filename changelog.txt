@@ -1,4 +1,12 @@
 ESS Go changelog
+v1.10.0 (13 Des 2026) — Perbaikan 90%: nav, monitoring submenu, chart, laporan Dept Head (staging probe 29/29 PASS)
+- Nav bawah Beranda·Monitoring·Input·Lainnya·Profil (semua role); garis kuning aktif terpusat matematis tiap slot; hamburger + avatar atas dihapus; logo ujung kiri + "Engineering Smart System" penuh; hero tanpa catatan meter; badge lonceng pill merah cap 99+.
+- Label "Terlambat" dihapus dari semua permukaan tampil -> "Belum diisi" (input) / "Lewat jadwal" (kalibrasi); status internal & parameter URL lama tetap.
+- Monitoring submenu Ringkasan/Utility/Kalibrasi/Sparepart benar-benar menyaring section (deep-link + Back), diagram/angka dulu, maks 5 baris, CTA ke halaman detail; Profil dari navbar membuka bottom-sheet, desktop dari kaki sidebar.
+- Stok mobile kartu 2 baris: nama panjang lebar penuh wrap per kata, tidak patah tengah kata/ellipsis; desktop tabel tetap.
+- Chart: hari kosong bukan nilai 0 (tanda — + garis bawah putus, tren putus tanpa marker baseline), tick bulat nice dari 0, label rata-rata/batas bermask, batas solid vs rata-rata putus, satu elemen emas, sparkline total terlihat + cincin emas berongga bila hari ini 0, roving tabindex panah kiri/kanan, render ulang saat tema/resize.
+- Laporan Dept Head: komposisi per meter urut biaya + pangsa %, kelengkapan tercatat per meter, sparepart disetujui top 5 + pangsa; basis periode sama tetap.
+- Logika/rumus/hak role/data tidak berubah; CM/PM/WO HOLD. Bukti: qa/perbaikan90/results.json 29/29, screenshot qa/perbaikan90/shots/ 390 terang+gelap berdampingan + 320, overflow 0. Skill diagram-design TIDAK diinstall (script Python terhalang) — aturan spec-diagram.md dipakai, tercatat di qa/perbaikan90/evidence.md.
 v1.9.0 (13 Des 2026) — Langkah 2: redesign konsistensi semua halaman (gerbang staging PASS 84/0, Beranda 20/20)
 - Satu bahasa visual konsisten di semua halaman; Monitoring gabungan utility/kalibrasi/sparepart dalam satu halaman.
 - Nav bawah Profil + Lainnya; notifikasi tidak lagi di nav.
