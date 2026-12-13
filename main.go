@@ -152,8 +152,14 @@ type Material struct {
 	Stock       float64  `json:"stock"`
 	LastPrice   float64  `json:"last_price"`
 	BufferStock *float64 `json:"buffer_stock"`
-	Store       string   `json:"store,omitempty"`
-	Inactive    bool     `json:"inactive,omitempty"`
+	// v1.13.0: klasifikasi Fast/Slow/Critical manual (override) oleh
+	// Admin Sparepart/Administrator. Kosong = otomatis dari hitungan
+	// 90 hari + buffer. Override mengalahkan hitungan otomatis.
+	MovementClassOverride   string `json:"movement_class_override,omitempty"`
+	MovementClassOverrideBy string `json:"movement_class_override_by,omitempty"`
+	MovementClassOverrideAt string `json:"movement_class_override_at,omitempty"`
+	Store                   string `json:"store,omitempty"`
+	Inactive                bool   `json:"inactive,omitempty"`
 	// Fase 2 H5: membedakan "belum ditetapkan" dari nilai 0 yang sah.
 	StockSet bool `json:"stock_set"`
 	PriceSet bool `json:"price_set"`
@@ -176,6 +182,13 @@ type Issue struct {
 	StockAfter  *float64 `json:"stock_after,omitempty"`
 	Origin      string   `json:"origin,omitempty"`
 	// Fase 2 H5: persetujuan khusus pengeluaran melebihi stok tersedia.
+	// v1.13.0 field AidaForm Penggunaan Sparepart: Mesin, Line,
+	// Pemberi, Penerima, Waktu. Data lama kosong = belum tercatat.
+	Machine        string `json:"machine,omitempty"`
+	Line           string `json:"line,omitempty"`
+	Giver          string `json:"giver,omitempty"`
+	Receiver       string `json:"receiver,omitempty"`
+	Time           string `json:"time,omitempty"`
 	StockOverride  bool   `json:"stock_override,omitempty"`
 	OverrideReason string `json:"override_reason,omitempty"`
 	OverrideBy     string `json:"override_by,omitempty"`
@@ -220,20 +233,45 @@ type CalSchedule struct {
 	Origin   string `json:"origin,omitempty"`
 	DueDate  string `json:"due_date,omitempty"` // YYYY-MM-DD; kosong = akhir bulan Period
 }
+
+// SparepartRequest: permintaan sparepart TANPA kode material (v1.13.0).
+// Field mengikuti kebutuhan wajar; form Google owner belum terverifikasi
+// fetch-nya, jadi field ini belum tentu sama persis dengan form asli.
+// Status: MENUNGGU | DIPROSES | SELESAI | DITOLAK, dikelola Admin
+// Sparepart/Administrator. Peminta selalu akun yang login.
+type SparepartRequest struct {
+	ID          int     `json:"id"`
+	Date        string  `json:"date"`
+	Name        string  `json:"name"`
+	Spec        string  `json:"spec,omitempty"`
+	Qty         float64 `json:"qty"`
+	Unit        string  `json:"unit"`
+	Machine     string  `json:"machine,omitempty"`
+	Line        string  `json:"line,omitempty"`
+	Reason      string  `json:"reason"`
+	RequestedBy string  `json:"requested_by"`
+	Status      string  `json:"status"`
+	Note        string  `json:"note,omitempty"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedBy   string  `json:"updated_by,omitempty"`
+	UpdatedAt   string  `json:"updated_at,omitempty"`
+}
 type Store struct {
-	Version   int           `json:"version"`
-	Users     []Account     `json:"users"`
-	Config    Config        `json:"config"`
-	Audit     []AuditEntry  `json:"audit"`
-	Readings  []Reading     `json:"readings"`
-	POCs      []POC         `json:"pocs"`
-	Materials []Material    `json:"materials"`
-	Issues    []Issue       `json:"issues"`
-	StockIns  []StockIn     `json:"stock_ins,omitempty"`
-	OrsQueue  []OrsSync     `json:"ors_queue,omitempty"`
-	Tools     []Tool        `json:"tools,omitempty"`
-	CalSched  []CalSchedule `json:"calibration_schedule,omitempty"`
-	NextID    int           `json:"next_id"`
+	Version   int          `json:"version"`
+	Users     []Account    `json:"users"`
+	Config    Config       `json:"config"`
+	Audit     []AuditEntry `json:"audit"`
+	Readings  []Reading    `json:"readings"`
+	POCs      []POC        `json:"pocs"`
+	Materials []Material   `json:"materials"`
+	Issues    []Issue      `json:"issues"`
+	StockIns  []StockIn    `json:"stock_ins,omitempty"`
+	// v1.13.0 aditif: data lama tanpa field ini tetap terbaca.
+	SparepartRequests []SparepartRequest `json:"sparepart_requests,omitempty"`
+	OrsQueue          []OrsSync          `json:"ors_queue,omitempty"`
+	Tools             []Tool             `json:"tools,omitempty"`
+	CalSched          []CalSchedule      `json:"calibration_schedule,omitempty"`
+	NextID            int                `json:"next_id"`
 }
 type session struct {
 	user    User
@@ -1145,10 +1183,13 @@ type materialView struct {
 	CanIssue      bool    `json:"can_issue"`
 	Active        bool    `json:"active"`
 	MovementClass string  `json:"movement_class"`
-	UsageCount90  int     `json:"usage_count_90"`
-	UsageQty90    float64 `json:"usage_qty_90"`
-	LastUsed90    *string `json:"last_used_90"`
-	BufferStatus  string  `json:"buffer_status"`
+	// Kelas hasil hitungan otomatis, agar UI bisa menunjukkan beda
+	// override manual vs otomatis dan jalan kembali ke otomatis.
+	MovementClassAuto string  `json:"movement_class_auto"`
+	UsageCount90      int     `json:"usage_count_90"`
+	UsageQty90        float64 `json:"usage_qty_90"`
+	LastUsed90        *string `json:"last_used_90"`
+	BufferStatus      string  `json:"buffer_status"`
 }
 
 func viewMaterial(m Material) materialView {
@@ -1158,7 +1199,8 @@ func materialAuditState(m Material) map[string]any {
 	return map[string]any{"material_id": m.ID, "code": m.Code, "name": m.Name,
 		"unit": m.Unit, "stock": m.Stock, "last_price": m.LastPrice,
 		"stock_set": m.StockSet, "price_set": m.PriceSet,
-		"price_status": priceStatus(m), "inactive": m.Inactive, "active": !m.Inactive, "buffer_stock": m.BufferStock}
+		"price_status": priceStatus(m), "inactive": m.Inactive, "active": !m.Inactive, "buffer_stock": m.BufferStock,
+		"movement_class_override": m.MovementClassOverride}
 }
 
 // deriveMaterialFlags: turunkan flag dari nilai lama yang tidak ambigu;
@@ -1427,7 +1469,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.12.0">
+<meta name="ess-version" content="1.13.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -2321,6 +2363,12 @@ table.rep tr.total td{background:var(--c-cal-bg);font-weight:750}
 .kelas.fast{background:var(--c-poc-bg);color:var(--c-poc)}
 .kelas.slow{background:var(--c-netral-bg);color:var(--c-netral)}
 .kelas.critical{background:var(--c-stok-bg);color:var(--c-stok)}
+/* v1.13.0: penanda override manual + aksi stok + status permintaan baru */
+.kelas-wrap{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.manualtag{font-size:.625rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;white-space:nowrap;font-weight:600}
+.stockact-row{display:flex;gap:6px;flex-wrap:wrap}
+.reqact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.reqact select{min-height:44px;max-width:100%}
 .segnav button{white-space:nowrap;flex:1 0 auto}
 table.stocktbl td.wrap{overflow-wrap:normal;word-break:normal}
 .aksi-mobile{display:none}
@@ -2455,6 +2503,23 @@ button.sumtile .l,button.sumtile .v,button.sumtile .s{display:block}
   table.stocktbl .col-aksi{grid-area:aksi;justify-self:start}
   table.stocktbl .col-satuan,table.stocktbl .col-harga,table.stocktbl .col-nilai{display:none}
   table.stocktbl .stockact{min-height:44px}
+  /* v1.13.0: kolom aksi (Atur/Nonaktifkan) wajib terlihat di mobile;
+     aturan lama display:none mengalahkan grid aksi. */
+  table.stocktbl .col-aksi{display:block}
+}
+@media(min-width:641px){
+  /* v1.13.0: tabel stok muat desktop tanpa geser, aksi terlihat. */
+  table.stocktbl{table-layout:fixed;width:100%}
+  table.stocktbl td{white-space:normal;overflow-wrap:break-word}
+  table.stocktbl th:nth-child(1),table.stocktbl td:nth-child(1){width:11%}
+  table.stocktbl th:nth-child(2),table.stocktbl td:nth-child(2){width:23%}
+  table.stocktbl th:nth-child(3),table.stocktbl td:nth-child(3){width:7%}
+  table.stocktbl th:nth-child(4),table.stocktbl td:nth-child(4){width:11%}
+  table.stocktbl th:nth-child(5),table.stocktbl td:nth-child(5){width:10%}
+  table.stocktbl th:nth-child(6),table.stocktbl td:nth-child(6){width:11%}
+  table.stocktbl th:nth-child(7),table.stocktbl td:nth-child(7){width:9%}
+  table.stocktbl th:nth-child(8),table.stocktbl td:nth-child(8){width:8%}
+  table.stocktbl th:nth-child(9),table.stocktbl td:nth-child(9){width:10%}
 }
 .hero{background:linear-gradient(90deg,var(--card) 58%,transparent 96%),url('/assets/plant-hero.jpg') right center/cover no-repeat,var(--card)}
 html[data-theme="dark"] .hero{background:linear-gradient(90deg,var(--card) 60%,rgba(11,18,32,.62) 96%),url('/assets/plant-hero.jpg') right center/cover no-repeat,var(--card)}
@@ -2662,7 +2727,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div class="hero">
           <div class="hero-top"><p class="crumb" id="crumbDate"></p></div>
           <h1 id="greetTitle">Selamat pagi</h1>
-          <p class="hero-sub" id="heroSub">Periksa yang belum tercatat hari ini.</p>
         </div>
         <div class="msg" id="homeMsg" role="status" aria-live="polite"></div>
         <div class="kpis" id="kpiRow" aria-label="Indikator utama"></div>
@@ -2804,12 +2868,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart">
         <div class="pagehead"><div><h1>Stok Sparepart</h1><div class="sub">Stok Gudang 4000.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart" aria-current="page">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart" aria-current="page">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="segnav" role="group" aria-label="Saringan stok" id="stockFilterSeg"><button type="button" data-sf="semua" aria-pressed="true">Semua</button><button type="button" data-sf="fast" aria-pressed="false">Fast</button><button type="button" data-sf="slow" aria-pressed="false">Slow</button><button type="button" data-sf="critical" aria-pressed="false">Critical</button><button type="button" data-sf="habis" aria-pressed="false">Stok habis</button><button type="button" data-sf="menipis" aria-pressed="false">Stok menipis</button><button type="button" data-sf="nonaktif" aria-pressed="false">Nonaktif</button></div>
         <div class="sumstrip" id="stockSum"></div>
         <div class="card"><div class="cardhead"><div><h2>Stok material</h2><div class="sub" id="stockCount"></div></div></div>
           <div class="field search"><label for="stockSearch">Cari stok</label><input id="stockSearch" type="search" placeholder="Contoh: G5102326 atau gerinda"></div>
-          <p class="hint">Kelas dari pemakaian disetujui 90 hari terakhir dan stok terhadap buffer: <b>Critical</b> stok habis atau di bawah buffer, <b>Fast</b> diganti 4 kali atau lebih, <b>Slow</b> selebihnya. Buffer kosong berarti belum diatur.</p>
+          <p class="hint">Kelas otomatis dari pemakaian disetujui 90 hari terakhir dan stok terhadap buffer: <b>Critical</b> di bawah buffer, <b>Fast</b> diganti 4 kali atau lebih, <b>Slow</b> selebihnya. Admin Sparepart/Administrator bisa mengatur buffer dan menetapkan kelas manual lewat tombol Atur; kelas manual ditandai <b>manual</b> dan bisa dikembalikan ke otomatis. Buffer kosong berarti belum diatur.</p>
           <div class="repwrap" id="stockTable"></div>
           <div class="msg" id="stockMsg" role="status" aria-live="polite"></div>
           <details class="inactivebox" id="inactiveBox" hidden><summary id="inactiveSummary">Material nonaktif</summary>
@@ -2830,7 +2894,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-input">
         <div class="pagehead"><div><h1>Input Stok</h1><div class="sub">Barang masuk dan penyesuaian stok.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input" aria-current="page">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input" aria-current="page">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="card lockedcard" id="stockInLocked" hidden><h2>Khusus Admin Sparepart</h2>
         <p class="sub">Barang masuk dan penyesuaian stok dicatat oleh Admin Sparepart. Stok dan riwayat pemakaian tetap bisa Anda lihat.</p>
         <div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button><button class="btn secondary small" type="button" data-go="sparepart-riwayat">Lihat Riwayat Pemakaian</button></div></div>
@@ -2883,13 +2947,18 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-pakai">
         <div class="pagehead"><div><h1>Pemakaian Sparepart</h1><div class="sub">Permintaan pemakaian Gudang 4000.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai" aria-current="page">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai" aria-current="page">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="card lockedcard" id="issueLocked" hidden><h2>Khusus peran peminta</h2><p class="sub">Pemakaian sparepart diminta oleh Operator, Shift Leader, SPV, atau Admin Sparepart.</p><div class="btnrow"><button class="btn secondary small" type="button" data-go="sparepart-riwayat">Lihat Riwayat Pemakaian</button><button class="btn secondary small" type="button" data-go="sparepart">Lihat Stok Sparepart</button></div></div>
         <div class="card" id="issueCard">
           <div class="cardhead"><div><h2>Pemakaian baru</h2></div></div>
           <form id="issueForm" novalidate>
             <div class="grid2">
               <div class="field"><label for="issueDate">Tanggal</label><input id="issueDate" type="date"></div>
+              <div class="field"><label for="issueTime">Waktu</label><input id="issueTime" type="time"></div>
+              <div class="field"><label for="issueMachine">Mesin <span class="req">*</span></label>
+                <input id="issueMachine" type="text" maxlength="120" placeholder="Contoh: Slicer 1"></div>
+              <div class="field"><label for="issueLine">Line</label>
+                <input id="issueLine" type="text" maxlength="80" placeholder="Contoh: Line 2, boleh dikosongkan"></div>
               <div class="field full"><label for="matSearch">Kode / Nama Material <span class="req">*</span></label>
                 <div class="combo"><input id="matSearch" type="search" autocomplete="off" placeholder="Kode atau nama material">
                 <div class="combo-list" id="matList" hidden></div></div>
@@ -2901,6 +2970,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
                 </div>
               <div class="field"><label>Nilai pemakaian</label><div class="totalbox num" id="matTotal">—</div></div>
+              <div class="field"><label for="issueGiver">Pemberi <span class="req">*</span></label>
+                <input id="issueGiver" type="text" maxlength="120" placeholder="Nama yang menyerahkan"></div>
+              <div class="field"><label for="issueReceiver">Penerima <span class="req">*</span></label>
+                <input id="issueReceiver" type="text" maxlength="120" placeholder="Nama yang menerima"></div>
               <div class="field"><label for="reason">Alasan pemakaian <span class="req">*</span></label>
                 <input id="reason" type="text" maxlength="300" placeholder="Contoh: ganti seal mesin slicer"></div>
               <div class="field"><label for="job">Referensi pekerjaan (boleh dikosongkan)</label>
@@ -2918,13 +2991,45 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       </section>
       <section class="screen" data-screen="sparepart-riwayat">
         <div class="pagehead"><div><h1>Riwayat Pemakaian</h1><div class="sub">Permintaan pemakaian dan persetujuannya.</div></div></div>
-        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat" aria-current="page">Riwayat Pemakaian</button></nav>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat" aria-current="page">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru">Permintaan Baru</button></nav>
         <div class="segnav" role="group" aria-label="Status pemakaian" id="issueStatusSeg"><button type="button" data-ist="semua" aria-pressed="true">Semua</button><button type="button" data-ist="menunggu" aria-pressed="false">Menunggu</button><button type="button" data-ist="disetujui" aria-pressed="false">Disetujui</button><button type="button" data-ist="ditolak" aria-pressed="false">Ditolak</button></div>
         <div class="card"><h2>Riwayat pemakaian</h2>
           <div class="field search"><label for="sSearch">Cari riwayat</label><input id="sSearch" type="search" placeholder="Material, alasan, atau referensi"></div>
           <div class="hist" id="sHistory"></div>
           <button class="btn secondary small morebtn" type="button" id="sMore" hidden>Tampilkan lebih banyak</button></div>
         
+      </section>
+      <section class="screen" data-screen="sparepart-baru">
+        <div class="pagehead"><div><h1>Permintaan Sparepart Baru</h1><div class="sub">Khusus sparepart yang belum punya kode material.</div></div></div>
+        <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pemakaian</button><button type="button" data-go="sparepart-baru" aria-current="page">Permintaan Baru</button></nav>
+        <div class="card lockedcard" id="reqLocked" hidden><h2>Khusus peran peminta</h2><p class="sub">Permintaan sparepart baru dibuat oleh Operator, Shift Leader, SPV, atau Admin Sparepart. Daftar permintaan tetap bisa Anda lihat.</p></div>
+        <div class="card" id="reqCard">
+          <div class="cardhead"><div><h2>Minta sparepart tanpa kode</h2><div class="sub">Bila material sudah punya kode, gunakan Pemakaian. Peminta tercatat otomatis dari akun login.</div></div></div>
+          <form id="reqForm" novalidate>
+            <div class="grid2">
+              <div class="field"><label for="reqDate">Tanggal</label><input id="reqDate" type="date"></div>
+              <div class="field full"><label for="reqName">Nama sparepart <span class="req">*</span></label>
+                <input id="reqName" type="text" maxlength="200" placeholder="Contoh: Bearing duduk UCP 205"></div>
+              <div class="field full"><label for="reqSpec">Spesifikasi / ukuran</label>
+                <input id="reqSpec" type="text" maxlength="500" placeholder="Contoh: diameter as 25 mm, merek bebas"></div>
+              <div class="field"><label for="reqQty">Jumlah <span class="req">*</span></label>
+                <input id="reqQty" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+              <div class="field"><label for="reqUnit">Satuan <span class="req">*</span></label>
+                <input id="reqUnit" type="text" maxlength="30" placeholder="Contoh: Pcs, Set, Meter"></div>
+              <div class="field"><label for="reqMachine">Mesin</label>
+                <input id="reqMachine" type="text" maxlength="120" placeholder="Contoh: Mixer 2"></div>
+              <div class="field"><label for="reqLine">Line</label>
+                <input id="reqLine" type="text" maxlength="80" placeholder="Contoh: Line 1"></div>
+              <div class="field full"><label for="reqReason">Alasan / kebutuhan <span class="req">*</span></label>
+                <input id="reqReason" type="text" maxlength="500" placeholder="Contoh: bearing bunyi, untuk penggantian terjadwal"></div>
+            </div>
+            <div class="actions"><button class="btn block" type="submit" id="reqBtn">Kirim permintaan</button></div>
+            <div class="msg" id="reqMsg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        <div class="card"><h2 id="reqListTitle">Permintaan</h2>
+          <div class="hist" id="reqList"><p class="empty">Memuat…</p></div>
+          <div class="msg" id="reqListMsg" role="status" aria-live="polite"></div></div>
       </section>
       <section class="screen" data-screen="peringatan">
         <div class="pagehead"><div><h1>Perlu perhatian</h1><div class="sub">Yang menunggu tindakan, urut paling mendesak.</div></div></div>
@@ -3102,7 +3207,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.12.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.13.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -3120,7 +3225,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </form>
       </dialog>
 <script>
-var T=localStorage.getItem('ess_t')||'',ME=null,DATA={meters:[],materials:[],utility:[],poc:[],issues:[],settings:null,users:null,audit:null};
+var T=localStorage.getItem('ess_t')||'',ME=null,DATA={meters:[],materials:[],utility:[],poc:[],issues:[],requests:[],settings:null,users:null,audit:null};
 var GAS_ID=2,GAS_PRICE=19279,GAS_MMBTU=0.043506105;
 function isAdmin(){return !!(ME&&(ME.role==='administrator'||ME.role==='admin'))}
 function myId(){return ME?(ME.username||ME.email||''):''}
@@ -3384,12 +3489,12 @@ ICON2.thermo='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
 /* Ikon modul: satu ikon satu makna di nav, sheet, kepala halaman, KPI (spec 6.3). */
 var MOD_ICON={beranda:'house',monitoring:'gauge',laporan:'fileChart',peringatan:'bell',
  'utility-input':'clipboardPen','utility-riwayat':'history',sparepart:'package',
- 'sparepart-input':'packagePlus','sparepart-pakai':'packageOpen','sparepart-riwayat':'history',
+ 'sparepart-input':'packagePlus','sparepart-pakai':'packageOpen','sparepart-riwayat':'history','sparepart-baru':'clipboardCheck',
  poc:'factory',kalibrasi:'calendarCheck',pengguna:'users',import:'upload',
  pengaturan:'sliders',audit:'scrollText'};
 var MOD_CAT={beranda:'cat-util',monitoring:'cat-util',laporan:'cat-util',peringatan:'cat-warn',
  'utility-input':'cat-listrik','utility-riwayat':'cat-util',sparepart:'cat-stok',
- 'sparepart-input':'cat-stok','sparepart-pakai':'cat-stok','sparepart-riwayat':'cat-stok',
+ 'sparepart-input':'cat-stok','sparepart-pakai':'cat-stok','sparepart-riwayat':'cat-stok','sparepart-baru':'cat-stok',
  poc:'cat-poc',kalibrasi:'cat-util',pengguna:'cat-util',import:'cat-poc',
  pengaturan:'cat-netral',audit:'cat-netral'};
 var ICONS={};Object.keys(MOD_ICON).forEach(function(k){ICONS[k]=ICON2[MOD_ICON[k]]});
@@ -3401,7 +3506,7 @@ function chip(icon,cat,sz){var svg=(ICON2[icon]||ICON2.grid).replace('fill="curr
 function isSparepart(){return !!(ME&&ME.role==='sparepart')}
 var NAV=[['beranda','Beranda'],['monitoring','Monitoring'],['laporan','Laporan']];
 var UTILITY_NAV=[['utility-input','Input Utility'],['utility-riwayat','Riwayat Utility']];
-var SPARE_NAV=[['sparepart','Stok Sparepart'],['sparepart-input','Input Stok'],['sparepart-pakai','Pemakaian'],['sparepart-riwayat','Riwayat Pemakaian']];
+var SPARE_NAV=[['sparepart','Stok Sparepart'],['sparepart-input','Input Stok'],['sparepart-pakai','Pemakaian'],['sparepart-riwayat','Riwayat Pemakaian'],['sparepart-baru','Permintaan Sparepart Baru']];
 var SIDE_EXTRA=[['poc','POC'],['kalibrasi','Kalibrasi']];
 var ADMIN_NAV=[['pengguna','Pengguna'],['import','Impor data'],['pengaturan','Pengaturan'],['audit','Catatan perubahan']];
 var ADMIN_SCREENS={pengguna:1,import:1,pengaturan:1,audit:1};
@@ -3409,7 +3514,7 @@ var ADMIN_SCREENS={pengguna:1,import:1,pengaturan:1,audit:1};
 var MODULE_GROUPS=[
  ['Ringkasan',[['beranda','Beranda',1],['monitoring','Monitoring',1],['laporan','Laporan',1]]],
  ['Utility',[['utility-input','Input Utility',1],['utility-riwayat','Riwayat Utility',1]]],
- ['Sparepart',[['sparepart','Stok Sparepart',1],['sparepart-input','Input Stok',3],['sparepart-pakai','Pemakaian Sparepart',1],['sparepart-riwayat','Riwayat Pemakaian',1]]],
+ ['Sparepart',[['sparepart','Stok Sparepart',1],['sparepart-input','Input Stok',3],['sparepart-pakai','Pemakaian Sparepart',1],['sparepart-riwayat','Riwayat Pemakaian',1],['sparepart-baru','Permintaan Sparepart Baru',1]]],
  ['Operasional',[['poc','POC',1],['kalibrasi','Kalibrasi',1]]],
  ['Sistem',[['pengguna','Pengguna',2],['pengaturan','Pengaturan',2],['import','Impor data',2],['audit','Catatan perubahan',2]]]];
 function modIcon(k){return ICONS[k]||ICON2[k]||ICON2.grid}
@@ -3450,10 +3555,12 @@ function openQuick(){
     btns+=qb('sparepart-riwayat','clipboardCheck','cat-netral','Pemakaian menunggu persetujuan',(pcq?pcq+' permintaan menunggu':'Tidak ada yang menunggu'));
     btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','Permintaan Gudang 4000');
     btns+=qb('stockadj','package','cat-netral','Penyesuaian stok','Samakan stok dengan hasil opname');
+    btns+=qb('sparepart-baru','clipboardCheck','cat-netral','Permintaan sparepart baru','Tanpa kode material');
   }else{
     if(canInput())btns+=qb('utility-input','zap','cat-netral','Input utility','Listrik, air, gas, dan solar');
     if(canInput())btns+=qb('poc','factory','cat-netral','Input POC','Hasil produksi hari ini, pcs');
     if(canIssue())btns+=qb('sparepart-pakai','packageOpen','cat-netral','Pemakaian sparepart','Permintaan Gudang 4000');
+    if(canIssue())btns+=qb('sparepart-baru','clipboardCheck','cat-netral','Permintaan sparepart baru','Tanpa kode material');
   }
   if(!btns)btns='<p class="empty">Peran Anda tidak menginput data.</p>'
     +'<div class="btnrow"><button class="btn secondary small" type="button" data-quick="monitoring">Buka Monitoring</button>'
@@ -3532,9 +3639,9 @@ function buildNav(){pageHeadChips();
   var cur=document.querySelector('.screen.active');
   markNav(cur?cur.getAttribute('data-screen'):'beranda');
 }
-var ROUTES=['beranda','monitoring','utility-input','utility-riwayat','poc','sparepart','sparepart-input','sparepart-pakai','sparepart-riwayat','peringatan','laporan','kalibrasi','pengguna','import','pengaturan','audit'];
-var ROUTE_TITLE={beranda:'Beranda',monitoring:'Monitoring','utility-input':'Input Utility','utility-riwayat':'Riwayat Utility',poc:'POC',sparepart:'Stok Sparepart','sparepart-input':'Input Stok','sparepart-pakai':'Pemakaian Sparepart','sparepart-riwayat':'Riwayat Pemakaian',peringatan:'Perlu perhatian',laporan:'Laporan',kalibrasi:'Kalibrasi',pengguna:'Pengguna',import:'Impor data',pengaturan:'Pengaturan',audit:'Catatan perubahan'};
-var NAV_PARENT={beranda:'beranda',monitoring:'monitoring','utility-input':'input','utility-riwayat':'monitoring',poc:'input',sparepart:'lainnya','sparepart-input':'input','sparepart-pakai':'input','sparepart-riwayat':'lainnya',peringatan:'lainnya',laporan:'lainnya',kalibrasi:'lainnya',pengguna:'lainnya',import:'lainnya',pengaturan:'lainnya',audit:'lainnya'};
+var ROUTES=['beranda','monitoring','utility-input','utility-riwayat','poc','sparepart','sparepart-input','sparepart-pakai','sparepart-riwayat','sparepart-baru','peringatan','laporan','kalibrasi','pengguna','import','pengaturan','audit'];
+var ROUTE_TITLE={beranda:'Beranda',monitoring:'Monitoring','utility-input':'Input Utility','utility-riwayat':'Riwayat Utility',poc:'POC',sparepart:'Stok Sparepart','sparepart-input':'Input Stok','sparepart-pakai':'Pemakaian Sparepart','sparepart-riwayat':'Riwayat Pemakaian','sparepart-baru':'Permintaan Sparepart Baru',peringatan:'Perlu perhatian',laporan:'Laporan',kalibrasi:'Kalibrasi',pengguna:'Pengguna',import:'Impor data',pengaturan:'Pengaturan',audit:'Catatan perubahan'};
+var NAV_PARENT={beranda:'beranda',monitoring:'monitoring','utility-input':'input','utility-riwayat':'monitoring',poc:'input',sparepart:'lainnya','sparepart-input':'input','sparepart-pakai':'input','sparepart-riwayat':'lainnya','sparepart-baru':'lainnya',peringatan:'lainnya',laporan:'lainnya',kalibrasi:'lainnya',pengguna:'lainnya',import:'lainnya',pengaturan:'lainnya',audit:'lainnya'};
 var PARAM_SPEC={
   beranda:{periode:['hari','minggu','bulan']},
   monitoring:{tab:['ringkasan','utility','kalibrasi','sparepart']},
@@ -3599,7 +3706,7 @@ function markNav(name){
     if(onInput)quick.setAttribute('aria-current','page');else quick.removeAttribute('aria-current')}
   var sideTarget=name;
   if(!document.querySelector('#sideNav [data-nav="'+name+'"]'))
-    sideTarget={'sparepart-input':'sparepart','sparepart-pakai':'sparepart','sparepart-riwayat':'sparepart',
+    sideTarget={'sparepart-input':'sparepart','sparepart-pakai':'sparepart','sparepart-riwayat':'sparepart','sparepart-baru':'sparepart',
       'utility-input':'monitoring','utility-riwayat':'monitoring'}[name]||name;
   Array.prototype.forEach.call(document.querySelectorAll('#sideNav [data-nav]'),function(b){
     var on=b.getAttribute('data-nav')===sideTarget;
@@ -3714,6 +3821,8 @@ function setLoggedIn(on){
     var sic=$('stockInCard');if(sic)sic.hidden=!isSparepart();var sil=$('stockInLocked');if(sil)sil.hidden=isSparepart();
     var ic=$('issueCard');if(ic)ic.hidden=!canIssue();
     var il=$('issueLocked');if(il)il.hidden=canIssue();
+    var rc=$('reqCard');if(rc)rc.hidden=!canIssue();
+    var rl=$('reqLocked');if(rl)rl.hidden=canIssue();
     var uf=$('utilityForm');if(uf)uf.hidden=!canInput();
     var ul=$('utilityLocked');if(ul)ul.hidden=canInput();
     var pf=$('pocForm');if(pf&&pf.closest('.card'))pf.closest('.card').hidden=!canInput();
@@ -3726,6 +3835,7 @@ async function loadAll(){
   DATA.meters=res[0]||[];DATA.materials=res[1]||[];DATA.materialsManage=null;
   if(isSparepart()||isAdmin()){try{DATA.materialsManage=await api('/api/materials?include_inactive=1')}catch(e){DATA.materialsManage=null}}DATA.utility=res[2]||[];DATA.poc=res[3]||[];DATA.issues=res[4]||[];DATA.stockIns=[];
   if(isSparepart()){try{DATA.stockIns=await api('/api/sparepart/stock-in')}catch(e){DATA.stockIns=[]}}
+  try{DATA.requests=await api('/api/sparepart/requests')}catch(e){DATA.requests=[]}
   try{DATA.settings=await api('/api/config');applySettings()}catch(e){DATA.settings=null}
   try{DATA.cal=await api('/api/calibration')}catch(e){DATA.cal=null}
   DATA.overview=null;
@@ -3733,7 +3843,7 @@ async function loadAll(){
     try{DATA.overview=await api('/api/overview')}catch(e){DATA.overview=null}}
   if(selectedMatId&&!DATA.materials.some(function(m){return m.id===selectedMatId}))selectedMatId=null;
   if(selectedSiMatId&&!DATA.materials.some(function(m){return m.id===selectedSiMatId}))selectedSiMatId=null;
-  matInfo();siMatInfo();buildNav();renderUFields();renderBeranda();renderUtility();renderHistory();renderMonitoringSpare();renderMonitoringAll();renderPocSummary();renderReport7();renderStockIn();
+  matInfo();siMatInfo();buildNav();renderUFields();renderBeranda();renderUtility();renderHistory();renderMonitoringSpare();renderMonitoringAll();renderPocSummary();renderReport7();renderStockIn();renderRequests();
   document.body.classList.add('ready');
 }
 var selectedMatId=null,selectedSiMatId=null;
@@ -4359,7 +4469,7 @@ var LAP_GRUP={
  solar:{label:'Solar',ids:[3],unit:'Liter',flow:false},
  listrik:{label:'Listrik',ids:[4,5],unit:'Kwh',flow:true}};
 var LAP_PER={utility:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan']],
- sparepart:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan']],
+ sparepart:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan'],['pengambilan','Pengambilan & Pemakaian']],
  kalibrasi:[['realisasi','Realisasi']]};
 function lapInit(){
   if(!LAP.bulan)LAP.bulan=today().slice(0,7);
@@ -4431,7 +4541,7 @@ function lapBudgetSpare(month){
 function lapBuild(){
   lapInit();
   var pocMap=lapPocMap(),td=today();
-  var cols=[],rows=[],total=null,chart1=null,chart2=null,note='',title='',extra='';
+  var cols=[],rows=[],total=null,chart1=null,chart2=null,note='',title='',extra='',extraRows=null;
   function devCells(budget,actual){
     if(budget==null||actual==null)return ['—','—'];
     var dev=budget-actual;
@@ -4515,7 +4625,64 @@ function lapBuild(){
       note='Budget dan Target Ratio utility belum diatur owner.';
     }
   }else if(LAP.kel==='sparepart'){
-    if(LAP.per==='bulanan'){
+    if(LAP.per==='pengambilan'){
+      /* Report Pengambilan & Pemakaian (v1.13.0): per transaksi bulan
+         terpilih + ringkasan per material dan per mesin. Semua status
+         tampil; nilai total hanya yang disetujui dan harganya dikenal.
+         Mesin/line/pemberi/penerima data lama kosong = belum tercatat. */
+      title='Report Pengambilan & Pemakaian Sparepart — '+periodeLabel(LAP.bulan);
+      cols=['Tanggal','Waktu','Material','Kode','Qty','Satuan','Mesin','Line','Pemberi','Penerima','Status','Nilai (Rp)'];
+      var tx=DATA.issues.filter(function(x){return (x.date||'').slice(0,7)===LAP.bulan})
+        .sort(function(a,b){return a.date===b.date?((a.time||'')<(b.time||'')?-1:((a.time||'')>(b.time||'')?1:a.id-b.id)):(a.date<b.date?-1:1)});
+      var nilaiSetuju=0;
+      tx.forEach(function(x){
+        var m=DATA.materials.filter(function(mm){return mm.id===x.material_id})[0];
+        if(x.status==='APPROVED'&&x.amount_known!==false)nilaiSetuju+=x.amount||0;
+        rows.push({cells:[tglShort(x.date),x.time||'—',namaTampil(x.material||(m?m.name:''))||('Material '+x.material_id),
+          m?m.code:'—',num(x.qty),m?unitLabel(m.unit):'—',x.machine||'—',x.line||'—',
+          x.giver||'—',x.receiver||'—',issueStatusLabel(x),
+          x.amount_known===false?'—':lapFmt(x.amount)]});
+      });
+      total=['Total '+tx.length+' transaksi','','','','','','','','','','',lapFmt(nilaiSetuju)];
+      var perMat={},perMesin={};
+      tx.forEach(function(x){
+        var m=DATA.materials.filter(function(mm){return mm.id===x.material_id})[0];
+        var k=x.material_id+'|'+(m?m.unit:'');
+        if(!perMat[k])perMat[k]={nama:namaTampil(x.material||(m?m.name:''))||('Material '+x.material_id),
+          kode:m?m.code:'—',unit:m?unitLabel(m.unit):'',n:0,qty:0,nilai:0};
+        perMat[k].n++;perMat[k].qty+=x.qty;
+        if(x.status==='APPROVED'&&x.amount_known!==false)perMat[k].nilai+=x.amount||0;
+        var mesin=x.machine||'Belum tercatat';
+        if(!perMesin[mesin])perMesin[mesin]={mesin:mesin,n:0,nilai:0};
+        perMesin[mesin].n++;
+        if(x.status==='APPROVED'&&x.amount_known!==false)perMesin[mesin].nilai+=x.amount||0;
+      });
+      var matRows=Object.keys(perMat).map(function(k){return perMat[k]})
+        .sort(function(a,b){return b.nilai-a.nilai||b.n-a.n});
+      var mesinRows=Object.keys(perMesin).map(function(k){return perMesin[k]})
+        .sort(function(a,b){return b.n-a.n||b.nilai-a.nilai});
+      extra='<section class="card"><h2 class="ors-cardtitle">Ringkasan per material — '+periodeLabel(LAP.bulan)+'</h2>'
+        +(matRows.length?'<div class="ors-twrap"><table class="ors"><thead><tr><th class="l">Material</th><th class="l">Kode</th><th>Transaksi</th><th>Qty</th><th>Nilai disetujui (Rp)</th></tr></thead><tbody>'
+          +matRows.map(function(r){return '<tr><td class="l">'+esc(r.nama)+'</td><td class="l">'+esc(r.kode)+'</td><td>'+r.n+'</td><td>'+num(r.qty)+' '+esc(r.unit)+'</td><td>'+lapFmt(r.nilai)+'</td></tr>'}).join('')
+          +'</tbody></table></div>':'<p class="ors-note">Belum ada transaksi pada bulan ini.</p>')+'</section>'
+        +'<section class="card"><h2 class="ors-cardtitle">Ringkasan per mesin — '+periodeLabel(LAP.bulan)+'</h2>'
+        +(mesinRows.length?'<div class="ors-twrap"><table class="ors"><thead><tr><th class="l">Mesin</th><th>Transaksi</th><th>Nilai disetujui (Rp)</th></tr></thead><tbody>'
+          +mesinRows.map(function(r){return '<tr><td class="l">'+esc(r.mesin)+'</td><td>'+r.n+'</td><td>'+lapFmt(r.nilai)+'</td></tr>'}).join('')
+          +'</tbody></table></div>':'<p class="ors-note">Belum ada transaksi pada bulan ini.</p>')+'</section>';
+      extraRows=[[],['Ringkasan per material'],['Material','Kode','Transaksi','Qty','Satuan','Nilai disetujui (Rp)']]
+        .concat(matRows.map(function(r){return [r.nama,r.kode,r.n,num(r.qty),r.unit,lapFmt(r.nilai)]}))
+        .concat([[],['Ringkasan per mesin'],['Mesin','Transaksi','Nilai disetujui (Rp)']])
+        .concat(mesinRows.map(function(r){return [r.mesin,r.n,lapFmt(r.nilai)]}));
+      var daysP=lapDatesInMonth(LAP.bulan);
+      chart1={title:'Jumlah Transaksi Pengambilan & Pemakaian '+periodeLabel(LAP.bulan)+', Plant Banjarmasin',
+        labels:daysP.map(function(d){return +d.slice(8)}),
+        biaya:daysP.map(function(d){var n=tx.filter(function(x){return x.date===d}).length;return n||null}),budget:null};
+      chart2={title:'Nilai Disetujui per Hari (Rp) '+periodeLabel(LAP.bulan)+', Plant Banjarmasin',
+        labels:daysP.map(function(d){return +d.slice(8)}),
+        ratio:daysP.map(function(d){var v=tx.filter(function(x){return x.date===d&&x.status==='APPROVED'&&x.amount_known!==false})
+          .reduce(function(a,x){return a+(x.amount||0)},0);return v||null}),target:null};
+      note='Semua status tampil. Total nilai hanya pemakaian disetujui yang harga satuannya dikenal. Tanda — pada mesin, line, pemberi, penerima, atau waktu berarti belum tercatat pada data lama.';
+    }else if(LAP.per==='bulanan'){
       title='Monthly Sparepart Report — '+LAP.tahun;
       cols=['Month'].concat(BULAN_PANJANG.map(function(b){return b.slice(0,3)})).concat(['Total']);
       var pm=[];
@@ -4616,7 +4783,7 @@ function lapBuild(){
         +'</tbody></table></div>':'<p class="ors-note">Semua jadwal bulan ini terealisasi atau belum ada jadwal.</p>')+'</section>';
     note='Target % realisasi ESS belum ditetapkan owner; garis acuan 100% adalah Planning penuh.';
   }
-  return {cols:cols,rows:rows,total:total,chart1:chart1,chart2:chart2,note:note,title:title,extra:extra};
+  return {cols:cols,rows:rows,total:total,chart1:chart1,chart2:chart2,note:note,title:title,extra:extra,extraRows:extraRows};
 }
 function lapCellHtml(c){
   if(c==null)return '<td>—</td>';
@@ -4729,7 +4896,7 @@ function lapFiltersHtml(){
     h+='<div class="field"><label for="lapGrup">Utility Group</label><select id="lapGrup">'
       +Object.keys(LAP_GRUP).map(function(k){return '<option value="'+k+'"'+(LAP.grup===k?' selected':'')+'>'+LAP_GRUP[k].label+'</option>'}).join('')+'</select></div>';
   }
-  if(LAP.per==='harian'||LAP.kel==='kalibrasi'){
+  if(LAP.per==='harian'||LAP.per==='pengambilan'||LAP.kel==='kalibrasi'){
     h+='<div class="field"><label for="lapBulan">Month</label><input id="lapBulan" type="month" value="'+LAP.bulan+'"></div>';
   }else{
     var years=[];for(var y=+today().slice(0,4);y>=2024;y--)years.push(y);
@@ -4767,12 +4934,16 @@ function renderRoleHome(){
   $('lapFilterNote').textContent='Filter langsung memuat ulang tabel, grafik, dan ekspor di bawah.';
   $('lapChart1Title').textContent=o.chart1.title;
   $('lapChart1').innerHTML=lapBarChart(o.chart1);
-  $('lapLegend1').innerHTML=o.chart1.cal
+  $('lapLegend1').innerHTML=LAP.per==='pengambilan'
+    ?'<span><i style="background:#0E7C86"></i>Transaksi per hari</span>'
+    :o.chart1.cal
     ?'<span><i style="background:#2E9E5B"></i>Realization</span><span><i style="background:#C5221F"></i>Unrealization</span><span><i style="background:none;border:1.4px solid var(--muted)"></i>Planning</span>'
     :'<span><i style="background:#0E7C86"></i>Biaya (Rp)</span>'+(o.chart1.budget&&o.chart1.budget.some(function(v){return v!=null})?'<span><i style="background:none;border:1.4px solid var(--muted)"></i>Budget Biaya</span><span><i style="background:#C5221F"></i>Lewat budget</span>':'<span>Budget belum diatur</span>');
   $('lapChart2Title').textContent=o.chart2.title;
   $('lapChart2').innerHTML=lapLineChart(o.chart2);
-  $('lapLegend2').innerHTML='<span><span class="ln" style="border-top-color:#5B4CAD"></span>Ratio</span>'
+  $('lapLegend2').innerHTML=LAP.per==='pengambilan'
+    ?'<span><span class="ln" style="border-top-color:#5B4CAD"></span>Nilai disetujui per hari (Rp)</span>'
+    :'<span><span class="ln" style="border-top-color:#5B4CAD"></span>Ratio</span>'
     +(o.chart2.calPct?'<span><i style="background:#2E9E5B"></i>% Realization</span><span><i style="background:none;border:1.4px solid var(--muted)"></i>Planning 100%</span>':(o.chart2.target!=null?'<span><span class="ln"></span>Target</span>':'<span>Target belum diatur</span>'));
   $('lapExtra').innerHTML=o.extra||'';
   setPrintMeta();
@@ -4783,6 +4954,7 @@ function lapExportRows(){
   var rows=[o.cols.slice()];
   o.rows.forEach(function(r){rows.push(r.cells.map(txt))});
   if(o.total)rows.push(o.total.map(txt));
+  if(o.extraRows)o.extraRows.forEach(function(r){rows.push(r.map(txt))});
   return {title:o.title,rows:rows};
 }
 async function lapExport(format,btn){
@@ -4816,32 +4988,6 @@ function renderBeranda(){
   var allIds=DATA.meters.map(function(m){return m.id});
   var nToday=allIds.filter(function(id){return metersToday[id]}).length;
   var pend=pendingList();
-  var hs=$('heroSub');
-  if(hs){
-    var pocToday=DATA.poc.some(function(x){return x.date===td});
-    var belumMeter=[1,2,4,5].filter(function(id){return !metersToday[id]}).length;
-    var habisStok=DATA.materials.filter(function(m){return !m.inactive&&isHabis(m)}).length;
-    var roleHero=ME?ME.role:'';
-    if(roleHero==='sparepart'){
-      hs.textContent=pend.length?(pend.length+' permintaan pemakaian menunggu persetujuan Anda.')
-        :(habisStok?('Tidak ada antrean persetujuan. '+habisStok+' material stok habis perlu barang masuk.')
-          :'Tidak ada antrean persetujuan dan tidak ada stok habis.');
-    }else if(roleHero==='management'){
-      var ov=DATA.overview;
-      hs.textContent=(ov&&ov.cost_per_1000pcs!=null)
-        ?('Biaya per 1.000 pcs bulan ini '+rp(ov.cost_per_1000pcs)+' ('+(ov.ratio_days_used||0)+' hari lengkap). Penggerak dan kelengkapannya di Laporan.')
-        :(belumMeter?('Utility hari ini baru '+nToday+' dari '+allIds.length+' meter tercatat. Bacaan bulan ini ada di Laporan.')
-          :'Utility hari ini lengkap. Bacaan bulan ini ada di Laporan.');
-    }else if(belumMeter>0){
-      hs.textContent=belumMeter+' meter utility belum diisi hari ini. Mulai dari tombol Input.';
-    }else if(!pocToday){
-      hs.textContent='Utility hari ini lengkap. POC hari ini belum diisi.';
-    }else if(pend.length){
-      hs.textContent='Utility dan POC hari ini tercatat. '+pend.length+' permintaan pemakaian menunggu persetujuan.';
-    }else{
-      hs.textContent='Utility dan POC hari ini tercatat, tidak ada antrean persetujuan.';
-    }
-  }
   renderKpis(nToday,allIds,pend);
   renderRoleHome();
   renderCost(pend);
@@ -4918,7 +5064,7 @@ function issueHay(r){
   var mat=DATA.materials.filter(function(m){return m.id===r.material_id})[0];
   return [r.material||'',mat?mat.code:'',mat?mat.name:'',namaTampil(r.material||''),
     r.date||'',tgl(r.date||''),r.requested_by||'',r.approved_by||'',
-    r.reason||'',r.job_ref||'',issueStatusLabel(r)].join(' ');
+    r.reason||'',r.job_ref||'',r.machine||'',r.line||'',r.giver||'',r.receiver||'',issueStatusLabel(r)].join(' ');
 }
 function issueRowHtml(r){
   var mat=DATA.materials.filter(function(m){return m.id===r.material_id})[0];
@@ -4934,7 +5080,10 @@ function issueRowHtml(r){
   if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=', disetujui '+esc(r.approved_by);
   else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=', ditolak '+esc(r.approved_by);
   else if(label==='Tercatat')aktor+=', persetujuan tidak tercatat';
-  var meta=[tgl(r.date),num(r.qty)+(u?' '+u:'')].join(' · ');
+  var meta=[tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
+  var lokasi=[r.machine,r.line?('Line '+r.line):''].filter(Boolean).join(', ');
+  if(lokasi)meta+=', '+esc(lokasi);
+  if(r.giver||r.receiver)meta+=', '+esc(r.giver||'—')+' → '+esc(r.receiver||'—');
   if(alasan)meta+=', '+esc(alasan);
   if(ref)meta+=', '+esc(ref);
   if(r.stock_override)meta+=', persetujuan khusus: '+esc(r.override_reason||'');
@@ -5027,12 +5176,12 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
         var nilai=(priceValidJs(m)&&m.stock>0)?rp(m.stock*m.last_price):'—';
         var stokTxt=m.stock_set===false?'belum diatur':num(m.stock)+' '+u+(av!==m.stock?' (tersedia '+num(av)+')':'');
         var nonaktif=m.inactive||m.active===false;
-        var aksiBtn=canManage?'<button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="'+(nonaktif?'1':'0')+'" aria-label="'+(nonaktif?'Aktifkan ':'Nonaktifkan ')+esc(namaTampil(m.name))+'">'+(nonaktif?'Aktifkan':'Nonaktifkan')+'</button>':'';
+        var aksiBtn=canManage?'<span class="stockact-row"><button class="btn secondary stockact" type="button" data-mat-atur="'+m.id+'" aria-label="Atur buffer dan klasifikasi '+esc(namaTampil(m.name))+'">Atur</button><button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="'+(nonaktif?'1':'0')+'" aria-label="'+(nonaktif?'Aktifkan ':'Nonaktifkan ')+esc(namaTampil(m.name))+'">'+(nonaktif?'Aktifkan':'Nonaktifkan')+'</button></span>':'';
         return '<tr><td class="col-kode">'+esc(m.code)+'</td><td class="col-nama"><b>'+esc(namaTampil(m.name))+'</b></td>'
           +'<td class="col-satuan">'+esc(u)+'</td><td class="n col-stok">'+esc(stokTxt)+'</td>'
           +'<td class="n col-buffer">'+(buf==null?'<span class="meta">belum diatur</span>':num(buf))+'</td>'
           +'<td class="n col-harga">'+esc(harga)+'</td><td class="n col-nilai">'+esc(nilai)+'</td>'
-          +'<td class="col-kelas"><span class="kelas '+kelas+'">'+kelasLabel[kelas]+'</span></td>'
+          +'<td class="col-kelas"><span class="kelas-wrap"><span class="kelas '+kelas+'">'+kelasLabel[kelas]+'</span>'+(m.movement_class_override?'<span class="manualtag">manual</span>':'')+'</span></td>'
           +'<td class="col-aksi">'+aksiBtn+'</td>'
           +'</tr>'}).join('')
       +'</tbody></table>'
@@ -5066,6 +5215,80 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
       try{await busy('mat'+id,b,'Menyimpan…',function(){return api('/api/materials/'+id+'/active','POST',{active:to})});
         await loadAll();showMsg('stockMsg',to?'Material diaktifkan.':'Material dinonaktifkan.','ok');
       }catch(e){showMsg('stockMsg',humanErr(e),'err')}
+    })});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mat-atur]'),function(b){
+    b.addEventListener('click',function(){
+      var id=+b.getAttribute('data-mat-atur');
+      var m=(DATA.materialsManage||DATA.materials).filter(function(x){return x.id===id})[0]
+        ||DATA.materials.filter(function(x){return x.id===id})[0];
+      if(!m)return;
+      var buf=bufferOf(m),auto=m.movement_class_auto||kelasOf(m),ov=m.movement_class_override||'';
+      var kelasLabel2={fast:'Fast',slow:'Slow',critical:'Critical'};
+      openDialog({title:'Atur buffer & klasifikasi',sub:namaTampil(m.name)+' ('+m.code+')',okLabel:'Simpan',
+        fields:'<div class="field"><label for="dlgBuffer">Buffer stock ('+esc(unitLabel(m.unit))+')</label>'
+          +'<input id="dlgBuffer" type="text" inputmode="decimal" autocomplete="off" value="'+(buf==null?'':esc(String(buf)))+'" placeholder="Kosong = belum diatur">'
+          +'<p class="hint">Kosongkan lalu simpan untuk menghapus buffer.</p></div>'
+          +'<div class="field"><label for="dlgKelas">Klasifikasi Fast/Slow/Critical</label>'
+          +'<select id="dlgKelas"><option value=""'+(ov===''?' selected':'')+'>Otomatis (saat ini '+kelasLabel2[auto]+')</option>'
+          +['fast','slow','critical'].map(function(k){return '<option value="'+k+'"'+(ov===k?' selected':'')+'>'+kelasLabel2[k]+' (manual)</option>'}).join('')
+          +'</select><p class="hint">Manual mengalahkan hitungan otomatis. Pilih Otomatis untuk kembali.</p></div>'
+          +'<div class="field"><label for="dlgAlasan">Alasan <span class="req">*</span></label>'
+          +'<input id="dlgAlasan" type="text" maxlength="300" placeholder="Contoh: buffer hasil opname gudang"></div>',
+        onSubmit:async function(){
+          var alasan=$('dlgAlasan').value.trim();
+          if(alasan.length<5)throw new Error('Alasan wajib diisi, minimal 5 karakter.');
+          var bufRaw=$('dlgBuffer').value.trim();
+          var bufBaru=bufRaw===''?null:parseID(bufRaw);
+          if(bufBaru!==null&&(!isFinite(bufBaru)||bufBaru<0))throw new Error('Buffer harus angka tidak negatif, atau kosongkan.');
+          if(bufBaru!==null&&String(m.unit).toLowerCase()==='pcs'&&Math.floor(bufBaru)!==bufBaru)throw new Error('Buffer untuk satuan Pcs harus bilangan bulat.');
+          var kelasBaru=$('dlgKelas').value;
+          var bufBerubah=(buf==null)!==(bufBaru==null)||(buf!=null&&bufBaru!=null&&buf!==bufBaru);
+          var kelasBerubah=kelasBaru!==ov;
+          if(!bufBerubah&&!kelasBerubah)throw new Error('Tidak ada perubahan buffer atau klasifikasi.');
+          if(bufBerubah)await api('/api/materials/'+id+'/buffer','POST',{buffer_stock:bufBaru,reason:alasan});
+          if(kelasBerubah)await api('/api/materials/'+id+'/movement-class','POST',{movement_class_override:kelasBaru||null,reason:alasan});
+          closeDialog();await loadAll();
+          showMsg('stockMsg','Buffer dan klasifikasi '+namaTampil(m.name)+' tersimpan.','ok');
+        }});
+    })});
+}
+/* Permintaan sparepart baru tanpa kode material (v1.13.0). */
+function reqStatusLabel(st){return{MENUNGGU:'Menunggu',DIPROSES:'Diproses',SELESAI:'Selesai',DITOLAK:'Ditolak'}[st]||st}
+function renderRequests(){
+  var el=$('reqList');if(!el)return;
+  var canManage=isSparepart()||isAdmin();
+  var title=$('reqListTitle');
+  if(title)title.textContent=(canManage||isManagement())?'Semua permintaan sparepart baru':'Permintaan saya';
+  var rows=(DATA.requests||[]).slice().sort(function(a,b){
+    return a.date===b.date?b.id-a.id:(a.date<b.date?1:-1)});
+  if(!rows.length){el.innerHTML='<p class="empty">Belum ada permintaan sparepart baru.</p>';return}
+  el.innerHTML=rows.map(function(q){
+    var pillCls=q.status==='SELESAI'?'ok':(q.status==='DITOLAK'?'bad':(q.status==='DIPROSES'?'neutral':'wait'));
+    var meta=[tgl(q.date),num(q.qty)+' '+esc(q.unit||'')].join(' · ');
+    if(q.spec)meta+=', '+esc(q.spec);
+    var lokasi=[q.machine,q.line?('Line '+q.line):''].filter(Boolean).join(', ');
+    if(lokasi)meta+=', '+esc(lokasi);
+    var act=canManage?'<div class="reqact"><label class="sr-only" for="reqStatus'+q.id+'">Status permintaan '+esc(q.name)+'</label>'
+      +'<select id="reqStatus'+q.id+'">'
+      +['MENUNGGU','DIPROSES','SELESAI','DITOLAK'].map(function(st){
+          return '<option value="'+st+'"'+(q.status===st?' selected':'')+'>'+reqStatusLabel(st)+'</option>'}).join('')
+      +'</select><input id="reqNote'+q.id+'" type="text" maxlength="500" placeholder="Catatan (boleh kosong)" aria-label="Catatan status">'
+      +'<button class="btn secondary small" type="button" data-req-status="'+q.id+'">Simpan status</button></div>':'';
+    return '<div class="row"><div class="main"><strong>'+esc(q.name)+'</strong>'
+      +'<div class="meta">'+meta+'</div>'
+      +'<div class="meta">'+esc(q.reason||'')+' · diminta '+esc(q.requested_by||'—')
+      +(q.note?', catatan: '+esc(q.note):'')+'</div>'+act+'</div>'
+      +'<div class="rowside"><span class="pill '+pillCls+'">'+esc(reqStatusLabel(q.status))+'</span></div></div>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('[data-req-status]'),function(b){
+    b.addEventListener('click',async function(){
+      var id=b.getAttribute('data-req-status');
+      var st=$('reqStatus'+id).value,note=$('reqNote'+id).value.trim();
+      try{await busy('req'+id,b,'Menyimpan…',function(){
+          return api('/api/sparepart/requests/'+id+'/status','POST',{status:st,note:note})});
+        await loadAll();
+        showMsg('reqListMsg','Status permintaan menjadi '+reqStatusLabel(st)+'.','ok');
+      }catch(e){showMsg('reqListMsg',humanErr(e),'err')}
     })});
 }
 async function processIssue(btn,action){
@@ -5398,13 +5621,26 @@ $('issueForm').addEventListener('submit',async function(ev){ev.preventDefault();
   var overrideReason=($('issueOverride')||{}).value?$('issueOverride').value.trim():'';
   if(mat){var res=DATA.issues.filter(function(x){return x.material_id===mat.id&&x.status==='PENDING'&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
     if(qty>mat.stock-res&&overrideReason.length<10){showMsg('sMsg','Jumlah melebihi stok tersedia '+num(mat.stock-res)+' '+mat.unit+' (stok tercatat '+num(mat.stock)+', sudah dipesan '+num(res)+'). Isi alasan persetujuan khusus, atau kurangi jumlahnya.','warn');return}}
+  if(!$('issueMachine').value.trim()||!$('issueGiver').value.trim()||!$('issueReceiver').value.trim()){showMsg('sMsg','Mesin, pemberi, dan penerima wajib diisi.','warn');return}
   if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan dan referensi pekerjaan wajib diisi.','warn');return}
   try{await busy('issue',$('issueBtn'),'Mengirim…',async function(){
-      var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),override_reason:overrideReason});
+      var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),giver:$('issueGiver').value.trim(),receiver:$('issueReceiver').value.trim(),override_reason:overrideReason});
       showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+'. Menunggu persetujuan Admin Sparepart.','ok');
       $('qty').value='';$('reason').value='';$('job').value='';$('issueNote').value='';if($('issueOverride'))$('issueOverride').value='';saveDraft()});
     await loadAll();
   }catch(e){showMsg('sMsg',humanErr(e),'err')}});
+$('reqForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('reqMsg');
+  var qty=parseID($('reqQty').value);
+  if($('reqName').value.trim().length<3){showMsg('reqMsg','Nama sparepart wajib diisi, minimal 3 karakter.','warn');$('reqName').focus();return}
+  if(!isFinite(qty)||qty<=0){showMsg('reqMsg','Jumlah harus lebih dari 0.','warn');return}
+  if(!$('reqUnit').value.trim()){showMsg('reqMsg','Satuan wajib diisi, contoh Pcs, Set, Meter.','warn');return}
+  if($('reqReason').value.trim().length<5){showMsg('reqMsg','Alasan atau kebutuhan wajib diisi, minimal 5 karakter.','warn');return}
+  try{await busy('reqnew',$('reqBtn'),'Mengirim…',async function(){
+      var q=await api('/api/sparepart/requests','POST',{name:$('reqName').value.trim(),spec:$('reqSpec').value.trim(),qty:qty,unit:$('reqUnit').value.trim(),machine:$('reqMachine').value.trim(),line:$('reqLine').value.trim(),reason:$('reqReason').value.trim(),date:$('reqDate').value||today()});
+      showMsg('reqMsg','Permintaan '+q.name+' terkirim. Status: Menunggu, dikelola Admin Sparepart.','ok');
+      ['reqName','reqSpec','reqQty','reqUnit','reqMachine','reqLine','reqReason'].forEach(function(id){$(id).value=''});});
+    await loadAll();
+  }catch(e){showMsg('reqMsg',humanErr(e),'err')}});
 $('udate').addEventListener('input',function(){$('uPreview').className='preview';hideMsg('uMsg');setUrlState('utility-input',{tanggal:$('udate').value===today()?null:$('udate').value},true);renderUFields()});
 if($('resetUBtn'))$('resetUBtn').addEventListener('click',function(){
   var filled=Array.prototype.some.call(document.querySelectorAll('[data-uinput]'),function(i){return i.value.trim()});
@@ -5890,7 +6126,8 @@ Array.prototype.forEach.call(document.querySelectorAll('#lapKel button'),functio
   b.addEventListener('click',function(){LAP.kel=b.getAttribute('data-kel');LAP.per=LAP_PER[LAP.kel][0][0];LAP.sortK='';renderRoleHome()})});
 
 enhanceDateTime();
-['udate','pdate','siDate','issueDate'].forEach(function(id){if($(id)){$(id).value=today();$(id).max=today()}});
+['udate','pdate','siDate','issueDate','reqDate'].forEach(function(id){if($(id)){$(id).value=today();$(id).max=today()}});
+if($('issueTime'))$('issueTime').value=witaParts().time;
 stampUTime();
 restoreDraft();pocValidate();buildNav();
 if(T&&ME){ME.must_change=false;
@@ -6032,7 +6269,7 @@ function openProfile(trigger){
     +'<p class="hint">Otomatis mengikuti tema perangkat. Pilihan tersimpan di perangkat ini.</p></div>'
     +'<div class="actions two mt12"><button class="btn secondary" type="button" id="popChangePw">Ubah kata sandi</button>'
     +'<button class="btn secondary" type="button" id="popLogout">Keluar</button></div>'
-    +'<p class="sub mt8">ESS v1.12.0</p>','profile',trigger||$('navProfile')))return;
+    +'<p class="sub mt8">ESS v1.13.0</p>','profile',trigger||$('navProfile')))return;
   markThemeSeg();
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
     b.addEventListener('click',function(){setThemePref(b.getAttribute('data-theme-pref'));markThemeSeg()})});
@@ -7869,7 +8106,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 			"days": a.Days, "cost": round(a.Cost), "cost_known": a.CostKnown,
 			"share_pct": share, "prev_month_cost": round(a.PrevCost),
 			"prev_month_same_period_cost": round(a.PrevCost),
-			"prev_days": a.PrevDays, "delta_pct": deltaPct(a.Cost, a.PrevCost),
+			"prev_days":                   a.PrevDays, "delta_pct": deltaPct(a.Cost, a.PrevCost),
 			"delta_rp": round(a.Cost - a.PrevCost)})
 	}
 	// Tren + rincian harian bulan terpilih (1..displayEnd).
@@ -8128,7 +8365,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 	summary["ratio_basis"] = map[string]any{"complete_days_only": true,
 		"solar_not_required": true, "days_used": rDays,
 		"solar_missing_days": solarMissing,
-		"utility_cost": rCost, "poc_pcs": rPcs, "from": rFirst, "to": rLast,
+		"utility_cost":       rCost, "poc_pcs": rPcs, "from": rFirst, "to": rLast,
 		"label": ratioLabel, "prev_days_used": pDays}
 	if driver != nil {
 		summary["driver"] = map[string]any{"meter_id": driver.ID,
@@ -8310,7 +8547,10 @@ func auditLabelGo(action string) string {
 		"atur_tarif_meter": "Tarif meter diatur", "restore_backup": "Data dipulihkan dari backup",
 		"ganti_kata_sandi": "Kata sandi diganti", "buat_user": "Pengguna dibuat",
 		"ubah_status_material": "Status aktif material diubah", "atur_buffer_material": "Buffer stok material diatur",
-		"impor_stok": "Stok/buffer/harga diperbarui lewat impor", "import_stock": "Impor Stok",
+		"atur_kelas_material":                   "Klasifikasi Fast/Slow/Critical material diatur",
+		"buat_permintaan_sparepart_baru":        "Permintaan sparepart baru dibuat",
+		"ubah_status_permintaan_sparepart_baru": "Status permintaan sparepart baru diubah",
+		"impor_stok":                            "Stok/buffer/harga diperbarui lewat impor", "import_stock": "Impor Stok",
 	}
 	if l, ok := labels[action]; ok {
 		return l
@@ -8336,6 +8576,9 @@ func auditEntityGo(entity string) string {
 	}
 	if entity == "config:sparepart_budget" {
 		return "Anggaran sparepart bulanan"
+	}
+	if strings.HasPrefix(entity, "sparepart_request:") {
+		return "Permintaan sparepart baru nomor " + strings.TrimPrefix(entity, "sparepart_request:")
 	}
 	if strings.HasPrefix(entity, "issue:") {
 		return "Permintaan pemakaian nomor " + strings.TrimPrefix(entity, "issue:")
@@ -9467,6 +9710,11 @@ func registerBackend(mux *http.ServeMux) {
 			}
 		}
 		for _, m := range restored.Materials {
+			if m.MovementClassOverride != "" && m.MovementClassOverride != "fast" &&
+				m.MovementClassOverride != "slow" && m.MovementClassOverride != "critical" {
+				errJSON(w, 400, "backup berisi klasifikasi material tidak valid; restore ditolak, data lama utuh")
+				return
+			}
 			if !finite(m.Stock) || !finite(m.LastPrice) || m.LastPrice < 0 || m.Code == "" {
 				errJSON(w, 400, "backup berisi material tidak valid; restore ditolak, data lama utuh")
 				return
@@ -9482,6 +9730,14 @@ func registerBackend(mux *http.ServeMux) {
 			if _, err := time.Parse("2006-01", b.EffectiveMonth); err != nil ||
 				(b.Monthly != nil && (!finite(*b.Monthly) || *b.Monthly <= 0)) {
 				errJSON(w, 400, "backup berisi riwayat anggaran tidak valid; restore ditolak, data lama utuh")
+				return
+			}
+		}
+		for _, q := range restored.SparepartRequests {
+			if q.Name == "" || !finite(q.Qty) || q.Qty <= 0 ||
+				(q.Status != "MENUNGGU" && q.Status != "DIPROSES" &&
+					q.Status != "SELESAI" && q.Status != "DITOLAK") {
+				errJSON(w, 400, "backup berisi permintaan sparepart baru tidak valid; restore ditolak, data lama utuh")
 				return
 			}
 		}
@@ -9514,6 +9770,9 @@ func registerBackend(mux *http.ServeMux) {
 		}
 		if restored.Issues == nil {
 			restored.Issues = []Issue{}
+		}
+		if restored.SparepartRequests == nil {
+			restored.SparepartRequests = []SparepartRequest{}
 		}
 		if restored.Audit == nil {
 			restored.Audit = []AuditEntry{}
@@ -9679,7 +9938,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.12.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.13.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -10878,7 +11137,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.12.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.13.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -11480,6 +11739,12 @@ func main() {
 			Note           string  `json:"note"`
 			Date           string  `json:"date"`
 			OverrideReason string  `json:"override_reason"`
+			// v1.13.0 AidaForm Penggunaan Sparepart.
+			Machine  string `json:"machine"`
+			Line     string `json:"line"`
+			Giver    string `json:"giver"`
+			Receiver string `json:"receiver"`
+			Time     string `json:"time"`
 		}
 		if !decode(w, r, &in) {
 			return
@@ -11499,6 +11764,28 @@ func main() {
 			issueDate = in.Date
 		}
 		in.JobRef = strings.TrimSpace(in.JobRef)
+		in.Machine = strings.TrimSpace(in.Machine)
+		in.Line = strings.TrimSpace(in.Line)
+		in.Giver = strings.TrimSpace(in.Giver)
+		in.Receiver = strings.TrimSpace(in.Receiver)
+		in.Time = strings.TrimSpace(in.Time)
+		// Mesin, Pemberi, Penerima wajib (AidaForm); Line boleh kosong
+		// karena tidak semua mesin berada di line. Waktu kosong =
+		// jam kirim WITA, terisi harus HH:MM yang sah.
+		if in.Machine == "" || in.Giver == "" || in.Receiver == "" {
+			errJSON(w, 400, "mesin, pemberi, dan penerima wajib diisi")
+			return
+		}
+		if len(in.Machine) > 120 || len(in.Line) > 80 || len(in.Giver) > 120 || len(in.Receiver) > 120 {
+			errJSON(w, 400, "mesin, line, pemberi, atau penerima terlalu panjang")
+			return
+		}
+		if in.Time == "" {
+			in.Time = time.Now().UTC().Add(8 * time.Hour).Format("15:04")
+		} else if _, err := time.Parse("15:04", in.Time); err != nil {
+			errJSON(w, 400, "waktu harus format jam:menit, contoh 08:30")
+			return
+		}
 		if in.Reason == "" || in.JobRef == "" {
 			errJSON(w, 400, "alasan pengambilan dan referensi pekerjaan wajib diisi")
 			return
@@ -11540,10 +11827,11 @@ func main() {
 				}
 				snap := snapshot()
 				iss := Issue{ID: store.NextID, Date: issueDate, MaterialID: m.ID, Material: m.Name, Qty: in.Qty, Price: price, Amount: amount, Store: "4000", Reason: in.Reason, JobRef: in.JobRef, Note: in.Note, Status: "PENDING", RequestedBy: u.Email,
+					Machine: in.Machine, Line: in.Line, Giver: in.Giver, Receiver: in.Receiver, Time: in.Time,
 					StockOverride: override, OverrideReason: strings.TrimSpace(in.OverrideReason), AmountKnown: known}
 				store.NextID++
 				store.Issues = append(store.Issues, iss)
-				enqueueOrs("good_issue", iss.ID, iss.Date, u.Email, map[string]any{"tanggal": iss.Date, "material_id": iss.MaterialID, "material": iss.Material, "qty": iss.Qty, "satuan": m.Unit, "store": iss.Store, "alasan": iss.Reason, "referensi": iss.JobRef, "keterangan": iss.Note, "status_ess": iss.Status})
+				enqueueOrs("good_issue", iss.ID, iss.Date, u.Email, map[string]any{"tanggal": iss.Date, "waktu": iss.Time, "mesin": iss.Machine, "line": iss.Line, "pemberi": iss.Giver, "penerima": iss.Receiver, "material_id": iss.MaterialID, "material": iss.Material, "qty": iss.Qty, "satuan": m.Unit, "store": iss.Store, "alasan": iss.Reason, "referensi": iss.JobRef, "keterangan": iss.Note, "status_ess": iss.Status})
 				if !persistOrRollback(w, snap) {
 					return
 				}
@@ -11882,7 +12170,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.12.0 listening on", port)
+	fmt.Println("ESS Go v1.13.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
@@ -11945,6 +12233,14 @@ func reservedByMaterial() map[int]float64 {
 //  2. fast:     pemakaian APPROVED >= 4 kali dalam 90 hari.
 //  3. slow:     selain itu (termasuk 0 kali; bedakan lewat usage_count_90).
 func movementClass(m Material, available float64, s90 usageStat) string {
+	// Override manual (v1.13.0) mengalahkan hitungan otomatis.
+	switch m.MovementClassOverride {
+	case "fast", "slow", "critical":
+		return m.MovementClassOverride
+	}
+	return movementClassAuto(m, available, s90)
+}
+func movementClassAuto(m Material, available float64, s90 usageStat) string {
 	if m.BufferStock != nil && m.StockSet && available <= *m.BufferStock {
 		return "critical"
 	}
@@ -11977,7 +12273,8 @@ func viewMaterialWith(m Material, res float64, s90 usageStat) materialView {
 	return materialView{Material: m, PriceStatus: priceStatus(m), PriceValid: priceValid(m),
 		Reserved: round(res), Available: avail, CanIssue: !m.Inactive && avail > 0,
 		Active: !m.Inactive, MovementClass: movementClass(m, avail, s90),
-		UsageCount90: s90.Count, UsageQty90: s90.Qty, LastUsed90: last,
+		MovementClassAuto: movementClassAuto(m, avail, s90),
+		UsageCount90:      s90.Count, UsageQty90: s90.Qty, LastUsed90: last,
 		BufferStatus: bufferStatus(m, avail)}
 }
 
@@ -12042,7 +12339,7 @@ func registerLangkah2(mux *http.ServeMux) {
 		}
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		if len(parts) != 4 || parts[0] != "api" || parts[1] != "materials" ||
-			(parts[3] != "active" && parts[3] != "buffer") {
+			(parts[3] != "active" && parts[3] != "buffer" && parts[3] != "movement-class") {
 			errJSON(w, 404, "not found")
 			return
 		}
@@ -12053,6 +12350,10 @@ func registerLangkah2(mux *http.ServeMux) {
 		}
 		if parts[3] == "buffer" {
 			materialBufferHandler(w, r, u, id)
+			return
+		}
+		if parts[3] == "movement-class" {
+			materialMovementClassHandler(w, r, u, id)
 			return
 		}
 		var in struct {
@@ -12100,6 +12401,10 @@ func registerLangkah2(mux *http.ServeMux) {
 	// XLSX juga diterima lewat parser existing). Lihat stockImportHandler.
 	mux.HandleFunc("/api/stock/import", stockImportHandler)
 	mux.HandleFunc("/api/stock/import/preview", stockImportHandler)
+
+	// Permintaan sparepart baru tanpa kode material (v1.13.0).
+	mux.HandleFunc("/api/sparepart/requests", sparepartRequestsHandler)
+	mux.HandleFunc("/api/sparepart/requests/", sparepartRequestStatusHandler)
 
 	// GET /api/monitoring?days=30|90|365&limit=20
 	mux.HandleFunc("/api/monitoring", monitoringHandler)
@@ -12164,6 +12469,252 @@ func materialBufferHandler(w http.ResponseWriter, r *http.Request, u User, id in
 		return
 	}
 	writeJSON(w, 200, map[string]any{"material": viewMaterial(*m), "changed": true})
+}
+
+// POST /api/materials/{id}/movement-class
+// {movement_class_override: "fast"|"slow"|"critical"|null, reason}
+// Override manual mengalahkan hitungan otomatis; null/kosong =
+// kembali otomatis. Hanya Admin Sparepart/Administrator (gerbang di
+// registerLangkah2), alasan wajib, tercatat audit sebelum/sesudah.
+func materialMovementClassHandler(w http.ResponseWriter, r *http.Request, u User, id int) {
+	var raw map[string]json.RawMessage
+	if !decode(w, r, &raw) {
+		return
+	}
+	rawCls, present := raw["movement_class_override"]
+	if !present {
+		errJSON(w, 400, "isi movement_class_override fast, slow, critical, atau null untuk kembali otomatis")
+		return
+	}
+	var reason string
+	if rb, ok := raw["reason"]; ok {
+		_ = json.Unmarshal(rb, &reason)
+	}
+	reason = strings.TrimSpace(reason)
+	if len(reason) < 5 || len(reason) > 300 {
+		errJSON(w, 400, "alasan penetapan klasifikasi wajib diisi, minimal 5 karakter")
+		return
+	}
+	cls := ""
+	if string(rawCls) != "null" {
+		if err := json.Unmarshal(rawCls, &cls); err != nil {
+			errJSON(w, 400, "movement_class_override tidak valid")
+			return
+		}
+		cls = strings.ToLower(strings.TrimSpace(cls))
+		if cls != "" && cls != "fast" && cls != "slow" && cls != "critical" {
+			errJSON(w, 400, "klasifikasi harus Fast, Slow, Critical, atau kosong untuk otomatis")
+			return
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	m := findMaterialByID(id)
+	if m == nil {
+		errJSON(w, 404, "material tidak ditemukan")
+		return
+	}
+	if m.MovementClassOverride == cls {
+		writeJSON(w, 200, map[string]any{"material": viewMaterial(*m), "changed": false})
+		return
+	}
+	snap := snapshot()
+	before := materialAuditState(*m)
+	m.MovementClassOverride = cls
+	if cls == "" {
+		m.MovementClassOverrideBy = ""
+		m.MovementClassOverrideAt = ""
+	} else {
+		m.MovementClassOverrideBy = u.Email
+		m.MovementClassOverrideAt = nowWITA()
+	}
+	audit(u.Email, "atur_kelas_material", fmt.Sprintf("material:%d", m.ID),
+		reason, before, materialAuditState(*m))
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 200, map[string]any{"material": viewMaterial(*m), "changed": true})
+}
+
+func sparepartRequestStatusLabel(s string) string {
+	switch s {
+	case "MENUNGGU":
+		return "Menunggu"
+	case "DIPROSES":
+		return "Diproses"
+	case "SELESAI":
+		return "Selesai"
+	case "DITOLAK":
+		return "Ditolak"
+	}
+	return s
+}
+
+// GET/POST /api/sparepart/requests — permintaan tanpa kode material.
+// Buat: peran peminta (Operator/Shift Leader/SPV/Admin Sparepart/
+// Administrator). Lihat: pengelola + Manajemen semua, peminta hanya
+// miliknya. Peminta selalu akun login, tidak bisa diisi orang lain.
+func sparepartRequestsHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "GET", "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok {
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if r.Method == "GET" {
+		out := []SparepartRequest{}
+		seeAll := u.Role == "sparepart" || u.Role == "admin" || u.Role == "management"
+		for _, q := range store.SparepartRequests {
+			if seeAll || q.RequestedBy == u.Email {
+				out = append(out, q)
+			}
+		}
+		writeJSON(w, 200, out)
+		return
+	}
+	if !requireRole(w, u, "admin", "operator", "spv", "shiftleader", "sparepart") {
+		return
+	}
+	var in struct {
+		Name    string  `json:"name"`
+		Spec    string  `json:"spec"`
+		Qty     float64 `json:"qty"`
+		Unit    string  `json:"unit"`
+		Machine string  `json:"machine"`
+		Line    string  `json:"line"`
+		Reason  string  `json:"reason"`
+		Date    string  `json:"date"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Name = strings.TrimSpace(in.Name)
+	in.Spec = strings.TrimSpace(in.Spec)
+	in.Unit = strings.TrimSpace(in.Unit)
+	in.Machine = strings.TrimSpace(in.Machine)
+	in.Line = strings.TrimSpace(in.Line)
+	in.Reason = strings.TrimSpace(in.Reason)
+	if len(in.Name) < 3 || len(in.Name) > 200 {
+		errJSON(w, 400, "nama sparepart wajib diisi, minimal 3 karakter")
+		return
+	}
+	if !finite(in.Qty) || in.Qty <= 0 || in.Qty > 1000000 {
+		errJSON(w, 400, "jumlah harus lebih dari 0")
+		return
+	}
+	if in.Unit == "" || len(in.Unit) > 30 {
+		errJSON(w, 400, "satuan wajib diisi, contoh Pcs, Set, Meter")
+		return
+	}
+	if len(in.Reason) < 5 || len(in.Reason) > 500 {
+		errJSON(w, 400, "alasan atau kebutuhan wajib diisi, minimal 5 karakter")
+		return
+	}
+	if len(in.Spec) > 500 || len(in.Machine) > 120 || len(in.Line) > 80 {
+		errJSON(w, 400, "spesifikasi, mesin, atau line terlalu panjang")
+		return
+	}
+	date := todayWITA()
+	if strings.TrimSpace(in.Date) != "" {
+		if _, err := time.Parse("2006-01-02", in.Date); err != nil || in.Date > date {
+			errJSON(w, 400, "tanggal permintaan tidak wajar")
+			return
+		}
+		date = in.Date
+	}
+	snap := snapshot()
+	q := SparepartRequest{ID: store.NextID, Date: date, Name: in.Name, Spec: in.Spec,
+		Qty: in.Qty, Unit: in.Unit, Machine: in.Machine, Line: in.Line,
+		Reason: in.Reason, RequestedBy: u.Email, Status: "MENUNGGU",
+		CreatedAt: nowWITA()}
+	store.NextID++
+	store.SparepartRequests = append(store.SparepartRequests, q)
+	audit(u.Email, "buat_permintaan_sparepart_baru",
+		fmt.Sprintf("sparepart_request:%d", q.ID), in.Reason, nil, q)
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 201, q)
+}
+
+// POST /api/sparepart/requests/{id}/status {status, note}
+// Hanya Admin Sparepart/Administrator. Status sah: MENUNGGU, DIPROSES,
+// SELESAI, DITOLAK. Setiap perubahan tercatat audit.
+func sparepartRequestStatusHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "POST") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok || !requireRole(w, u, "sparepart", "admin") {
+		return
+	}
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(parts) != 5 || parts[4] != "status" {
+		errJSON(w, 404, "not found")
+		return
+	}
+	id, err := strconv.Atoi(parts[3])
+	if err != nil || id <= 0 {
+		errJSON(w, 404, "permintaan tidak ditemukan")
+		return
+	}
+	var in struct {
+		Status string `json:"status"`
+		Note   string `json:"note"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Status = strings.ToUpper(strings.TrimSpace(in.Status))
+	in.Note = strings.TrimSpace(in.Note)
+	if in.Status != "MENUNGGU" && in.Status != "DIPROSES" &&
+		in.Status != "SELESAI" && in.Status != "DITOLAK" {
+		errJSON(w, 400, "status harus Menunggu, Diproses, Selesai, atau Ditolak")
+		return
+	}
+	if len(in.Note) > 500 {
+		errJSON(w, 400, "catatan terlalu panjang")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	for i := range store.SparepartRequests {
+		if store.SparepartRequests[i].ID != id {
+			continue
+		}
+		if store.SparepartRequests[i].Status == in.Status && in.Note == "" {
+			writeJSON(w, 200, map[string]any{"request": store.SparepartRequests[i], "changed": false})
+			return
+		}
+		snap := snapshot()
+		before := store.SparepartRequests[i]
+		store.SparepartRequests[i].Status = in.Status
+		if in.Note != "" {
+			store.SparepartRequests[i].Note = in.Note
+		}
+		store.SparepartRequests[i].UpdatedBy = u.Email
+		store.SparepartRequests[i].UpdatedAt = nowWITA()
+		audit(u.Email, "ubah_status_permintaan_sparepart_baru",
+			fmt.Sprintf("sparepart_request:%d", id),
+			sparepartRequestStatusLabel(before.Status)+" menjadi "+
+				sparepartRequestStatusLabel(in.Status)+
+				func() string {
+					if in.Note != "" {
+						return ": " + in.Note
+					}
+					return ""
+				}(),
+			before, store.SparepartRequests[i])
+		if !persistOrRollback(w, snap) {
+			return
+		}
+		writeJSON(w, 200, map[string]any{"request": store.SparepartRequests[i], "changed": true})
+		return
+	}
+	errJSON(w, 404, "permintaan tidak ditemukan")
 }
 
 func stockState(m Material) map[string]any {
@@ -12463,18 +13014,20 @@ func monitoringHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	res := reservedByMaterial()
 	type topRow struct {
-		MaterialID    int      `json:"material_id"`
-		Code          string   `json:"code"`
-		Name          string   `json:"name"`
-		Unit          string   `json:"unit"`
-		Active        bool     `json:"active"`
-		Stock         float64  `json:"stock"`
-		StockSet      bool     `json:"stock_set"`
-		BufferStock   *float64 `json:"buffer_stock"`
-		MovementClass string   `json:"movement_class"`
-		Count         int      `json:"count"`
-		Qty           float64  `json:"qty"`
-		LastUsed      string   `json:"last_used"`
+		MaterialID            int      `json:"material_id"`
+		Code                  string   `json:"code"`
+		Name                  string   `json:"name"`
+		Unit                  string   `json:"unit"`
+		Active                bool     `json:"active"`
+		Stock                 float64  `json:"stock"`
+		StockSet              bool     `json:"stock_set"`
+		BufferStock           *float64 `json:"buffer_stock"`
+		MovementClass         string   `json:"movement_class"`
+		MovementClassAuto     string   `json:"movement_class_auto"`
+		MovementClassOverride string   `json:"movement_class_override,omitempty"`
+		Count                 int      `json:"count"`
+		Qty                   float64  `json:"qty"`
+		LastUsed              string   `json:"last_used"`
 	}
 	top := []topRow{}
 	for _, m := range store.Materials {
@@ -12485,8 +13038,8 @@ func monitoringHandler(w http.ResponseWriter, r *http.Request) {
 		top = append(top, topRow{MaterialID: m.ID, Code: m.Code, Name: m.Name,
 			Unit: m.Unit, Active: !m.Inactive, Stock: m.Stock, StockSet: m.StockSet,
 			BufferStock:   m.BufferStock,
-			MovementClass: movementClass(m, round(m.Stock-res[m.ID]), stats90[m.ID]),
-			Count:         s.Count, Qty: s.Qty, LastUsed: s.LastUsed})
+			MovementClass: movementClass(m, round(m.Stock-res[m.ID]), stats90[m.ID]), MovementClassAuto: movementClassAuto(m, round(m.Stock-res[m.ID]), stats90[m.ID]), MovementClassOverride: m.MovementClassOverride,
+			Count: s.Count, Qty: s.Qty, LastUsed: s.LastUsed})
 	}
 	sort.Slice(top, func(i, j int) bool {
 		if top[i].Count != top[j].Count {
