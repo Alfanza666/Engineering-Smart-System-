@@ -199,30 +199,40 @@ type Material struct {
 	PriceSet bool `json:"price_set"`
 }
 type Issue struct {
-	ID          int      `json:"id"`
-	Date        string   `json:"date,omitempty"`
-	MaterialID  int      `json:"material_id"`
-	Material    string   `json:"material,omitempty"`
-	Qty         float64  `json:"qty"`
-	Price       float64  `json:"price"`
-	Amount      float64  `json:"amount"`
-	Store       string   `json:"store"`
-	Reason      string   `json:"reason"`
-	JobRef      string   `json:"job_ref"`
-	Note        string   `json:"note,omitempty"`
-	Status      string   `json:"status"`
-	RequestedBy string   `json:"requested_by"`
-	ApprovedBy  string   `json:"approved_by,omitempty"`
-	StockAfter  *float64 `json:"stock_after,omitempty"`
-	Origin      string   `json:"origin,omitempty"`
+	ID          int     `json:"id"`
+	Date        string  `json:"date,omitempty"`
+	MaterialID  int     `json:"material_id"`
+	Material    string  `json:"material,omitempty"`
+	Qty         float64 `json:"qty"`
+	Price       float64 `json:"price"`
+	Amount      float64 `json:"amount"`
+	Store       string  `json:"store"`
+	Reason      string  `json:"reason"`
+	JobRef      string  `json:"job_ref"`
+	Note        string  `json:"note,omitempty"`
+	Status      string  `json:"status"`
+	RequestedBy string  `json:"requested_by"`
+	ApprovedBy  string  `json:"approved_by,omitempty"`
+	// v1.19.0 paraf elektronik: siapa menyetujui/menolak dan kapan.
+	// Data lama kosong = belum tercatat, tidak dikarang.
+	ApprovedAt      string   `json:"approved_at,omitempty"`
+	RequestedByName string   `json:"requested_by_name,omitempty"`
+	ApprovedByName  string   `json:"approved_by_name,omitempty"`
+	StockAfter      *float64 `json:"stock_after,omitempty"`
+	Origin          string   `json:"origin,omitempty"`
 	// Fase 2 H5: persetujuan khusus pengeluaran melebihi stok tersedia.
 	// v1.13.0 field AidaForm Penggunaan Sparepart: Mesin, Line,
 	// Pemberi, Penerima, Waktu. Data lama kosong = belum tercatat.
-	Machine        string `json:"machine,omitempty"`
-	Line           string `json:"line,omitempty"`
-	Giver          string `json:"giver,omitempty"`
-	Receiver       string `json:"receiver,omitempty"`
-	Time           string `json:"time,omitempty"`
+	Machine  string `json:"machine,omitempty"`
+	Line     string `json:"line,omitempty"`
+	Giver    string `json:"giver,omitempty"`
+	Receiver string `json:"receiver,omitempty"`
+	Time     string `json:"time,omitempty"`
+	// v1.19.0: pihak pemakai. "" = pengambil sendiri, "SCM" = dicatat
+	// Admin Sparepart atas nama SCM (Paraf User tercetak SCM; Penerima
+	// tetap nama akun pencatat, Pemberi nama penyetuju). Data lama
+	// tanpa penanda = mode biasa.
+	UserParty      string `json:"user_party,omitempty"`
 	StockOverride  bool   `json:"stock_override,omitempty"`
 	OverrideReason string `json:"override_reason,omitempty"`
 	OverrideBy     string `json:"override_by,omitempty"`
@@ -715,7 +725,9 @@ func notificationItems(u User) []notifItem {
 		if is.Status != "PENDING" {
 			continue
 		}
-		if (u.Role == "operator" || u.Role == "shiftleader" || u.Role == "spv") && is.RequestedBy != u.Email {
+		// Approver terkait = Admin Sparepart + Administrator; peran
+		// lain (termasuk Manajemen) hanya melihat permintaannya sendiri.
+		if u.Role != "sparepart" && u.Role != "admin" && is.RequestedBy != u.Email {
 			continue
 		}
 		out = append(out, notifItem{"persetujuan", strconv.Itoa(is.ID),
@@ -2595,7 +2607,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.18.0">
+<meta name="ess-version" content="1.19.1">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -3142,6 +3154,8 @@ dialog.forcefull::backdrop{background:var(--bg)}
 .combo-chips i.bad{background:var(--danger-soft);color:var(--danger-ink)}
 .lockwrap{position:relative}
 .lockwrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.checkrow{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.checkrow input{width:20px;height:20px;flex:none;accent-color:var(--primary)}
 .ctxgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
 .stickybar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;background:var(--card);border:1px solid var(--line);border-radius:var(--r-inner);padding:var(--s-2);box-shadow:var(--shadow-pop)}
 @media(min-width:1024px){.stickybar{bottom:16px}}
@@ -4101,10 +4115,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
                 </div>
               <div class="field"><label>Nilai pengambilan & pemakaian</label><div class="totalbox num" id="matTotal">—</div></div>
-              <div class="field"><label for="issueGiver">Pemberi <span class="req">*</span></label>
-                <input id="issueGiver" type="text" maxlength="120" placeholder="Nama yang menyerahkan"></div>
-              <div class="field"><label for="issueReceiver">Penerima <span class="req">*</span></label>
-                <input id="issueReceiver" type="text" maxlength="120" placeholder="Nama yang menerima"></div>
+              <div class="field"><label for="issueReceiver">Pengambil</label>
+                <div class="lockwrap"><input id="issueReceiver" type="text" readonly value="—" aria-label="Pengambil otomatis dari akun login, tidak bisa diubah">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+                <p class="hint">Nama pengambil tercatat otomatis dari akun login. Pemberi tercatat dari Admin Sparepart yang menyetujui.</p></div>
+              <div class="field" id="issueScmWrap" hidden><label class="checkrow" for="issueScm"><input id="issueScm" type="checkbox"> Catat untuk SCM</label>
+                <p class="hint">SCM tidak punya akun di ESS. Pengambilan ini dicatat Admin Sparepart atas nama SCM.</p></div>
               <div class="field"><label for="reason">Alasan pengambilan & pemakaian <span class="req">*</span></label>
                 <input id="reason" type="text" maxlength="300" placeholder="Contoh: ganti seal mesin slicer"></div>
               <div class="field"><label for="job">Referensi pekerjaan <span class="req">*</span></label>
@@ -4188,7 +4204,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             <button class="btn secondary small" type="button" id="lapExpXlsx">Ekspor Excel</button>
             <button class="btn secondary small" type="button" id="lapExpPdf">Ekspor PDF</button>
             <button class="btn secondary small" type="button" id="lapPrint">Cetak</button>
-            <button class="btn secondary small" type="button" id="lapExpEG001" hidden>Export Form EG-001 (Excel)</button>
+            <button class="btn secondary small" type="button" id="lapExpEG001" hidden>Ekspor form EG-001 harian</button>
           </div>
           <div class="msg" id="lapMsg" role="status" aria-live="polite"></div>
           <div id="lapTable"></div>
@@ -4368,7 +4384,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.18.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.19.1 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -4610,6 +4626,14 @@ function roleName(r){return{admin:'Administrator',administrator:'Administrator',
 function isManagement(){return !!(ME&&ME.role==='management')}
 function canInput(){return !!(ME&&['admin','administrator','operator','spv','shiftleader'].indexOf(ME.role)>-1)}
 function canIssue(){return !!(ME&&['admin','administrator','operator','spv','shiftleader','sparepart'].indexOf(ME.role)>-1)}
+/* v1.19.0: pengambil dari akun login; mode SCM hanya Admin Sparepart. */
+function refreshIssueReceiver(){
+  var wrap=$('issueScmWrap'),scm=$('issueScm');
+  var boleh=!!(ME&&ME.role==='sparepart');
+  if(wrap)wrap.hidden=!boleh;
+  if(scm&&!boleh)scm.checked=false;
+  if($('issueReceiver'))$('issueReceiver').value=(ME&&(ME.name||ME.username))||'—';
+}
 function statusPill(s){if(s==='OK'||s==='APPROVED')return'';var cls=s==='OK'||s==='APPROVED'?'ok':(s==='SUSPECT'?'bad':(s==='PENDING'||s==='BASELINE'?'wait':(s==='REJECTED'?'bad':'neutral')));var label={OK:'Normal',BASELINE:'Angka awal',SUSPECT:'Perlu dicek',PENDING:'Menunggu persetujuan',APPROVED:'Disetujui',REJECTED:'Ditolak',RESET:'Meter diganti'}[s]||s;return'<span class="pill '+cls+'">'+esc(label)+'</span>'}
 /* Ikon SVG Repo Phosphor Filled (MIT, lisensi qa/langkah2/set-ikon.md) embed inline currentColor; gas = tabung LPG SVG Repo MIT. Tanpa CDN/font ikon.
    Stroke 1,75 dasar; chip 16px = 1,9 via CSS; chevron 2; plus Input 2,25 via CSS. */
@@ -4995,7 +5019,7 @@ function setLoggedIn(on){
     Array.prototype.forEach.call(document.querySelectorAll('.role'),function(e){e.textContent=roleName(ME.role)+''});
     var pb=$('avatarInit');if(pb)pb.textContent=(nm||'ES').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
     var sic=$('stockInCard');if(sic)sic.hidden=!isSparepart();var sil=$('stockInLocked');if(sil)sil.hidden=isSparepart();
-    var ic=$('issueCard');if(ic)ic.hidden=!canIssue();
+    var ic=$('issueCard');if(ic)ic.hidden=!canIssue();refreshIssueReceiver();
     var il=$('issueLocked');if(il)il.hidden=canIssue();
     var rc=$('reqCard');if(rc)rc.hidden=!canIssue();
     var rl=$('reqLocked');if(rl)rl.hidden=canIssue();
@@ -5356,7 +5380,7 @@ function attentionQueue(){
   }
   var pendAll=pendingList();
   var pend=pendAll;
-  if(['operator','shiftleader','spv'].indexOf(role)>-1)
+  if(['sparepart','admin','administrator'].indexOf(role)<0)
     pend=pendAll.filter(function(x){return x.requested_by===myId()});
   if(pend.length){
     var nilai=pend.reduce(function(a,x){return a+(x.amount||0)},0);
@@ -5631,7 +5655,7 @@ function renderUtilBoxes(){
    Ratio vs Target). Data ESS yang ada; budget/target hanya bila owner
    menetapkan, tidak menyalin angka ORS. */
 var lapMonthSel='',lapPayload=null,lapDirty=true,lapLoading='';
-var LAP={kel:'utility',per:'harian',grup:'air',bulan:'',tahun:0,sortK:'',sortDir:1};
+var LAP={kel:'utility',per:'harian',grup:'air',bulan:'',tahun:0,sortK:'',sortDir:1,egDate:''};
 var LAP_GRUP={
  air:{label:'Air',ids:[1],unit:'M3',flow:true},
  gas:{label:'Gas (LPG)',ids:[2],unit:'Mmbtu',flow:true},
@@ -5641,6 +5665,7 @@ var LAP_PER={utility:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bu
  sparepart:[['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan'],['pengambilan','Pengambilan & Pemakaian']],
  kalibrasi:[['realisasi','Realisasi']]};
 function lapInit(){
+  if(!LAP.egDate)LAP.egDate=today();
   if(!LAP.bulan)LAP.bulan=today().slice(0,7);
   if(!LAP.tahun)LAP.tahun=+today().slice(0,4);
 }
@@ -5852,7 +5877,7 @@ function lapBuild(){
         labels:daysP.map(function(d){return +d.slice(8)}),
         ratio:daysP.map(function(d){var v=tx.filter(function(x){return x.date===d&&x.status==='APPROVED'&&x.amount_known!==false})
           .reduce(function(a,x){return a+(x.amount||0)},0);return v||null}),target:null};
-      note='Total nilai hanya pengambilan & pemakaian disetujui yang harga satuannya dikenal. Export Form EG-001 hanya memuat yang disetujui.';
+      note='Total nilai hanya pengambilan & pemakaian disetujui yang harga satuannya dikenal. Form EG-001 harian hanya memuat yang disetujui pada tanggal terpilih.';
     }else if(LAP.per==='bulanan'){
       title='Laporan Sparepart Bulanan — '+LAP.tahun;
       cols=['Month'].concat(BULAN_PANJANG.map(function(b){return b.slice(0,3)})).concat(['Total']);
@@ -6069,6 +6094,10 @@ function lapFiltersHtml(){
   }
   if(LAP.per==='harian'||LAP.per==='pengambilan'||LAP.kel==='kalibrasi'){
     h+='<div class="field"><label for="lapBulan">Bulan</label><input id="lapBulan" type="month" value="'+LAP.bulan+'"></div>';
+    if(LAP.kel==='sparepart'&&LAP.per==='pengambilan'){
+      h+='<div class="field"><label for="lapEgDate">Tanggal form EG-001</label><input id="lapEgDate" type="date" value="'+LAP.egDate+'" max="'+today()+'">'
+        +'<p class="hint">Satu form untuk satu hari. Isinya pengambilan & pemakaian yang disetujui pada tanggal itu.</p></div>';
+    }
   }else{
     var years=[];for(var y=+today().slice(0,4);y>=2024;y--)years.push(y);
     h+='<div class="field"><label for="lapTahun">Tahun</label><select id="lapTahun">'
@@ -6091,6 +6120,7 @@ function renderRoleHome(){
   $('lapFilters').innerHTML=lapFiltersHtml();
   if($('lapGrup'))$('lapGrup').addEventListener('change',function(){LAP.grup=this.value;renderRoleHome()});
   if($('lapBulan'))$('lapBulan').addEventListener('change',function(){if(this.value)LAP.bulan=this.value;renderRoleHome()});
+  if($('lapEgDate'))$('lapEgDate').addEventListener('change',function(){LAP.egDate=this.value});
   if($('lapTahun'))$('lapTahun').addEventListener('change',function(){LAP.tahun=+this.value;renderRoleHome()});
   if($('lapExpEG001'))$('lapExpEG001').hidden=!(LAP.kel==='sparepart'&&LAP.per==='pengambilan');
   var o=lapBuild();LAP_LAST=o;
@@ -6238,7 +6268,7 @@ function issueHay(r){
   var mat=DATA.materials.filter(function(m){return m.id===r.material_id})[0];
   return [r.material||'',mat?mat.code:'',mat?mat.name:'',namaTampil(r.material||''),
     r.date||'',tgl(r.date||''),r.requested_by||'',r.approved_by||'',
-    r.reason||'',r.job_ref||'',r.machine||'',r.line||'',r.giver||'',r.receiver||'',issueStatusLabel(r)].join(' ');
+    r.reason||'',r.job_ref||'',r.machine||'',r.line||'',r.giver||'',r.receiver||'',r.user_party||'',issueStatusLabel(r)].join(' ');
 }
 function issueRowHtml(r){
   var mat=DATA.materials.filter(function(m){return m.id===r.material_id})[0];
@@ -6250,9 +6280,12 @@ function issueRowHtml(r){
   var ref=String(r.job_ref||'');
   if(/^(ors|riwayat good issue ors)$/i.test(alasan.trim()))alasan='';
   if(/^ors$/i.test(ref.trim()))ref='';
-  var aktor=/^ors/i.test(String(r.requested_by||''))?'':'Diminta '+esc(r.requested_by||'—');
-  if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'disetujui '+esc(r.approved_by);
-  else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak '+esc(r.approved_by);
+  var namaPengambil=r.requested_by_name||r.requested_by||'—';
+  var namaPenyetuju=r.approved_by_name||r.approved_by||'';
+  var parafAt=r.approved_at?(' · paraf elektronik '+tgl(String(r.approved_at).slice(0,10))+' '+String(r.approved_at).slice(11,16)):'';
+  var aktor=/^ors/i.test(String(r.requested_by||''))?'':(r.user_party==='SCM'?'Dicatat '+esc(namaPengambil)+' untuk SCM':'Diminta '+esc(namaPengambil));
+  if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'disetujui '+esc(namaPenyetuju)+parafAt;
+  else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak '+esc(namaPenyetuju)+parafAt;
   var meta=[tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
   var lokasi=[r.machine,lineLabel(r.line)].filter(Boolean).join(', ');
   if(lokasi)meta+=', '+esc(lokasi);
@@ -6405,11 +6438,10 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
           +'<select id="dlgKelas"><option value=""'+(ov===''?' selected':'')+'>Otomatis (saat ini '+kelasLabel2[auto]+')</option>'
           +['fast','slow','critical'].map(function(k){return '<option value="'+k+'"'+(ov===k?' selected':'')+'>'+kelasLabel2[k]+' (manual)</option>'}).join('')
           +'</select><p class="hint">Otomatis: Critical di bawah buffer, Fast 4 kali atau lebih dalam 90 hari, Slow selebihnya.</p></div>'
-          +'<div class="field"><label for="dlgAlasan">Alasan <span class="req">*</span></label>'
-          +'<input id="dlgAlasan" type="text" maxlength="300" placeholder="Contoh: buffer hasil opname gudang"></div>',
+          +'<div class="field"><label for="dlgAlasan">Alasan (opsional)</label>'
+          +'<input id="dlgAlasan" type="text" maxlength="300" placeholder="Boleh dikosongkan"></div>',
         onSubmit:async function(){
           var alasan=$('dlgAlasan').value.trim();
-          if(alasan.length<5)throw new Error('Alasan wajib diisi, minimal 5 karakter.');
           var bufRaw=$('dlgBuffer').value.trim();
           var bufBaru=bufRaw===''?null:parseID(bufRaw);
           if(bufBaru!==null&&(!isFinite(bufBaru)||bufBaru<0))throw new Error('Buffer harus angka tidak negatif, atau kosongkan.');
@@ -6833,12 +6865,11 @@ $('issueForm').addEventListener('submit',async function(ev){ev.preventDefault();
     if(qty>mat.stock-res&&overrideReason.length<10){showMsg('sMsg','Jumlah melebihi stok tersedia '+num(mat.stock-res)+' '+mat.unit+' (stok tercatat '+num(mat.stock)+', sudah dipesan '+num(res)+'). Isi alasan persetujuan khusus, atau kurangi jumlahnya.','warn');return}}
   var lmErr=validLineMachineClient($('issueLine').value,$('issueMachine').value.trim(),true);
   if(lmErr){showMsg('sMsg',lmErr,'warn');return}
-  if(!$('issueGiver').value.trim()||!$('issueReceiver').value.trim()){showMsg('sMsg','Pemberi dan penerima wajib diisi.','warn');return}
   if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan & pemakaian dan referensi pekerjaan wajib diisi.','warn');return}
   try{await busy('issue',$('issueBtn'),'Mengirim…',async function(){
-      var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),giver:$('issueGiver').value.trim(),receiver:$('issueReceiver').value.trim(),override_reason:overrideReason});
-      showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+'. Menunggu persetujuan Admin Sparepart.','ok');
-      $('qty').value='';$('reason').value='';$('job').value='';$('issueNote').value='';if($('issueOverride'))$('issueOverride').value='';saveDraft()});
+      var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),user_party:($('issueScm')&&$('issueScm').checked?'SCM':''),override_reason:overrideReason});
+      showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+(x.user_party==='SCM'?'. Dicatat atas nama SCM, penerima tercatat nama Anda.':'')+'. Menunggu persetujuan Admin Sparepart.','ok');
+      $('qty').value='';$('reason').value='';$('job').value='';$('issueNote').value='';if($('issueOverride'))$('issueOverride').value='';if($('issueScm'))$('issueScm').checked=false;saveDraft()});
     await loadAll();
   }catch(e){showMsg('sMsg',humanErr(e),'err')}});
 $('reqForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('reqMsg');
@@ -7448,19 +7479,26 @@ $('importForm').addEventListener('submit',async function(ev){ev.preventDefault()
 if($('lapExpXlsx'))$('lapExpXlsx').addEventListener('click',function(){lapExport('xlsx',this)});
 if($('lapExpPdf'))$('lapExpPdf').addEventListener('click',function(){lapExport('pdf',this)});
 if($('lapPrint'))$('lapPrint').addEventListener('click',function(){setPrintMeta();window.print()});
+function egDateLabel(d){var p=String(d||'').split('-');if(p.length!==3)return d;return (+p[2])+' '+BULAN_PANJANG[+p[1]-1]+' '+p[0]}
 if($('lapExpEG001'))$('lapExpEG001').addEventListener('click',async function(){
   var btn=this;hideMsg('lapMsg');
+  var tglEg=($('lapEgDate')&&$('lapEgDate').value)||LAP.egDate||'';
+  if(!tglEg){showMsg('lapMsg','Pilih tanggal form dulu.','warn');return}
+  LAP.egDate=tglEg;
   try{await busy('lapeg001',btn,'Menyiapkan…',async function(){
-    var r=await fetch('/api/export/eg001?month='+encodeURIComponent(LAP.bulan),
+    var r=await fetch('/api/export/eg001?date='+encodeURIComponent(tglEg),
       {headers:{'Authorization':'Bearer '+T}});
     if(r.status===401)sessionExpired();
     if(!r.ok){var j=null;try{j=await r.json()}catch(e){}
-      throw new Error((j&&j.error)||('Export Form EG-001 gagal ('+r.status+')'))}
+      throw new Error((j&&j.error)||'Form EG-001 belum bisa dibuat. Coba lagi; bila tetap gagal, catat jam kejadian dan laporkan.')}
+    var n=parseInt(r.headers.get('X-Form-EG001-Transaksi')||'',10);
+    if(!isFinite(n))n=DATA.issues.filter(function(x){return x.status==='APPROVED'&&x.date===tglEg}).length;
     var blob=await r.blob(),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='FORM_EG-001_'+LAP.bulan+'.xlsx';
+    a.href=URL.createObjectURL(blob);a.download='FORM_EG-001_'+tglEg+'.xlsx';
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    showMsg('lapMsg','Form EG-001 '+periodeLabel(LAP.bulan)+' terunduh. Isinya transaksi disetujui bulan itu, format persis template EG-001.','ok');
+    if(n===0)showMsg('lapMsg','Belum ada pengambilan & pemakaian disetujui pada '+egDateLabel(tglEg)+'. Form tetap bisa diunduh kosong, atau pilih tanggal lain.','warn');
+    else showMsg('lapMsg','Form EG-001 '+egDateLabel(tglEg)+' terunduh. Isinya '+n+' transaksi disetujui pada tanggal itu.','ok');
   })}catch(e){showMsg('lapMsg',humanErr(e),'err')}});
 window.addEventListener('beforeprint',setPrintMeta);
 Array.prototype.forEach.call(document.querySelectorAll('#lapKel button'),function(b){
@@ -10134,8 +10172,9 @@ func pdfBytes(title string, rows [][]string) []byte {
 // Keterangan (Q), 13 baris data (11-23), note retur, tanda tangan
 // Dibuat Oleh / Diperiksa-Disetujui Oleh, landscape A4 skala 67%.
 // Dihasilkan ulang stdlib (zip+xml) TANPA external link/defined name
-// rusak/absPath dari berkas asal. Isi: transaksi APPROVED bulan terpilih
-// (yang benar-benar keluar & dipakai); >13 baris = sheet EG-001-2 dst.
+// rusak/absPath dari berkas asal. v1.19.0: satu form satu hari,
+// transaksi APPROVED tanggal terpilih; >13 baris = sheet EG-001-2 dst
+// dengan kop tanggal sama (spec qa/eg001-daily/spec.md).
 type egCell struct {
 	val   string
 	num   *float64
@@ -10177,9 +10216,9 @@ func eg001SheetXML(cells map[string]egCell, styleIdx map[string]int, styles *[]s
 	widths := []float64{4.3046875, 3.765625, 15.73828125, 11.296875, 36.72265625,
 		4.3046875, 4.16796875, 13.85546875, 14.390625, 15.73828125, 4.83984375,
 		36.72265625, 4.3046875, 4.16796875, 7.53125, 10.89453125, 15.73828125, 3.765625}
-	heights := map[int]float64{1: 15, 6: 18.75, 8: 15, 10: 26.25, 31: 15}
+	heights := map[int]float64{1: 15, 6: 18.75, 8: 15, 10: 26.25, 27: 15, 28: 15, 29: 15, 31: 15}
 	for row := 11; row <= 23; row++ {
-		heights[row] = 22.5 // keterangan digital 2 baris tidak terpotong
+		heights[row] = 33.75 // nama + paraf elektronik tidak terpotong
 	}
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -10239,11 +10278,12 @@ func eg001SheetXML(cells map[string]egCell, styleIdx map[string]int, styles *[]s
 		b.WriteString(`</row>`)
 	}
 	b.WriteString(`</sheetData>` +
-		`<mergeCells count="12">` +
+		`<mergeCells count="14">` +
 		`<mergeCell ref="O3:P3"/><mergeCell ref="O4:P4"/><mergeCell ref="O5:P5"/>` +
 		`<mergeCell ref="C6:Q6"/><mergeCell ref="C9:I9"/><mergeCell ref="J9:P9"/>` +
 		`<mergeCell ref="Q9:Q10"/><mergeCell ref="C26:D26"/><mergeCell ref="H26:J26"/>` +
 		`<mergeCell ref="M26:P26"/><mergeCell ref="H30:J30"/><mergeCell ref="M30:P30"/>` +
+		`<mergeCell ref="C27:D29"/><mergeCell ref="M27:P29"/>` +
 		`</mergeCells>` +
 		`<pageMargins left="0.25" right="0.25" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>` +
 		`<pageSetup paperSize="9" orientation="landscape" scale="67"/>` +
@@ -10252,7 +10292,7 @@ func eg001SheetXML(cells map[string]egCell, styleIdx map[string]int, styles *[]s
 	return b.String()
 }
 
-func eg001Cells(periodLabel string, rows []egRow) map[string]egCell {
+func eg001Cells(periodLabel string, rows []egRow, dibuat, diperiksa string) map[string]egCell {
 	cells := map[string]egCell{}
 	set := func(ref, val string, font, align int, edges [4]int) {
 		cells[ref] = egCell{val: val, font: font, align: align, edges: edges}
@@ -10350,6 +10390,9 @@ func eg001Cells(periodLabel string, rows []egRow) map[string]egCell {
 			ref := fmt.Sprintf("%s%d", letter, row)
 			c := cells[ref]
 			c.val, c.align, c.num = val, align, num
+			if col == 8 || col == 9 || col == 16 {
+				c.font = 5 // paraf elektronik 8pt agar nama+waktu muat
+			}
 			cells[ref] = c
 		}
 		put(3, r.Machine, 2, nil)
@@ -10365,23 +10408,31 @@ func eg001Cells(periodLabel string, rows []egRow) map[string]egCell {
 		put(13, "", 1, &qty)
 		put(14, r.Unit, 1, nil)
 		put(15, r.Time, 1, nil)
-		put(16, r.Receiver, 2, nil)
+		put(16, r.User, 2, nil)
 		put(17, r.Note, 2, nil)
 	}
 	set("C24", "Note : Apabila ada sisa/selisih lebih jumlah spare part, maka WAJIB di retur/kembalikan ke gudang Spare part", 4, 0, none)
+	set("C25", "\u2713 = paraf elektronik tercatat di ESS (nama + tanggal/waktu).", 4, 0, none)
 	set("C26", "Dibuat Oleh", 1, 1, none)
 	set("M26", "Diperiksa/Disetujui Oleh", 1, 1, none)
+	// v1.19.0 paraf elektronik: nama + tanggal/waktu tercatat sistem.
+	if dibuat != "" {
+		set("C27", dibuat, 5, 1, none)
+	}
+	if diperiksa != "" {
+		set("M27", diperiksa, 5, 1, none)
+	}
 	set("C30", "(Operator/SL Engineering)", 1, 0, none)
 	set("M30", "(Section Head/Head Engineering)", 1, 0, none)
 	return cells
 }
 
 type egRow struct {
-	Machine, Line, Material, Unit, Giver, Receiver, Time, Note string
-	Qty                                                        float64
+	Machine, Line, Material, Unit, Giver, Receiver, Time, User, Note string
+	Qty                                                              float64
 }
 
-func eg001Workbook(periodLabel string, rows []egRow) []byte {
+func eg001Workbook(periodLabel string, rows []egRow, dibuat, diperiksa string) []byte {
 	pages := (len(rows) + 12) / 13
 	if pages == 0 {
 		pages = 1
@@ -10394,7 +10445,7 @@ func eg001Workbook(periodLabel string, rows []egRow) []byte {
 		if end > len(rows) {
 			end = len(rows)
 		}
-		sheets = append(sheets, eg001SheetXML(eg001Cells(periodLabel, rows[start:end]), styleIdx, &styleKeys))
+		sheets = append(sheets, eg001SheetXML(eg001Cells(periodLabel, rows[start:end], dibuat, diperiksa), styleIdx, &styleKeys))
 	}
 	// styles.xml dari kunci gaya yang benar-benar dipakai.
 	edgeXML := func(tag string, v int) string {
@@ -10449,12 +10500,13 @@ func eg001Workbook(periodLabel string, rows []egRow) []byte {
 	}
 	stylesXML := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
 		`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-		`<fonts count="5">` +
+		`<fonts count="6">` +
 		`<font><sz val="11"/><name val="Calibri"/></font>` +
 		`<font><sz val="10"/><name val="Calibri"/></font>` +
 		`<font><b/><sz val="10"/><name val="Calibri"/></font>` +
 		`<font><b/><sz val="14"/><name val="Calibri"/></font>` +
-		`<font><i/><sz val="10"/><name val="Calibri"/></font></fonts>` +
+		`<font><i/><sz val="10"/><name val="Calibri"/></font>` +
+		`<font><sz val="8"/><name val="Calibri"/></font></fonts>` +
 		`<fills count="2"><fill><patternFill patternType="none"/></fill>` +
 		`<fill><patternFill patternType="gray125"/></fill></fills>` +
 		fmt.Sprintf(`<borders count="%d">%s</borders>`, len(styleKeys)+1, borders.String()) +
@@ -10506,16 +10558,75 @@ func eg001Workbook(periodLabel string, rows []egRow) []byte {
 	return buf.Bytes()
 }
 
+// dateLabelID: "2026-12-14" -> "14 Desember 2026" (kop form EG-001).
+func dateLabelID(date string) string {
+	t, err := time.Parse("2006-01-02", date)
+	if err != nil {
+		return date
+	}
+	return fmt.Sprintf("%d %s %d", t.Day(), bulanPanjangID[int(t.Month())-1], t.Year())
+}
+
+// satuanEG001: satuan form resmi seperti contoh owner (Pcs/Liter/Roll),
+// bukan normalisasi layar (pcs). Kode master dipetakan, sisanya apa adanya.
+func satuanEG001(u string) string {
+	switch strings.ToLower(strings.TrimSpace(u)) {
+	case "pcs", "pc":
+		return "Pcs"
+	case "l", "liter", "ltr":
+		return "Liter"
+	case "rol", "roll":
+		return "Roll"
+	case "m", "meter":
+		return "Meter"
+	case "pak", "pack":
+		return "Pack"
+	case "un", "unit":
+		return "Unit"
+	case "set":
+		return "Set"
+	case "kg":
+		return "Kg"
+	}
+	return strings.TrimSpace(u)
+}
+
+// parafElektronik: nama + penanda paraf elektronik beserta waktunya.
+func parafElektronik(nama, waktu string) string {
+	if nama == "" {
+		return ""
+	}
+	if waktu == "" {
+		return nama
+	}
+	return nama + "\n\u2713 " + waktu
+}
+
+// waktuParafID: approved_at ISO -> "14-12-2026 15:40".
+func waktuParafID(iso string) string {
+	if len(iso) < 16 {
+		return ""
+	}
+	t, err := time.Parse("2006-01-02", iso[:10])
+	if err != nil {
+		return ""
+	}
+	return t.Format("02-01-2006") + " " + iso[11:16]
+}
+
 func eg001Handler(w http.ResponseWriter, r *http.Request) {
 	if !method(w, r, "GET") {
 		return
 	}
-	if _, ok := auth(w, r); !ok {
+	u, ok := auth(w, r)
+	if !ok {
 		return
 	}
-	month := r.URL.Query().Get("month")
-	if _, err := time.Parse("2006-01", month); err != nil {
-		errJSON(w, 400, "bulan harus format YYYY-MM, contoh 2026-12")
+	// Satu form = satu hari (spec EG-001 harian §6). Parameter bulan
+	// lama tidak lagi mengekspor sebulan; jawab galat yang jelas.
+	date := r.URL.Query().Get("date")
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		errJSON(w, 400, "Tanggal harus format YYYY-MM-DD, contoh 2026-12-14.")
 		return
 	}
 	mu.Lock()
@@ -10523,41 +10634,77 @@ func eg001Handler(w http.ResponseWriter, r *http.Request) {
 	for _, m := range store.Materials {
 		materials[m.ID] = m
 	}
+	namaAkun := map[string]string{}
+	for _, a := range store.Users {
+		n := strings.TrimSpace(a.Name)
+		if n == "" {
+			n = a.Username
+		}
+		namaAkun[a.Username] = n
+	}
 	issues := []Issue{}
 	for _, is := range store.Issues {
-		if is.Status == "APPROVED" && strings.HasPrefix(is.Date, month) {
+		if is.Status == "APPROVED" && is.Date == date {
 			issues = append(issues, is)
 		}
 	}
 	mu.Unlock()
 	sort.Slice(issues, func(i, j int) bool {
-		if issues[i].Date != issues[j].Date {
-			return issues[i].Date < issues[j].Date
-		}
 		if issues[i].Time != issues[j].Time {
 			return issues[i].Time < issues[j].Time
 		}
 		return issues[i].ID < issues[j].ID
 	})
 	rows := []egRow{}
+	penyetuju := []string{}
+	seenPenyetuju := map[string]bool{}
+	parafTerakhir := ""
 	for _, is := range issues {
 		m := materials[is.MaterialID]
-		noteParts := []string{}
-		if t, err := time.Parse("2006-01-02", is.Date); err == nil {
-			noteParts = append(noteParts, t.Format("02-01-2006"))
+		// Nama: kode langsung menempel nama, tanpa pemisah (contoh owner).
+		namaMat := namaTampilGo(is.Material)
+		if namaMat == "" {
+			namaMat = namaTampilGo(m.Name)
 		}
-		if m.Code != "" {
-			noteParts = append(noteParts, "Kode "+m.Code)
+		if m.Code != "" && !strings.HasPrefix(strings.ToUpper(namaMat), strings.ToUpper(m.Code)) {
+			namaMat = m.Code + namaMat
 		}
-		if is.Reason != "" && !strings.EqualFold(is.Reason, "Riwayat pemakaian ORS") &&
-			!strings.EqualFold(is.Reason, "Riwayat Good Issue ORS") {
-			noteParts = append(noteParts, is.Reason)
+		// Penerima = pengambil dari akun login; data lama bukan akun
+		// dicetak apa adanya bila itu satu-satunya catatan (§4.3).
+		penerima, penerimaAkun := namaAkun[is.RequestedBy]
+		if !penerimaAkun {
+			penerima = is.Receiver
 		}
-		if is.JobRef != "" && !strings.EqualFold(is.JobRef, "ORS") {
-			noteParts = append(noteParts, "Ref "+is.JobRef)
+		parafPenerima := penerima
+		if penerimaAkun && penerima != "" {
+			waktu := waktuParafID(is.Date + "T" + is.Time)
+			if is.Time == "" {
+				waktu = waktuParafID(is.Date + "T00:00")[:10]
+			}
+			parafPenerima = parafElektronik(penerima, waktu)
 		}
-		if is.Note != "" {
-			noteParts = append(noteParts, is.Note)
+		// Pemberi = Admin Sparepart penyetuju (ApprovedBy), bukan
+		// ketikan bebas lama; tanpa penyetuju tercatat dikosongkan.
+		pemberi, pemberiAkun := namaAkun[is.ApprovedBy]
+		if !pemberiAkun {
+			if is.ApprovedBy == "" || strings.HasPrefix(strings.ToLower(is.ApprovedBy), "ors") {
+				pemberi = ""
+			} else {
+				pemberi = is.ApprovedBy
+			}
+		}
+		parafPemberi := parafElektronik(pemberi, waktuParafID(is.ApprovedAt))
+		if pemberi != "" && !seenPenyetuju[pemberi] {
+			seenPenyetuju[pemberi] = true
+			penyetuju = append(penyetuju, pemberi)
+		}
+		if is.ApprovedAt > parafTerakhir {
+			parafTerakhir = is.ApprovedAt
+		}
+		// Paraf User: mode SCM tercetak SCM, selain itu pengambil.
+		user := parafPenerima
+		if is.UserParty == "SCM" {
+			user = "SCM"
 		}
 		machine := is.Machine
 		if machine == "" {
@@ -10565,14 +10712,28 @@ func eg001Handler(w http.ResponseWriter, r *http.Request) {
 		}
 		rows = append(rows, egRow{
 			Machine: machine, Line: is.Line,
-			Material: namaTampilGo(is.Material), Unit: satuanTampilGo(m.Unit),
-			Giver: is.Giver, Receiver: is.Receiver, Time: is.Time,
-			Note: strings.Join(noteParts, " · "), Qty: is.Qty,
+			Material: namaMat, Unit: satuanEG001(m.Unit),
+			Giver: parafPemberi, Receiver: parafPenerima, Time: is.Time,
+			User: user,
+			// Keterangan hanya Note; alasan/ref/kode tidak masuk form.
+			Note: is.Note, Qty: is.Qty,
 		})
 	}
+	// Dibuat Oleh = akun yang membuat/mengekspor form + paraf elektronik
+	// saat ekspor; Diperiksa/Disetujui = penyetuju transaksi hari itu.
+	namaPengekspor := strings.TrimSpace(u.Name)
+	if namaPengekspor == "" {
+		namaPengekspor = u.Email
+	}
+	dibuat := parafElektronik(namaPengekspor, waktuParafID(nowWITA()))
+	diperiksa := ""
+	if len(penyetuju) > 0 {
+		diperiksa = parafElektronik(strings.Join(penyetuju, ", "), waktuParafID(parafTerakhir))
+	}
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-	w.Header().Set("Content-Disposition", "attachment; filename=FORM_EG-001_"+month+".xlsx")
-	w.Write(eg001Workbook(monthLabelID(month), rows))
+	w.Header().Set("Content-Disposition", "attachment; filename=FORM_EG-001_"+date+".xlsx")
+	w.Header().Set("X-Form-EG001-Transaksi", strconv.Itoa(len(rows)))
+	w.Write(eg001Workbook(dateLabelID(date), rows, dibuat, diperiksa))
 }
 
 // --- Registrasi endpoint backend v1 ---
@@ -12162,7 +12323,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.18.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.19.1", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -13363,7 +13524,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.18.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.19.1"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -13951,7 +14112,25 @@ func main() {
 		mu.Lock()
 		defer mu.Unlock()
 		if r.Method == "GET" {
-			writeJSON(w, 200, store.Issues)
+			out := make([]Issue, len(store.Issues))
+			copy(out, store.Issues)
+			namaAkun := map[string]string{}
+			for _, a := range store.Users {
+				n := strings.TrimSpace(a.Name)
+				if n == "" {
+					n = a.Username
+				}
+				namaAkun[a.Username] = n
+			}
+			for i := range out {
+				if out[i].RequestedByName == "" {
+					out[i].RequestedByName = namaAkun[out[i].RequestedBy]
+				}
+				if out[i].ApprovedByName == "" {
+					out[i].ApprovedByName = namaAkun[out[i].ApprovedBy]
+				}
+			}
+			writeJSON(w, 200, out)
 			return
 		}
 		if !requireRole(w, u, "admin", "operator", "spv", "shiftleader", "sparepart") {
@@ -13966,11 +14145,18 @@ func main() {
 			Date           string  `json:"date"`
 			OverrideReason string  `json:"override_reason"`
 			// v1.13.0 AidaForm Penggunaan Sparepart.
-			Machine  string `json:"machine"`
-			Line     string `json:"line"`
+			Machine string `json:"machine"`
+			Line    string `json:"line"`
+			// v1.19.0: giver/receiver klien diabaikan (pengambil dari
+			// sesi, Pemberi dari penyetuju). Field tetap diterima agar
+			// klien lama tidak rusak, nilainya tidak pernah dipakai.
 			Giver    string `json:"giver"`
 			Receiver string `json:"receiver"`
 			Time     string `json:"time"`
+			// v1.19.0 mode SCM: "SCM" hanya Admin Sparepart.
+			// on_behalf_scm diterima sebagai alias lama.
+			UserParty   string `json:"user_party"`
+			OnBehalfSCM bool   `json:"on_behalf_scm"`
 		}
 		if !decode(w, r, &in) {
 			return
@@ -13992,22 +14178,28 @@ func main() {
 		in.JobRef = strings.TrimSpace(in.JobRef)
 		in.Machine = strings.TrimSpace(in.Machine)
 		in.Line = strings.TrimSpace(in.Line)
-		in.Giver = strings.TrimSpace(in.Giver)
-		in.Receiver = strings.TrimSpace(in.Receiver)
 		in.Time = strings.TrimSpace(in.Time)
-		// Mesin, Pemberi, Penerima wajib (AidaForm); Line boleh kosong
-		// karena tidak semua mesin berada di line. Waktu kosong =
-		// jam kirim WITA, terisi harus HH:MM yang sah.
-		if in.Giver == "" || in.Receiver == "" {
-			errJSON(w, 400, "pemberi dan penerima wajib diisi")
+		in.UserParty = strings.TrimSpace(in.UserParty)
+		if in.OnBehalfSCM && in.UserParty == "" {
+			in.UserParty = "SCM"
+		}
+		if in.UserParty != "" && in.UserParty != "SCM" {
+			errJSON(w, 400, "pihak pemakai tidak dikenal")
 			return
+		}
+		// Mode SCM hanya Admin Sparepart (spec EG-001 harian §4.2);
+		// peran lain ditolak server walau sakelar disembunyikan di UI.
+		if in.UserParty == "SCM" && u.Role != "sparepart" {
+			errJSON(w, 403, "mode SCM hanya untuk Admin Sparepart")
+			return
+		}
+		// Pengambil dari akun login; Pemberi dari penyetuju nanti.
+		pengambil := strings.TrimSpace(u.Name)
+		if pengambil == "" {
+			pengambil = u.Email
 		}
 		if msg := validateLineMachine(in.Line, in.Machine, true); msg != "" {
 			errJSON(w, 400, msg)
-			return
-		}
-		if len(in.Giver) > 120 || len(in.Receiver) > 120 {
-			errJSON(w, 400, "pemberi atau penerima terlalu panjang")
 			return
 		}
 		if in.Time == "" {
@@ -14056,19 +14248,24 @@ func main() {
 					return
 				}
 				snap := snapshot()
-				iss := Issue{ID: store.NextID, Date: issueDate, MaterialID: m.ID, Material: m.Name, Qty: in.Qty, Price: price, Amount: amount, Store: "4000", Reason: in.Reason, JobRef: in.JobRef, Note: in.Note, Status: "PENDING", RequestedBy: u.Email,
-					Machine: in.Machine, Line: in.Line, Giver: in.Giver, Receiver: in.Receiver, Time: in.Time,
+				iss := Issue{ID: store.NextID, Date: issueDate, MaterialID: m.ID, Material: m.Name, Qty: in.Qty, Price: price, Amount: amount, Store: "4000", Reason: in.Reason, JobRef: in.JobRef, Note: in.Note, Status: "PENDING", RequestedBy: u.Email, RequestedByName: pengambil,
+					Machine: in.Machine, Line: in.Line, Receiver: pengambil, Time: in.Time, UserParty: in.UserParty,
 					StockOverride: override, OverrideReason: strings.TrimSpace(in.OverrideReason), AmountKnown: known}
 				store.NextID++
 				store.Issues = append(store.Issues, iss)
-				enqueueOrs("good_issue", iss.ID, iss.Date, u.Email, map[string]any{"tanggal": iss.Date, "waktu": iss.Time, "mesin": iss.Machine, "line": iss.Line, "pemberi": iss.Giver, "penerima": iss.Receiver, "material_id": iss.MaterialID, "material": iss.Material, "qty": iss.Qty, "satuan": m.Unit, "store": iss.Store, "alasan": iss.Reason, "referensi": iss.JobRef, "keterangan": iss.Note, "status_ess": iss.Status})
+				if iss.UserParty == "SCM" {
+					audit(u.Email, "pengambilan_untuk_scm", fmt.Sprintf("issue:%d", iss.ID), iss.Reason, nil,
+						map[string]any{"user_party": "SCM", "pencatat": u.Email, "penerima": iss.Receiver, "material": iss.Material, "qty": iss.Qty, "tanggal": iss.Date})
+				}
+				enqueueOrs("good_issue", iss.ID, iss.Date, u.Email, map[string]any{"tanggal": iss.Date, "waktu": iss.Time, "mesin": iss.Machine, "line": iss.Line, "pemberi": iss.Giver, "penerima": iss.Receiver, "user_party": iss.UserParty, "pencatat": u.Email, "material_id": iss.MaterialID, "material": iss.Material, "qty": iss.Qty, "satuan": m.Unit, "store": iss.Store, "alasan": iss.Reason, "referensi": iss.JobRef, "keterangan": iss.Note, "status_ess": iss.Status})
 				if !persistOrRollback(w, snap) {
 					return
 				}
 				queuePushLocked(collectPushSubsLocked(roleSet("sparepart", "admin"), nil, u.Email),
 					pushPayload{Title: "Pengambilan & pemakaian menunggu persetujuan",
 						Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) + " " + satuanTampilGo(m.Unit) +
-							", " + iss.Machine + ", " + lineLabelGo(iss.Line),
+							", " + iss.Machine + ", " + lineLabelGo(iss.Line) + ", pengambil " + iss.Receiver +
+							map[bool]string{true: " untuk SCM", false: ""}[iss.UserParty == "SCM"],
 						URL: "/#sparepart-riwayat?status=menunggu",
 						Tag: fmt.Sprintf("ess-issue-%d", iss.ID), Kind: "persetujuan",
 						Ref: strconv.Itoa(iss.ID)})
@@ -14296,6 +14493,11 @@ func main() {
 				beforeIss := store.Issues[i]
 				store.Issues[i].Status = "REJECTED"
 				store.Issues[i].ApprovedBy = u.Email
+				store.Issues[i].ApprovedAt = nowWITA()
+				store.Issues[i].ApprovedByName = strings.TrimSpace(u.Name)
+				if store.Issues[i].ApprovedByName == "" {
+					store.Issues[i].ApprovedByName = u.Email
+				}
 				audit(u.Email, "tolak_good_issue", fmt.Sprintf("issue:%d", id), "", beforeIss, store.Issues[i])
 				if !persistOrRollback(w, snap) {
 					return
@@ -14346,6 +14548,18 @@ func main() {
 					mat.StockSet = true
 					store.Issues[i].Status = "APPROVED"
 					store.Issues[i].ApprovedBy = u.Email
+					// v1.19.0 Pemberi = Admin Sparepart penyetuju.
+					// Hanya isi bila kosong: ketikan lama tidak ditimpa
+					// di data, ekspor tetap membaca ApprovedBy.
+					pemberi := strings.TrimSpace(u.Name)
+					if pemberi == "" {
+						pemberi = u.Email
+					}
+					store.Issues[i].ApprovedAt = nowWITA()
+					store.Issues[i].ApprovedByName = pemberi
+					if strings.TrimSpace(store.Issues[i].Giver) == "" {
+						store.Issues[i].Giver = pemberi
+					}
 					s := mat.Stock
 					store.Issues[i].StockAfter = &s
 					action := "setujui_good_issue"
@@ -14425,7 +14639,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.18.0 listening on", port)
+	fmt.Println("ESS Go v1.19.1 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
@@ -14668,7 +14882,8 @@ func registerLangkah2(mux *http.ServeMux) {
 // POST /api/materials/{id}/buffer {buffer_stock: number|null, reason}
 // Setter tunggal buffer (import stok untuk massal). null = hapus buffer
 // kembali ke belum ditetapkan; field hilang ditolak agar tidak ambigu.
-// Alasan wajib min 5 karakter seperti penetapan stok/harga existing (H5).
+// Alasan opsional (owner 14 Des 15:41 WITA); audit tetap mencatat
+// siapa/kapan/nilai lama-baru.
 func materialBufferHandler(w http.ResponseWriter, r *http.Request, u User, id int) {
 	var raw map[string]json.RawMessage
 	if !decode(w, r, &raw) {
@@ -14684,8 +14899,8 @@ func materialBufferHandler(w http.ResponseWriter, r *http.Request, u User, id in
 		_ = json.Unmarshal(rb, &reason)
 	}
 	reason = strings.TrimSpace(reason)
-	if len(reason) < 5 || len(reason) > 300 {
-		errJSON(w, 400, "alasan penetapan buffer wajib diisi, minimal 5 karakter")
+	if len(reason) > 300 {
+		errJSON(w, 400, "alasan penetapan buffer maksimal 300 karakter")
 		return
 	}
 	var buf *float64
@@ -14730,7 +14945,8 @@ func materialBufferHandler(w http.ResponseWriter, r *http.Request, u User, id in
 // {movement_class_override: "fast"|"slow"|"critical"|null, reason}
 // Override manual mengalahkan hitungan otomatis; null/kosong =
 // kembali otomatis. Hanya Admin Sparepart/Administrator (gerbang di
-// registerLangkah2), alasan wajib, tercatat audit sebelum/sesudah.
+// registerLangkah2), alasan opsional (owner 14 Des 15:41 WITA),
+// audit tetap mencatat siapa/kapan/nilai lama-baru.
 func materialMovementClassHandler(w http.ResponseWriter, r *http.Request, u User, id int) {
 	var raw map[string]json.RawMessage
 	if !decode(w, r, &raw) {
@@ -14746,8 +14962,8 @@ func materialMovementClassHandler(w http.ResponseWriter, r *http.Request, u User
 		_ = json.Unmarshal(rb, &reason)
 	}
 	reason = strings.TrimSpace(reason)
-	if len(reason) < 5 || len(reason) > 300 {
-		errJSON(w, 400, "alasan penetapan klasifikasi wajib diisi, minimal 5 karakter")
+	if len(reason) > 300 {
+		errJSON(w, 400, "alasan penetapan klasifikasi maksimal 300 karakter")
 		return
 	}
 	cls := ""
