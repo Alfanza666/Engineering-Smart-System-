@@ -138,10 +138,10 @@ func TestEG001Workbook(t *testing.T) {
 	rows := []egRow{}
 	for i := 0; i < 14; i++ {
 		rows = append(rows, egRow{Machine: "KOMPRESOR", Line: "Utility",
-			Material: "Bearing", Unit: "Pcs", Giver: "A", Receiver: "B",
-			Time: "08:30", Note: "14-12-2026 · Kode X", Qty: 2})
+			Material: "G5300382V-Belt A-61", Unit: "Pcs", Giver: "Pemberi\n\u2713 14-12-2026 09:00", Receiver: "Pengambil",
+			Time: "18:57", User: "SCM", Note: "", Qty: 0.66})
 	}
-	b := eg001Workbook("Desember 2026", rows)
+	b := eg001Workbook("14 Desember 2026", rows, "Pengekspor\n\u2713 14-12-2026 16:00", "Penyetuju\n\u2713 14-12-2026 09:00")
 	zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if err != nil {
 		t.Fatal(err)
@@ -160,7 +160,7 @@ func TestEG001Workbook(t *testing.T) {
 		t.Fatal("14 baris harus jadi 2 sheet EG-001")
 	}
 	wb := names["xl/workbook.xml"]
-	if !strings.Contains(wb, `name="EG-001-1"`) || !strings.Contains(wb, `name="EG-001-2"`) {
+	if !strings.Contains(wb, `name="EG-001-1"`) || !strings.Contains(wb, `name="EG-001-2"`) || !strings.Contains(wb, `name="Verifikasi QR"`) {
 		t.Fatal("nama sheet salah: " + wb)
 	}
 	if strings.Contains(wb, "absPath") || strings.Contains(wb, "externalReference") {
@@ -172,9 +172,46 @@ func TestEG001Workbook(t *testing.T) {
 		"Permintaan Spare Part", "Penggunaan Spare Part", "Keterangan",
 		"Paraf Pemberi (Spare Part)", "Paraf User (Produksi)",
 		"WAJIB di retur", "Dibuat Oleh", "Diperiksa/Disetujui Oleh",
-		"KOMPRESOR", "Desember 2026", `orientation="landscape"`, `scale="67"`} {
+		"KOMPRESOR", "14 Desember 2026", "G5300382V-Belt A-61", "paraf QR", "Pengekspor", "Penyetuju", "SCM", `orientation="landscape"`, `scale="67"`} {
 		if !strings.Contains(s1, want) {
 			t.Errorf("sheet1 tidak memuat %q", want)
 		}
+	}
+}
+
+func TestEG001HarianHelper(t *testing.T) {
+	if got := dateLabelID("2026-12-14"); got != "14 Desember 2026" {
+		t.Errorf("dateLabelID = %q", got)
+	}
+	for in, want := range map[string]string{"PCS": "Pcs", "L": "Liter", "ROL": "Roll", "M": "Meter", "PAK": "Pack", "UN": "Unit", "KAN": "KAN"} {
+		if got := satuanEG001(in); got != want {
+			t.Errorf("satuanEG001(%q) = %q, mau %q", in, got, want)
+		}
+	}
+	if got := parafElektronik("Nama", waktuParafID("2026-12-14T15:40:00+08:00")); got != "Nama\n\u2713 14-12-2026 15:40" {
+		t.Errorf("parafElektronik = %q", got)
+	}
+}
+
+func TestApprovalDuaTahapHelper(t *testing.T) {
+	is := Issue{ID: 7, Date: "2026-12-14", Status: "PENDING"}
+	if approvalStageOf(is) != 1 || stageRole(1) != "shiftleader" || stageRole(2) != "spv" {
+		t.Fatal("tahap/peran salah")
+	}
+	is.Status = "PENDING_L2"
+	if approvalStageOf(is) != 2 || !isPendingIssue(is.Status) {
+		t.Fatal("PENDING_L2 harus menunggu L2")
+	}
+	is.L1By, is.L1At, is.L1Code = "sl", "2026-12-14T10:00:00+08:00", "EG001-20261214-7-L1-ABC234"
+	is.L1Hash = issueDocHash(is, 1, is.L1Code, is.L1By, is.L1At)
+	if !approvalValid(is, 1) {
+		t.Fatal("L1 harus sah")
+	}
+	is.Qty = 99 // isi berubah sesudah approval
+	if approvalValid(is, 1) {
+		t.Fatal("isi berubah harus tidak sah")
+	}
+	if _, err := qrPNG(approvalVerifyURL(is.L1Code), 4); err != nil {
+		t.Fatal(err)
 	}
 }

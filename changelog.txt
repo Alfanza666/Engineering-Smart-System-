@@ -1,4 +1,10 @@
 ESS Go changelog
+v1.20.0 (14 Des 2026) — Approval EG-001 dua tahap L1 Shift Leader -> L2 SPV + paraf QR (owner 14 Des 19:35 WITA)
+- Alur Pengambilan & Pemakaian: Operator pembuat/pengambil dari akun -> Menunggu L1 Shift Leader -> Menunggu L2 SPV (Pak Akbar) -> Disetujui. Tidak bisa dilompati; peran tahap lain 403 server; penyetuju L1 tidak bisa jadi L2; permintaan sendiri tidak bisa diproses sendiri (batal hanya sebelum L1). Administrator cadangan tercatat bila approver berhalangan. Mode SCM Admin Sparepart ikut alur yang sama.
+- Stok terpotong hanya setelah L2 menyetujui (termasuk persetujuan khusus stok kurang di L2); menunggu L1/L2 stok dipesan (reserved), ditolak tahap mana pun stok tidak berubah. Penolakan L1/L2 tercatat reject_stage + audit.
+- Paraf QR: kode unik berbeda tiap approval EG001-YYYYMMDD-<id>-L1/L2-XXXXXX acak kripto + hash isi dokumen. Export EG-001 harian: kolom Paraf Pemberi = L1 + kode, Dibuat Oleh L1 Shift Leader, Diperiksa L2 SPV, sheet Verifikasi QR berisi QR L1/L2 per transaksi (encoder QR stdlib byte mode EC M). Scan membuka /verifikasi/<kode>: sah/tidak sah, penyetuju, waktu, material; isi berubah sesudah approval = tidak sah. Data lama tanpa kode tampil jujur belum tercatat.
+- Push + lonceng hanya approver tahap berikutnya (+ Administrator cadangan) dan pengaju: buat -> Shift Leader, L1 setuju -> SPV + pengaju, L2/tolak -> pengaju.
+- Bukti: probe staging qa/v120/probe.mjs 32/32 + probe-push.mjs 8/8 mock terdekripsi, QR decode independen zxing 14/14 + QR export terbaca persis URL verifikasi, go test PASS, screenshot 390 shift/spv/operator/verifikasi overflow 0, render EG-001 + sheet QR dilihat.
 v1.19.1 (14 Des 2026) — Alasan buffer & klasifikasi opsional (owner 14 Des 15:41 WITA)
 - Dialog Atur buffer & klasifikasi: alasan tidak lagi wajib (label Alasan (opsional), boleh dikosongkan). Backend POST /api/materials/{id}/buffer dan /movement-class menerima reason kosong/tidak dikirim, maksimal 300 karakter bila diisi.
 - Audit tetap mencatat siapa, kapan, dan nilai lama-baru untuk buffer maupun klasifikasi. Role selain Administrator/Admin Sparepart tetap 403.

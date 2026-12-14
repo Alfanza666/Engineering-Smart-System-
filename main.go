@@ -238,6 +238,123 @@ type Issue struct {
 	OverrideBy     string `json:"override_by,omitempty"`
 	OverrideAt     string `json:"override_at,omitempty"`
 	AmountKnown    bool   `json:"amount_known,omitempty"`
+	// v1.20.0 approval dua tahap EG-001: L1 Shift Leader lalu L2 SPV.
+	// Status PENDING = menunggu L1, PENDING_L2 = menunggu L2,
+	// APPROVED = L2 selesai (stok baru terpotong), REJECTED = ditolak
+	// pada tahap RejectStage (1/2, 0 = batal pembuat/legacy).
+	// Kode unik per approval + hash isi dokumen: QR verifikasi sah
+	// hanya bila isi sekarang sama dengan isi saat disetujui.
+	L1By        string `json:"l1_by,omitempty"`
+	L1ByName    string `json:"l1_by_name,omitempty"`
+	L1At        string `json:"l1_at,omitempty"`
+	L1Code      string `json:"l1_code,omitempty"`
+	L1Hash      string `json:"l1_hash,omitempty"`
+	L2Code      string `json:"l2_code,omitempty"`
+	L2Hash      string `json:"l2_hash,omitempty"`
+	RejectStage int    `json:"reject_stage,omitempty"`
+}
+
+// ---- v1.20.0 approval dua tahap L1 Shift Leader -> L2 SPV ----
+func isPendingIssue(st string) bool { return st == "PENDING" || st == "PENDING_L2" }
+
+// approvalStageOf: tahap yang sedang menunggu (1/2), 0 bila selesai.
+func approvalStageOf(is Issue) int {
+	switch is.Status {
+	case "PENDING":
+		return 1
+	case "PENDING_L2":
+		return 2
+	}
+	return 0
+}
+func stageRole(stage int) string {
+	if stage == 1 {
+		return "shiftleader"
+	}
+	return "spv"
+}
+func stageLabel(stage int) string {
+	if stage == 1 {
+		return "L1 Shift Leader"
+	}
+	return "L2 SPV"
+}
+
+// issueDocHash: sidik isi dokumen yang disetujui. Berubah bila isi
+// transaksi berubah sesudah approval, sehingga QR lama tidak sah.
+func issueDocHash(is Issue, stage int, code, by, at string) string {
+	canon := strings.Join([]string{
+		"EG001", strconv.Itoa(is.ID), is.Date, is.Time,
+		strconv.Itoa(is.MaterialID), is.Material,
+		strconv.FormatFloat(is.Qty, 'f', -1, 64),
+		strconv.FormatFloat(is.Price, 'f', -1, 64),
+		is.Machine, is.Line, is.Reason, is.JobRef, is.Note,
+		is.RequestedBy, is.UserParty,
+		"L" + strconv.Itoa(stage), code, by, at,
+	}, "|")
+	h := sha256.Sum256([]byte(canon))
+	return hex.EncodeToString(h[:])
+}
+
+var approvalCodeAlphabet = []byte("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
+
+// newApprovalCode: EG001-YYYYMMDD-<id>-L1/L2-XXXXXX, unik di semua
+// transaksi (cek L1+L2), acak kripto. Panggil dengan mu dipegang.
+func newApprovalCode(is Issue, stage int) string {
+	date := strings.ReplaceAll(is.Date, "-", "")
+	if len(date) != 8 {
+		date = strings.ReplaceAll(todayWITA(), "-", "")
+	}
+	for {
+		b := make([]byte, 6)
+		if _, err := rand.Read(b); err != nil {
+			panic(err)
+		}
+		suffix := make([]byte, 6)
+		for i, v := range b {
+			suffix[i] = approvalCodeAlphabet[int(v)%len(approvalCodeAlphabet)]
+		}
+		code := fmt.Sprintf("EG001-%s-%d-L%d-%s", date, is.ID, stage, suffix)
+		used := false
+		for _, o := range store.Issues {
+			if o.L1Code == code || o.L2Code == code {
+				used = true
+				break
+			}
+		}
+		if !used {
+			return code
+		}
+	}
+}
+
+func approvalVerifyURL(code string) string {
+	return "https://ess.alfanza.my.id/verifikasi/" + code
+}
+
+// findApprovalByCode: cari kode L1/L2. mu dipegang pemanggil.
+func findApprovalByCode(code string) (*Issue, int) {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	for i := range store.Issues {
+		if store.Issues[i].L1Code == code && code != "" {
+			return &store.Issues[i], 1
+		}
+		if store.Issues[i].L2Code == code && code != "" {
+			return &store.Issues[i], 2
+		}
+	}
+	return nil, 0
+}
+
+// approvalValid: sah bila hash cocok dan status tidak dibatalkan.
+// L1 tetap sah sebagai catatan tahap 1 walau L2 belum/ditolak, tetapi
+// dokumen EG-001 hanya sah penuh setelah L2 (lihat handler).
+func approvalValid(is Issue, stage int) bool {
+	if stage == 1 {
+		return is.L1Code != "" && is.L1Hash == issueDocHash(is, 1, is.L1Code, is.L1By, is.L1At)
+	}
+	return is.L2Code != "" && is.Status == "APPROVED" &&
+		is.L2Hash == issueDocHash(is, 2, is.L2Code, is.ApprovedBy, is.ApprovedAt)
 }
 
 // StockIn: Input Barang Masuk. Business rule owner: HANYA Admin Sparepart.
@@ -662,7 +779,9 @@ func statusTampilGo(st string) string {
 	case "SUSPECT", "SPIKE", "IDENTICAL_REPEAT":
 		return "Perlu dicek"
 	case "PENDING":
-		return "Menunggu persetujuan"
+		return "Menunggu L1 Shift Leader"
+	case "PENDING_L2":
+		return "Menunggu L2 SPV"
 	case "APPROVED":
 		return "Disetujui"
 	case "REJECTED":
@@ -722,21 +841,22 @@ func notificationItems(u User) []notifItem {
 		}
 	}
 	for _, is := range store.Issues {
-		if is.Status != "PENDING" {
+		if !isPendingIssue(is.Status) {
 			continue
 		}
-		// Approver terkait = Admin Sparepart + Administrator; peran
-		// lain (termasuk Manajemen) hanya melihat permintaannya sendiri.
-		if u.Role != "sparepart" && u.Role != "admin" && is.RequestedBy != u.Email {
+		// Lonceng hanya approver tahap berjalan (+ Administrator
+		// cadangan) dan pengaju sendiri.
+		stage := approvalStageOf(is)
+		if u.Role != stageRole(stage) && u.Role != "admin" && is.RequestedBy != u.Email {
 			continue
 		}
 		out = append(out, notifItem{"persetujuan", strconv.Itoa(is.ID),
-			"Pengambilan & pemakaian sparepart menunggu persetujuan: " + namaTampilGo(is.Material),
+			"Menunggu " + stageLabel(stage) + ": " + namaTampilGo(is.Material),
 			fmtNum(is.Qty) + ", " + fmtRp(is.Amount), "sparepart-riwayat?status=menunggu"})
 	}
 	reserved := map[int]float64{}
 	for _, is := range store.Issues {
-		if is.Status == "PENDING" {
+		if isPendingIssue(is.Status) {
 			reserved[is.MaterialID] += is.Qty
 		}
 	}
@@ -1583,6 +1703,629 @@ func registerPush(mux *http.ServeMux) {
 	mux.HandleFunc("/api/export/eg001", eg001Handler)
 }
 
+// ---- v1.20.0 encoder QR stdlib (byte mode, EC M, versi 1-6) ----
+// Tabel per versi (indeks 0 tidak dipakai) untuk EC level M.
+// Sumber nilai: tabel kapasitas QR Code (ISO/IEC 18004); diverifikasi
+// silang lewat kapasitas byte M yang dikenal: 14, 26, 42, 62, 84, 106.
+var (
+	qrTotalCodewords = []int{0, 26, 44, 70, 100, 134, 172}
+	qrECPerBlockM    = []int{0, 10, 16, 26, 18, 24, 16}
+	qrNumBlocksM     = []int{0, 1, 1, 1, 2, 2, 4}
+	qrAlignCenters   = [][]int{
+		nil,
+		nil,
+		{6, 18},
+		{6, 22},
+		{6, 26},
+		{6, 30},
+		{6, 34},
+	}
+)
+
+const qrMaxVersion = 6
+
+// qrDataCodewords mengembalikan jumlah codeword data pada versi tertentu.
+func qrDataCodewords(version int) int {
+	return qrTotalCodewords[version] - qrECPerBlockM[version]*qrNumBlocksM[version]
+}
+
+// qrMatrix mengodekan payload menjadi matriks modul QR Code.
+// Hasil berukuran (4*versi+17) x (4*versi+17), true berarti modul gelap,
+// tanpa quiet zone di sekelilingnya.
+func qrMatrix(payload string) ([][]bool, error) {
+	data := []byte(payload)
+
+	// Pilih versi terkecil yang muat: mode 4 bit + panjang 8 bit
+	// (byte mode versi 1-9) + data 8 bit per byte.
+	version := 0
+	for v := 1; v <= qrMaxVersion; v++ {
+		if 4+8+8*len(data) <= qrDataCodewords(v)*8 {
+			version = v
+			break
+		}
+	}
+	if version == 0 {
+		return nil, fmt.Errorf("payload %d byte melebihi kapasitas QR versi %d level M (maksimum %d byte)",
+			len(data), qrMaxVersion, (qrDataCodewords(qrMaxVersion)*8-12)/8)
+	}
+
+	codewords := qrInterleavedCodewords(qrDataBytes(data, version), version)
+	return qrDrawMatrix(codewords, version), nil
+}
+
+// qrPNG mengodekan payload menjadi berkas PNG hitam-putih.
+// skala adalah jumlah piksel per modul; nilai <= 0 memakai 8.
+// Quiet zone selebar 4 modul ditambahkan di semua sisi.
+func qrPNG(payload string, skala int) ([]byte, error) {
+	matrix, err := qrMatrix(payload)
+	if err != nil {
+		return nil, err
+	}
+	if skala <= 0 {
+		skala = 8
+	}
+	const quiet = 4
+	size := len(matrix)
+	dim := (size + 2*quiet) * skala
+	img := image.NewGray(image.Rect(0, 0, dim, dim))
+	white := color.Gray{Y: 0xFF}
+	black := color.Gray{Y: 0x00}
+	for y := 0; y < dim; y++ {
+		for x := 0; x < dim; x++ {
+			img.SetGray(x, y, white)
+		}
+	}
+	for row := 0; row < size; row++ {
+		for col := 0; col < size; col++ {
+			if !matrix[row][col] {
+				continue
+			}
+			x0 := (col + quiet) * skala
+			y0 := (row + quiet) * skala
+			for y := y0; y < y0+skala; y++ {
+				for x := x0; x < x0+skala; x++ {
+					img.SetGray(x, y, black)
+				}
+			}
+		}
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		return nil, fmt.Errorf("encode PNG: %w", err)
+	}
+	return buf.Bytes(), nil
+}
+
+// qrDataBytes membangun codeword data: mode byte (0100), panjang 8 bit,
+// byte payload, terminator, padding ke batas byte, lalu byte pengisi
+// bergantian 0xEC dan 0x11 sampai kapasitas data penuh.
+func qrDataBytes(data []byte, version int) []byte {
+	capacityBits := qrDataCodewords(version) * 8
+	var bits []bool
+	appendBits := func(value, length int) {
+		for i := length - 1; i >= 0; i-- {
+			bits = append(bits, (value>>uint(i))&1 == 1)
+		}
+	}
+	appendBits(0b0100, 4) // indikator byte mode
+	appendBits(len(data), 8)
+	for _, b := range data {
+		appendBits(int(b), 8)
+	}
+	// Terminator sampai 4 bit, lalu nol sampai batas byte.
+	terminator := capacityBits - len(bits)
+	if terminator > 4 {
+		terminator = 4
+	}
+	appendBits(0, terminator)
+	appendBits(0, (8-len(bits)%8)%8)
+	// Byte pengisi.
+	for pad := 0xEC; len(bits) < capacityBits; pad ^= 0xEC ^ 0x11 {
+		appendBits(pad, 8)
+	}
+	out := make([]byte, len(bits)/8)
+	for i, bit := range bits {
+		if bit {
+			out[i/8] |= 1 << uint(7-i%8)
+		}
+	}
+	return out
+}
+
+// qrInterleavedCodewords membagi data ke blok-blok EC level M, menghitung
+// Reed-Solomon per blok, lalu menginterleave codeword data dan EC.
+func qrInterleavedCodewords(data []byte, version int) []byte {
+	numBlocks := qrNumBlocksM[version]
+	ecLen := qrECPerBlockM[version]
+	total := qrTotalCodewords[version]
+	shortBlockLen := total / numBlocks
+	longBlocks := total % numBlocks
+	shortDataLen := shortBlockLen - ecLen
+
+	blocks := make([][]byte, numBlocks)
+	dataLens := make([]int, numBlocks)
+	divisor := qrRSDivisor(ecLen)
+	offset := 0
+	maxDataLen := 0
+	for i := 0; i < numBlocks; i++ {
+		dataLen := shortDataLen
+		if i >= numBlocks-longBlocks {
+			dataLen++
+		}
+		dataLens[i] = dataLen
+		if dataLen > maxDataLen {
+			maxDataLen = dataLen
+		}
+		block := make([]byte, dataLen, dataLen+ecLen)
+		copy(block, data[offset:offset+dataLen])
+		offset += dataLen
+		blocks[i] = append(block, qrRSRemainder(block, divisor)...)
+	}
+
+	// Interleave dua fase: semua codeword data antarblok lebih dulu
+	// (blok pendek berhenti satu posisi lebih awal), baru codeword EC.
+	out := make([]byte, 0, total)
+	for i := 0; i < maxDataLen; i++ {
+		for j, block := range blocks {
+			if i < dataLens[j] {
+				out = append(out, block[i])
+			}
+		}
+	}
+	for i := 0; i < ecLen; i++ {
+		for j, block := range blocks {
+			out = append(out, block[dataLens[j]+i])
+		}
+	}
+	return out
+}
+
+// --- Galois field GF(2^8) dengan polinomial primitif 0x11D ---
+
+var qrGFExp [512]byte
+var qrGFLog [256]byte
+
+func init() {
+	x := 1
+	for i := 0; i < 255; i++ {
+		qrGFExp[i] = byte(x)
+		qrGFLog[byte(x)] = byte(i)
+		x <<= 1
+		if x&0x100 != 0 {
+			x ^= 0x11D
+		}
+	}
+	for i := 255; i < 512; i++ {
+		qrGFExp[i] = qrGFExp[i-255]
+	}
+}
+
+func qrGFMul(a, b byte) byte {
+	if a == 0 || b == 0 {
+		return 0
+	}
+	return qrGFExp[int(qrGFLog[a])+int(qrGFLog[b])]
+}
+
+// qrRSDivisor membangun polinomial generator Reed-Solomon berderajat degree.
+func qrRSDivisor(degree int) []byte {
+	result := make([]byte, degree)
+	result[degree-1] = 1
+	root := byte(1)
+	for i := 0; i < degree; i++ {
+		for j := 0; j < len(result); j++ {
+			result[j] = qrGFMul(result[j], root)
+			if j+1 < len(result) {
+				result[j] ^= result[j+1]
+			}
+		}
+		root = qrGFMul(root, 0x02)
+	}
+	return result
+}
+
+// qrRSRemainder menghitung sisa pembagian polinomial data oleh divisor.
+func qrRSRemainder(data, divisor []byte) []byte {
+	result := make([]byte, len(divisor))
+	for _, b := range data {
+		factor := b ^ result[0]
+		copy(result, result[1:])
+		result[len(result)-1] = 0
+		for i := range result {
+			result[i] ^= qrGFMul(divisor[i], factor)
+		}
+	}
+	return result
+}
+
+// --- Penggambaran matriks ---
+
+type qrCanvas struct {
+	size     int
+	modules  [][]bool // [baris][kolom], true = gelap
+	function [][]bool // modul fungsi (bukan data)
+}
+
+func (c *qrCanvas) set(col, row int, dark bool) {
+	if col < 0 || col >= c.size || row < 0 || row >= c.size {
+		return
+	}
+	c.modules[row][col] = dark
+	c.function[row][col] = true
+}
+
+// qrDrawMatrix menggambar pola fungsi, menempatkan bit data, lalu memilih
+// mask dengan skor penalti terendah menurut aturan evaluasi QR Code.
+func qrDrawMatrix(codewords []byte, version int) [][]bool {
+	size := version*4 + 17
+	c := &qrCanvas{size: size}
+	c.modules = make([][]bool, size)
+	c.function = make([][]bool, size)
+	for i := range c.modules {
+		c.modules[i] = make([]bool, size)
+		c.function[i] = make([]bool, size)
+	}
+
+	c.drawFunctionPatterns(version)
+	c.placeData(codewords)
+
+	bestMask := 0
+	bestPenalty := -1
+	var best [][]bool
+	for mask := 0; mask < 8; mask++ {
+		c.applyMask(mask)
+		c.drawFormatBits(mask)
+		penalty := c.penaltyScore()
+		if bestPenalty < 0 || penalty < bestPenalty {
+			bestPenalty = penalty
+			bestMask = mask
+			best = c.snapshot()
+		}
+		c.applyMask(mask) // mask bersifat XOR: terapkan lagi untuk membatalkan
+	}
+	_ = bestMask
+	return best
+}
+
+func (c *qrCanvas) snapshot() [][]bool {
+	out := make([][]bool, c.size)
+	for i := range out {
+		out[i] = append([]bool(nil), c.modules[i]...)
+	}
+	return out
+}
+
+func (c *qrCanvas) drawFunctionPatterns(version int) {
+	// Pola timing.
+	for i := 0; i < c.size; i++ {
+		c.set(6, i, i%2 == 0)
+		c.set(i, 6, i%2 == 0)
+	}
+	// Tiga finder pattern beserta separator.
+	c.drawFinder(3, 3)
+	c.drawFinder(c.size-4, 3)
+	c.drawFinder(3, c.size-4)
+	// Alignment pattern, kecuali yang tumpang tindih dengan finder.
+	centers := qrAlignCenters[version]
+	for _, cy := range centers {
+		for _, cx := range centers {
+			first, last := centers[0], centers[len(centers)-1]
+			if (cx == first && cy == first) || (cx == first && cy == last) || (cx == last && cy == first) {
+				continue
+			}
+			for dy := -2; dy <= 2; dy++ {
+				for dx := -2; dx <= 2; dx++ {
+					dist := max(qrAbs(dx), qrAbs(dy))
+					c.set(cx+dx, cy+dy, dist != 1)
+				}
+			}
+		}
+	}
+	// Cadangan area format information (diisi ulang per mask).
+	c.drawFormatBits(0)
+}
+
+func (c *qrCanvas) drawFinder(cx, cy int) {
+	for dy := -4; dy <= 4; dy++ {
+		for dx := -4; dx <= 4; dx++ {
+			dist := max(qrAbs(dx), qrAbs(dy))
+			c.set(cx+dx, cy+dy, dist != 2 && dist != 4)
+		}
+	}
+}
+
+// drawFormatBits menulis format information untuk EC level M (bit 00)
+// dan mask tertentu, termasuk bit BCH dan mask 0x5412, di kedua salinan.
+func (c *qrCanvas) drawFormatBits(mask int) {
+	data := mask // EC level M = 0b00, jadi data = 0b00<<3 | mask
+	rem := data
+	for i := 0; i < 10; i++ {
+		rem = (rem << 1) ^ ((rem >> 9) * 0x537)
+	}
+	bits := ((data << 10) | rem) ^ 0x5412
+	bit := func(i int) bool { return (bits>>uint(i))&1 == 1 }
+
+	// Salinan pertama, mengelilingi finder kiri atas.
+	for i := 0; i <= 5; i++ {
+		c.set(8, i, bit(i))
+	}
+	c.set(8, 7, bit(6))
+	c.set(8, 8, bit(7))
+	c.set(7, 8, bit(8))
+	for i := 9; i < 15; i++ {
+		c.set(14-i, 8, bit(i))
+	}
+	// Salinan kedua, terbelah di kanan atas dan kiri bawah.
+	for i := 0; i < 8; i++ {
+		c.set(c.size-1-i, 8, bit(i))
+	}
+	for i := 8; i < 15; i++ {
+		c.set(8, c.size-15+i, bit(i))
+	}
+	c.set(8, c.size-8, true) // dark module
+}
+
+// placeData menempatkan bit codeword secara zigzag dari kanan bawah,
+// melewati kolom timing vertikal (kolom 6). Modul sisa (remainder bits)
+// tetap terang sebelum mask diterapkan.
+func (c *qrCanvas) placeData(codewords []byte) {
+	totalBits := len(codewords) * 8
+	i := 0
+	for right := c.size - 1; right >= 1; right -= 2 {
+		if right == 6 {
+			right = 5
+		}
+		for vert := 0; vert < c.size; vert++ {
+			for j := 0; j < 2; j++ {
+				col := right - j
+				upward := ((right + 1) & 2) == 0
+				row := vert
+				if upward {
+					row = c.size - 1 - vert
+				}
+				if !c.function[row][col] {
+					if i < totalBits {
+						c.modules[row][col] = (codewords[i/8]>>uint(7-i%8))&1 == 1
+					}
+					i++
+				}
+			}
+		}
+	}
+}
+
+func (c *qrCanvas) applyMask(mask int) {
+	for row := 0; row < c.size; row++ {
+		for col := 0; col < c.size; col++ {
+			if c.function[row][col] {
+				continue
+			}
+			var invert bool
+			switch mask {
+			case 0:
+				invert = (row+col)%2 == 0
+			case 1:
+				invert = row%2 == 0
+			case 2:
+				invert = col%3 == 0
+			case 3:
+				invert = (row+col)%3 == 0
+			case 4:
+				invert = (row/2+col/3)%2 == 0
+			case 5:
+				invert = (row*col)%2+(row*col)%3 == 0
+			case 6:
+				invert = ((row*col)%2+(row*col)%3)%2 == 0
+			case 7:
+				invert = ((row+col)%2+(row*col)%3)%2 == 0
+			}
+			if invert {
+				c.modules[row][col] = !c.modules[row][col]
+			}
+		}
+	}
+}
+
+// penaltyScore menghitung empat aturan penalti evaluasi mask QR Code.
+func (c *qrCanvas) penaltyScore() int {
+	penalty := 0
+
+	// Aturan 1: rentetan modul sewarna sepanjang >= 5 pada baris/kolom.
+	for i := 0; i < c.size; i++ {
+		penalty += runPenalty(c.modules[i])
+		col := make([]bool, c.size)
+		for row := 0; row < c.size; row++ {
+			col[row] = c.modules[row][i]
+		}
+		penalty += runPenalty(col)
+	}
+
+	// Aturan 2: blok 2x2 sewarna.
+	for row := 0; row+1 < c.size; row++ {
+		for col := 0; col+1 < c.size; col++ {
+			v := c.modules[row][col]
+			if v == c.modules[row][col+1] && v == c.modules[row+1][col] && v == c.modules[row+1][col+1] {
+				penalty += 3
+			}
+		}
+	}
+
+	// Aturan 3: pola mirip finder 1011101 dengan 4 modul terang
+	// di salah satu sisi, pada baris maupun kolom.
+	for i := 0; i < c.size; i++ {
+		penalty += finderLikePenalty(c.modules[i])
+		col := make([]bool, c.size)
+		for row := 0; row < c.size; row++ {
+			col[row] = c.modules[row][i]
+		}
+		penalty += finderLikePenalty(col)
+	}
+
+	// Aturan 4: penyimpangan proporsi modul gelap dari 50%.
+	dark := 0
+	for _, row := range c.modules {
+		for _, v := range row {
+			if v {
+				dark++
+			}
+		}
+	}
+	total := c.size * c.size
+	k := (qrAbs(dark*20-total*10)+total-1)/total - 1
+	if k > 0 {
+		penalty += k * 10
+	}
+	return penalty
+}
+
+func runPenalty(line []bool) int {
+	penalty := 0
+	run := 1
+	for i := 1; i < len(line); i++ {
+		if line[i] == line[i-1] {
+			run++
+		} else {
+			if run >= 5 {
+				penalty += 3 + (run - 5)
+			}
+			run = 1
+		}
+	}
+	if run >= 5 {
+		penalty += 3 + (run - 5)
+	}
+	return penalty
+}
+
+func finderLikePenalty(line []bool) int {
+	penalty := 0
+	patterns := [2][11]bool{
+		{false, false, false, false, true, false, true, true, true, false, true},
+		{true, false, true, true, true, false, true, false, false, false, false},
+	}
+	for i := 0; i+11 <= len(line); i++ {
+		for _, p := range patterns {
+			match := true
+			for j := 0; j < 11; j++ {
+				if line[i+j] != p[j] {
+					match = false
+					break
+				}
+			}
+			if match {
+				penalty += 40
+			}
+		}
+	}
+	return penalty
+}
+
+func qrAbs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+// registerVerifikasi: halaman scan QR EG-001 (publik, data terbatas:
+// tanpa NIK/email). Sah hanya bila hash isi cocok; dokumen penuh sah
+// setelah L2. Kode tidak ditemukan = tidak sah.
+func registerVerifikasi(mux *http.ServeMux) {
+	lookup := func(code string) map[string]any {
+		mu.Lock()
+		defer mu.Unlock()
+		is, stage := findApprovalByCode(code)
+		if is == nil {
+			return map[string]any{"sah": false, "kode": strings.ToUpper(strings.TrimSpace(code)),
+				"pesan": "Kode tidak ditemukan. Dokumen tidak sah."}
+		}
+		valid := approvalValid(*is, stage)
+		by, at, codeOut := is.L1ByName, is.L1At, is.L1Code
+		if stage == 2 {
+			by, at, codeOut = is.ApprovedByName, is.ApprovedAt, is.L2Code
+		}
+		matName := namaTampilGo(is.Material)
+		unit := ""
+		for _, m := range store.Materials {
+			if m.ID == is.MaterialID {
+				unit = satuanEG001(m.Unit)
+				if m.Code != "" && !strings.HasPrefix(strings.ToUpper(matName), strings.ToUpper(m.Code)) {
+					matName = m.Code + matName
+				}
+			}
+		}
+		pesan := "Sah. Isi dokumen sama dengan isi saat disetujui."
+		if !valid {
+			pesan = "Tidak sah. Isi dokumen berubah sesudah persetujuan atau persetujuan dibatalkan."
+		} else if stage == 1 && is.Status != "APPROVED" {
+			pesan = "Sah untuk tahap L1. Dokumen EG-001 sah penuh setelah L2 SPV menyetujui."
+		}
+		return map[string]any{
+			"sah": valid, "sah_penuh": valid && is.Status == "APPROVED",
+			"kode": codeOut, "tahap": stageLabel(stage),
+			"dokumen": "Form EG-001 " + dateLabelID(is.Date),
+			"tanggal": is.Date, "waktu": is.Time,
+			"material": matName, "qty": is.Qty, "satuan": unit,
+			"mesin": is.Machine, "line": lineLabelGo(is.Line),
+			"pengambil": is.Receiver, "penyetuju": by, "disetujui_pada": at,
+			"status": statusTampilGo(is.Status), "pesan": pesan,
+			"l1_kode": is.L1Code, "l2_kode": is.L2Code,
+		}
+	}
+	mux.HandleFunc("/api/verifikasi/", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "GET") {
+			return
+		}
+		code := strings.TrimPrefix(r.URL.Path, "/api/verifikasi/")
+		writeJSON(w, 200, lookup(code))
+	})
+	mux.HandleFunc("/verifikasi/", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "GET") {
+			return
+		}
+		code := strings.TrimPrefix(r.URL.Path, "/verifikasi/")
+		v := lookup(code)
+		sah, _ := v["sah"].(bool)
+		judul, warna := "Tidak sah", "#b42318"
+		if sah {
+			judul, warna = "Sah", "#067647"
+		}
+		row := func(k, val string) string {
+			if val == "" {
+				return ""
+			}
+			return "<tr><td>" + xmlEsc(k) + "</td><td><b>" + xmlEsc(val) + "</b></td></tr>"
+		}
+		get := func(k string) string { x, _ := v[k].(string); return x }
+		qty := ""
+		if q, ok := v["qty"].(float64); ok {
+			qty = fmtNum(q) + " " + get("satuan")
+		}
+		html := "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\">" +
+			"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+			"<title>Verifikasi EG-001 — ESS</title><style>" +
+			"body{font-family:system-ui,sans-serif;background:#eef3fb;margin:0;padding:20px;color:#12233f}" +
+			".card{max-width:520px;margin:24px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(0,38,140,.12)}" +
+			"h1{color:#00268c;font-size:20px;margin:0 0 4px}.status{font-size:28px;font-weight:800;color:" + warna + "}" +
+			"table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:8px 4px;border-bottom:1px solid #e4eaf4;font-size:14px}" +
+			"td:first-child{color:#5a6b84;width:42%}.kode{font-family:ui-monospace,monospace;word-break:break-all}" +
+			"p{font-size:14px;line-height:1.5}</style></head><body><main class=\"card\">" +
+			"<h1>Verifikasi Form EG-001</h1><div class=\"status\">" + judul + "</div>" +
+			"<p>" + xmlEsc(get("pesan")) + "</p><table>" +
+			row("Kode", get("kode")) + row("Tahap", get("tahap")) +
+			row("Dokumen", get("dokumen")) + row("Material", get("material")) +
+			row("Jumlah", qty) + row("Mesin / Line", strings.TrimSpace(get("mesin")+" / "+get("line"))) +
+			row("Pengambil", get("pengambil")) + row("Penyetuju", get("penyetuju")) +
+			row("Disetujui pada", waktuParafID(get("disetujui_pada"))) +
+			row("Status dokumen", get("status")) +
+			"</table><p>Engineering Smart System · Plant Banjarmasin</p></main></body></html>"
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Write([]byte(html))
+	})
+}
+
 // anomalyFor: SPIKE aturan existing (>3x rata-rata 7 sebelumnya);
 // IDENTICAL_REPEAT pemakaian >0 identik 3 hari kalender berurutan.
 // prior urut tanggal naik, hanya reading sebanding sebelum date.
@@ -2294,7 +3037,7 @@ func reserved(materialID int) float64 {
 	sum := 0.0
 	for _, is := range store.Issues {
 		// Permintaan persetujuan khusus tidak memesan stok yang tidak ada.
-		if is.MaterialID == materialID && is.Status == "PENDING" && !is.StockOverride {
+		if is.MaterialID == materialID && isPendingIssue(is.Status) && !is.StockOverride {
 			sum += is.Qty
 		}
 	}
@@ -2607,7 +3350,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.19.1">
+<meta name="ess-version" content="1.20.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -4312,7 +5055,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Perubahan beralasan, tercatat, dan berlaku untuk pencatatan berikutnya.</div></div></div>
         <div class="card"><div class="cardhead"><div><h2>Notifikasi push</h2></div></div>
           <p class="sub" id="pushStatusS">Memeriksa dukungan notifikasi di perangkat ini…</p>
-          <p class="hint">Notifikasi masuk walau ESS tertutup: pengambilan & pemakaian menunggu persetujuan, hasil persetujuan, permintaan sparepart baru, utility kemarin kosong, kalibrasi lewat jadwal, dan stok kritis. Di iPhone/iPad, ESS harus dibuka dari ikon Layar Utama: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.</p>
+          <p class="hint">Notifikasi masuk walau ESS tertutup: pengambilan & pemakaian menunggu L1 Shift Leader/L2 SPV sesuai tahap Anda, hasil persetujuan, permintaan sparepart baru, utility kemarin kosong, kalibrasi lewat jadwal, dan stok kritis. Di iPhone/iPad, ESS harus dibuka dari ikon Layar Utama: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.</p>
           <div class="btnrow mt12">
             <button class="btn small" type="button" id="pushEnableS">Aktifkan notifikasi</button>
             <button class="btn secondary small" type="button" id="pushDisableS" hidden>Nonaktifkan</button>
@@ -4384,7 +5127,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.19.1 · Plant Banjarmasin</footer>
+      <footer>ESS v1.20.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -4634,7 +5377,7 @@ function refreshIssueReceiver(){
   if(scm&&!boleh)scm.checked=false;
   if($('issueReceiver'))$('issueReceiver').value=(ME&&(ME.name||ME.username))||'—';
 }
-function statusPill(s){if(s==='OK'||s==='APPROVED')return'';var cls=s==='OK'||s==='APPROVED'?'ok':(s==='SUSPECT'?'bad':(s==='PENDING'||s==='BASELINE'?'wait':(s==='REJECTED'?'bad':'neutral')));var label={OK:'Normal',BASELINE:'Angka awal',SUSPECT:'Perlu dicek',PENDING:'Menunggu persetujuan',APPROVED:'Disetujui',REJECTED:'Ditolak',RESET:'Meter diganti'}[s]||s;return'<span class="pill '+cls+'">'+esc(label)+'</span>'}
+function statusPill(s){if(s==='OK'||s==='APPROVED')return'';var cls=s==='OK'||s==='APPROVED'?'ok':(s==='SUSPECT'?'bad':(s==='PENDING'||s==='PENDING_L2'||s==='BASELINE'?'wait':(s==='REJECTED'?'bad':'neutral')));var label={OK:'Normal',BASELINE:'Angka awal',SUSPECT:'Perlu dicek',PENDING:'Menunggu L1 Shift Leader',PENDING_L2:'Menunggu L2 SPV',APPROVED:'Disetujui',REJECTED:'Ditolak',RESET:'Meter diganti'}[s]||s;return'<span class="pill '+cls+'">'+esc(label)+'</span>'}
 /* Ikon SVG Repo Phosphor Filled (MIT, lisensi qa/langkah2/set-ikon.md) embed inline currentColor; gas = tabung LPG SVG Repo MIT. Tanpa CDN/font ikon.
    Stroke 1,75 dasar; chip 16px = 1,9 via CSS; chevron 2; plus Input 2,25 via CSS. */
 var ICON2={
@@ -4797,7 +5540,7 @@ function openMore(ev){
     try{await api('/api/logout','POST',{})}catch(e){}
     T='';ME=null;localStorage.removeItem('ess_t');localStorage.removeItem('ess_me');try{sessionStorage.removeItem('ess-splash-login')}catch(e){}setLoggedIn(false);hideMsg('loginMsg')});
 }
-function pendingList(){return DATA.issues.filter(function(x){return x.status==='PENDING'}).sort(function(a,b){return a.id-b.id})}
+function pendingList(){return DATA.issues.filter(function(x){return (x.status==='PENDING'||x.status==='PENDING_L2')}).sort(function(a,b){return a.id-b.id})}
 function pageHeadChips(){
   Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(sc){
     var name=sc.getAttribute('data-screen'),head=sc.querySelector('.pagehead');
@@ -5059,14 +5802,14 @@ function matInfo(){
     if($('issueBtnReason'))$('issueBtnReason').textContent='Pilih material dulu untuk mengirim permintaan.';
     if($('matInfo'))$('matInfo').textContent=DATA.materials.length?'Ketik minimal 2 huruf, lalu pilih material.':'Belum ada material tercatat.';
     return}
-  var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'}).reduce(function(a,x){return a+x.qty},0);
+  var res=DATA.issues.filter(function(x){return x.material_id===m.id&&(x.status==='PENDING'||x.status==='PENDING_L2')}).reduce(function(a,x){return a+x.qty},0);
   var avail=m.stock-res,u=unitLabel(m.unit);
   $('matUnit').value=u;
   $('matTotal').textContent=isFinite(qty)&&qty>0?(priceValidJs(m)?rp(qty*m.last_price):'—'):'—';
   var info=namaTampil(m.name)+', kode '+m.code+', '+(priceValidJs(m)?'harga satuan '+rp(m.last_price):'harga satuan belum ditetapkan, nilai pengambilan & pemakaian belum dihitung')
     +'. Stok tercatat '+num(m.stock)+' '+u+', sudah dipesan '+num(res)+' '+u+', tersedia '+num(avail)+' '+u+'.';
   if(m.stock_set===false)info+=' Stok awal belum ditetapkan.';
-  if(isFinite(qty)&&qty>0)info+=qty>avail?' Jumlah melebihi stok tersedia. Isi alasan persetujuan khusus di bawah agar permintaan bisa diajukan; persetujuan tetap oleh Admin Sparepart.':' Sesudah pengambilan & pemakaian tersisa '+num(avail-qty)+' '+u+'.';
+  if(isFinite(qty)&&qty>0)info+=qty>avail?' Jumlah melebihi stok tersedia. Isi alasan persetujuan khusus di bawah agar permintaan bisa diajukan; persetujuan L1 Shift Leader lalu L2 SPV.':' Sesudah pengambilan & pemakaian tersisa '+num(avail-qty)+' '+u+'.';
   $('matInfo').textContent=info;
   if(warn){
     if(m.stock_set!==false&&avail<=0){
@@ -5278,12 +6021,18 @@ function dayTrend(mid,td){
   var p=Math.abs(d).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
   return{cls:up?'up':'down',html:(up?ICON2.arrowUp:ICON2.arrowDown)+(up?'Naik ':'Turun ')+p+'% <span class="cmp">'+label+'</span>',aria:nm+(up?' naik ':' turun ')+p+' persen dibanding '+label};
 }
-function canApprove(){return ME&&(ME.role==='sparepart'||isAdmin())}
+function issueStage(x){return x.status==='PENDING'?1:(x.status==='PENDING_L2'?2:0)}
+function stageRoleJs(st){return st===1?'shiftleader':'spv'}
+function stageLabelJs(st){return st===1?'L1 Shift Leader':'L2 SPV'}
+function canApproveStage(x){var st=issueStage(x);return !!(ME&&st&&(ME.role===stageRoleJs(st)||isAdmin())&&x.requested_by!==myId()&&!(st===2&&x.l1_by===myId()))}
 function approveButtons(x){
-  if(x.status!=='PENDING')return'';
-  if(ME&&x.requested_by===myId())return'<div class="meta">Permintaan sendiri, menunggu Admin Sparepart lain</div><div class="rowact2"><button class="btn danger small" type="button" data-reject="'+x.id+'">Batalkan</button></div>';
-  if(!canApprove())return'<div class="meta">Menunggu Admin Sparepart</div>';
-  return'<div class="rowact2"><button class="btn small" type="button" data-approve="'+x.id+'">Setujui</button><button class="btn danger small" type="button" data-reject="'+x.id+'">Tolak</button></div>';
+  var st=issueStage(x);if(!st)return'';
+  if(ME&&x.requested_by===myId()){
+    if(st===1)return'<div class="meta">Permintaan sendiri, menunggu L1 Shift Leader</div><div class="rowact2"><button class="btn danger small" type="button" data-reject="'+x.id+'">Batalkan</button></div>';
+    return'<div class="meta">Disetujui L1, menunggu L2 SPV</div>';
+  }
+  if(!canApproveStage(x))return'<div class="meta">Menunggu '+stageLabelJs(st)+'</div>';
+  return'<div class="rowact2"><button class="btn small" type="button" data-approve="'+x.id+'">Setujui '+stageLabelJs(st)+'</button><button class="btn danger small" type="button" data-reject="'+x.id+'">Tolak</button></div>';
 }
 function bindIssueButtons(root){
   Array.prototype.forEach.call(root.querySelectorAll('[data-approve]'),function(b){b.addEventListener('click',function(){processIssue(b,'approve')})});
@@ -5335,7 +6084,7 @@ function bufferGlobal(m){return m.buffer_stock!=null?m.buffer_stock:(m.buffer!=n
 function isHabis(m){return !m.inactive&&m.active!==false&&m.stock_set!==false&&availOf(m)<=0}
 function isMenipis(m){if(m.inactive||m.active===false||m.stock_set===false)return false;var av=availOf(m),buf=bufferGlobal(m);return av>0&&((buf!=null&&av<=buf)||(buf==null&&av<=5))}
 function availOf(m){
-  var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'}).reduce(function(a,x){return a+x.qty},0);
+  var res=DATA.issues.filter(function(x){return x.material_id===m.id&&(x.status==='PENDING'||x.status==='PENDING_L2')}).reduce(function(a,x){return a+x.qty},0);
   return m.stock-res;
 }
 function attentionQueue(){
@@ -5379,9 +6128,7 @@ function attentionQueue(){
       go:'kalibrasi?filter=terlambat'});
   }
   var pendAll=pendingList();
-  var pend=pendAll;
-  if(['sparepart','admin','administrator'].indexOf(role)<0)
-    pend=pendAll.filter(function(x){return x.requested_by===myId()});
+  var pend=pendAll.filter(function(x){return isAdmin()||ME&&ME.role===stageRoleJs(issueStage(x))||x.requested_by===myId()});
   if(pend.length){
     var nilai=pend.reduce(function(a,x){return a+(x.amount||0)},0);
     var tertua=pend.slice().sort(function(a,b){return a.date<b.date?-1:1})[0];
@@ -5877,7 +6624,7 @@ function lapBuild(){
         labels:daysP.map(function(d){return +d.slice(8)}),
         ratio:daysP.map(function(d){var v=tx.filter(function(x){return x.date===d&&x.status==='APPROVED'&&x.amount_known!==false})
           .reduce(function(a,x){return a+(x.amount||0)},0);return v||null}),target:null};
-      note='Total nilai hanya pengambilan & pemakaian disetujui yang harga satuannya dikenal. Form EG-001 harian hanya memuat yang disetujui pada tanggal terpilih.';
+      note='Total nilai hanya pengambilan & pemakaian disetujui yang harga satuannya dikenal. Form EG-001 harian hanya memuat yang disetujui L2 pada tanggal terpilih, lengkap QR verifikasi L1/L2.';
     }else if(LAP.per==='bulanan'){
       title='Laporan Sparepart Bulanan — '+LAP.tahun;
       cols=['Month'].concat(BULAN_PANJANG.map(function(b){return b.slice(0,3)})).concat(['Total']);
@@ -6096,7 +6843,7 @@ function lapFiltersHtml(){
     h+='<div class="field"><label for="lapBulan">Bulan</label><input id="lapBulan" type="month" value="'+LAP.bulan+'"></div>';
     if(LAP.kel==='sparepart'&&LAP.per==='pengambilan'){
       h+='<div class="field"><label for="lapEgDate">Tanggal form EG-001</label><input id="lapEgDate" type="date" value="'+LAP.egDate+'" max="'+today()+'">'
-        +'<p class="hint">Satu form untuk satu hari. Isinya pengambilan & pemakaian yang disetujui pada tanggal itu.</p></div>';
+        +'<p class="hint">Satu form untuk satu hari. Isinya pengambilan & pemakaian yang disetujui L2 pada tanggal itu, dengan QR + kode unik L1/L2 di sheet Verifikasi QR.</p></div>';
     }
   }else{
     var years=[];for(var y=+today().slice(0,4);y>=2024;y--)years.push(y);
@@ -6257,7 +7004,7 @@ function renderPocSummary(){
 var histLimit={u:6,p:20,s:20};
 function renderReport7(){ renderRoleHome(); }
 function issueStatusLabel(r){
-  var label={PENDING:'Menunggu persetujuan',APPROVED:'Disetujui',REJECTED:'Ditolak'}[r.status];
+  var label={PENDING:'Menunggu L1 Shift Leader',PENDING_L2:'Menunggu L2 SPV',APPROVED:'Disetujui',REJECTED:'Ditolak'}[r.status];
   if(label){
     if(r.status==='APPROVED'&&(!r.approved_by||/^ors/i.test(String(r.approved_by))))return'Tercatat';
     return label;
@@ -6275,7 +7022,7 @@ function issueRowHtml(r){
   var u=mat?unitLabel(mat.unit):'';
   var nama=namaTampil(r.material||(mat?mat.name:''))||('Material '+r.material_id);
   var label=issueStatusLabel(r);
-  var pillCls=label==='Disetujui'?'ok':(label==='Ditolak'?'bad':(label==='Menunggu persetujuan'?'wait':'neutral'));
+  var pillCls=label==='Disetujui'?'ok':(label==='Ditolak'?'bad':((label==='Menunggu L1 Shift Leader'||label==='Menunggu L2 SPV')?'wait':'neutral'));
   var alasan=String(r.reason||'');
   var ref=String(r.job_ref||'');
   if(/^(ors|riwayat good issue ors)$/i.test(alasan.trim()))alasan='';
@@ -6284,12 +7031,13 @@ function issueRowHtml(r){
   var namaPenyetuju=r.approved_by_name||r.approved_by||'';
   var parafAt=r.approved_at?(' · paraf elektronik '+tgl(String(r.approved_at).slice(0,10))+' '+String(r.approved_at).slice(11,16)):'';
   var aktor=/^ors/i.test(String(r.requested_by||''))?'':(r.user_party==='SCM'?'Dicatat '+esc(namaPengambil)+' untuk SCM':'Diminta '+esc(namaPengambil));
-  if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'disetujui '+esc(namaPenyetuju)+parafAt;
-  else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak '+esc(namaPenyetuju)+parafAt;
+  if(r.l1_by_name)aktor+=(aktor?', ':'')+'L1 '+esc(r.l1_by_name)+(r.l1_code?' · '+esc(r.l1_code):'');
+  if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'L2 '+esc(namaPenyetuju)+parafAt+(r.l2_code?' · '+esc(r.l2_code):'');
+  else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak'+(r.reject_stage?' '+stageLabelJs(r.reject_stage):'')+' '+esc(namaPenyetuju)+parafAt;
   var meta=[tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
   var lokasi=[r.machine,lineLabel(r.line)].filter(Boolean).join(', ');
   if(lokasi)meta+=', '+esc(lokasi);
-  if(r.giver||r.receiver)meta+=', '+esc(r.giver||'—')+' → '+esc(r.receiver||'—');
+  if(r.giver&&r.receiver)meta+=', '+esc(r.giver)+' → '+esc(r.receiver);else if(r.receiver)meta+=', pengambil '+esc(r.receiver);
   if(alasan)meta+=', '+esc(alasan);
   if(ref)meta+=', '+esc(ref);
   if(r.stock_override)meta+=', persetujuan khusus: '+esc(r.override_reason||'');
@@ -6324,7 +7072,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
     return a.date===b.date?b.id-a.id:(a.date<b.date?1:-1)});
   var sFilter=sAll.filter(function(r){
     return issueStatus==='semua'
-      ||(issueStatus==='menunggu'&&r.status==='PENDING')
+      ||(issueStatus==='menunggu'&&(r.status==='PENDING'||r.status==='PENDING_L2'))
       ||(issueStatus==='disetujui'&&r.status==='APPROVED')
       ||(issueStatus==='ditolak'&&r.status==='REJECTED')});
   var s=sFilter.filter(function(r){return!sq||cocokCari(issueHay(r),sq)});
@@ -6501,18 +7249,18 @@ async function processIssue(btn,action){
   var iss=DATA.issues.filter(function(x){return x.id===+id})[0];
   var verb=action==='approve'?'Setujui':'Tolak';
   var overrideReason='';
-  if(action==='approve'&&iss){
+  if(action==='approve'&&iss&&iss.status==='PENDING_L2'){
     var matA=DATA.materials.filter(function(m){return m.id===iss.material_id})[0];
     if(matA&&matA.stock<iss.qty){
       overrideReason=window.prompt('Stok tercatat '+num(matA.stock)+' '+matA.unit+', diminta '+num(iss.qty)+' '+matA.unit+'. Persetujuan khusus akan membuat stok minus '+num(matA.stock-iss.qty)+' '+matA.unit+' dan tercatat. Tulis alasan persetujuan khusus (minimal 10 karakter), atau batalkan:','')||'';
-      if(overrideReason.trim().length<10){showMsg(btn.closest('#queueList')?'homeMsg':'sMsg','Persetujuan khusus dibatalkan: alasan wajib minimal 10 karakter. Permintaan tetap Menunggu persetujuan.','warn');return}
+      if(overrideReason.trim().length<10){showMsg(btn.closest('#queueList')?'homeMsg':'sMsg','Persetujuan khusus dibatalkan: alasan wajib minimal 10 karakter. Permintaan tetap Menunggu L2 SPV.','warn');return}
     }
   }
-  if(iss&&!window.confirm(verb+' permintaan '+iss.material+' sebanyak '+num(iss.qty)+'?'+(action==='approve'?' Stok akan berkurang.':'')))return;
+  if(iss&&!window.confirm(verb+' '+(action==='approve'?stageLabelJs(issueStage(iss))+' ':'')+'permintaan '+iss.material+' sebanyak '+num(iss.qty)+'?'+(action==='approve'?(iss.status==='PENDING_L2'?' Stok akan berkurang setelah L2 ini.':' Stok belum berkurang; lanjut menunggu L2 SPV.'):'')))return;
   var onHome=!!btn.closest('#queueList');
   try{
     var r=await busy('issue'+id,btn,action==='approve'?'Menyetujui…':'Menolak…',function(){return api('/api/sparepart/issue/'+id+'/'+action,'POST',{override_reason:overrideReason})});
-    var txt=action==='approve'?('Permintaan '+r.material+' disetujui. Sisa stok sekarang '+num(r.stock_after)+'.'):('Permintaan '+r.material+' ditolak.');
+    var txt=action==='approve'?(r.status==='PENDING_L2'?('Disetujui L1. Kode '+r.l1_code+'. Menunggu L2 SPV; stok belum berkurang.'):('Disetujui L2. Kode '+r.l2_code+'. Sisa stok sekarang '+num(r.stock_after)+'.')):('Permintaan '+r.material+' ditolak.');
     await loadAll();
     showMsg(onHome?'homeMsg':'sMsg',txt,'ok');
   }catch(e){showMsg(onHome?'homeMsg':'sMsg',humanErr(e),'err')}
@@ -6861,14 +7609,14 @@ $('issueForm').addEventListener('submit',async function(ev){ev.preventDefault();
   if(!isFinite(qty)||qty<=0){showMsg('sMsg','Jumlah harus lebih dari 0.','warn');return}
   if(mat&&mat.unit==='Pcs'&&Math.floor(qty)!==qty){showMsg('sMsg','Jumlah untuk satuan Pcs harus bilangan bulat.','warn');return}
   var overrideReason=($('issueOverride')||{}).value?$('issueOverride').value.trim():'';
-  if(mat){var res=DATA.issues.filter(function(x){return x.material_id===mat.id&&x.status==='PENDING'&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
+  if(mat){var res=DATA.issues.filter(function(x){return x.material_id===mat.id&&(x.status==='PENDING'||x.status==='PENDING_L2')&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
     if(qty>mat.stock-res&&overrideReason.length<10){showMsg('sMsg','Jumlah melebihi stok tersedia '+num(mat.stock-res)+' '+mat.unit+' (stok tercatat '+num(mat.stock)+', sudah dipesan '+num(res)+'). Isi alasan persetujuan khusus, atau kurangi jumlahnya.','warn');return}}
   var lmErr=validLineMachineClient($('issueLine').value,$('issueMachine').value.trim(),true);
   if(lmErr){showMsg('sMsg',lmErr,'warn');return}
   if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan & pemakaian dan referensi pekerjaan wajib diisi.','warn');return}
   try{await busy('issue',$('issueBtn'),'Mengirim…',async function(){
       var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),user_party:($('issueScm')&&$('issueScm').checked?'SCM':''),override_reason:overrideReason});
-      showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+(x.user_party==='SCM'?'. Dicatat atas nama SCM, penerima tercatat nama Anda.':'')+'. Menunggu persetujuan Admin Sparepart.','ok');
+      showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+(x.user_party==='SCM'?'. Dicatat atas nama SCM, penerima tercatat nama Anda.':'')+'. Menunggu L1 Shift Leader, lalu L2 SPV. Stok terpotong setelah L2.','ok');
       $('qty').value='';$('reason').value='';$('job').value='';$('issueNote').value='';if($('issueOverride'))$('issueOverride').value='';if($('issueScm'))$('issueScm').checked=false;saveDraft()});
     await loadAll();
   }catch(e){showMsg('sMsg',humanErr(e),'err')}});
@@ -8043,7 +8791,7 @@ function stockStats(){
   DATA.materials.forEach(function(m){
     if(m.inactive)return;
     active++;
-    var res=DATA.issues.filter(function(x){return x.material_id===m.id&&x.status==='PENDING'&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
+    var res=DATA.issues.filter(function(x){return x.material_id===m.id&&(x.status==='PENDING'||x.status==='PENDING_L2')&&!x.stock_override}).reduce(function(a,x){return a+x.qty},0);
     if(m.stock<0)defisit++;
     if(isHabis(m))empty++;else if(isMenipis(m))low++;
     if(!priceValidJs(m))belumHarga++;
@@ -9870,7 +10618,7 @@ func buildReport(period, key string) (title string, rows [][]string, summary map
 			a.Qty += is.Qty
 			a.Amt += is.Amount
 		}
-		if is.Status == "PENDING" {
+		if isPendingIssue(is.Status) {
 			pendAmtMonth += is.Amount
 			pendCountMonth++
 		}
@@ -10218,7 +10966,7 @@ func eg001SheetXML(cells map[string]egCell, styleIdx map[string]int, styles *[]s
 		36.72265625, 4.3046875, 4.16796875, 7.53125, 10.89453125, 15.73828125, 3.765625}
 	heights := map[int]float64{1: 15, 6: 18.75, 8: 15, 10: 26.25, 27: 15, 28: 15, 29: 15, 31: 15}
 	for row := 11; row <= 23; row++ {
-		heights[row] = 33.75 // nama + paraf elektronik tidak terpotong
+		heights[row] = 45 // nama + kode unik L1 tidak terpotong
 	}
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -10412,7 +11160,7 @@ func eg001Cells(periodLabel string, rows []egRow, dibuat, diperiksa string) map[
 		put(17, r.Note, 2, nil)
 	}
 	set("C24", "Note : Apabila ada sisa/selisih lebih jumlah spare part, maka WAJIB di retur/kembalikan ke gudang Spare part", 4, 0, none)
-	set("C25", "\u2713 = paraf elektronik tercatat di ESS (nama + tanggal/waktu).", 4, 0, none)
+	set("C25", "\u2713 = paraf QR tercatat di ESS. Pindai QR di sheet Verifikasi QR untuk memeriksa keaslian.", 4, 0, none)
 	set("C26", "Dibuat Oleh", 1, 1, none)
 	set("M26", "Diperiksa/Disetujui Oleh", 1, 1, none)
 	// v1.19.0 paraf elektronik: nama + tanggal/waktu tercatat sistem.
@@ -10422,14 +11170,99 @@ func eg001Cells(periodLabel string, rows []egRow, dibuat, diperiksa string) map[
 	if diperiksa != "" {
 		set("M27", diperiksa, 5, 1, none)
 	}
-	set("C30", "(Operator/SL Engineering)", 1, 0, none)
-	set("M30", "(Section Head/Head Engineering)", 1, 0, none)
+	set("C30", "(L1 Shift Leader)", 1, 0, none)
+	set("M30", "(L2 SPV / Section Head)", 1, 0, none)
 	return cells
 }
 
 type egRow struct {
 	Machine, Line, Material, Unit, Giver, Receiver, Time, User, Note string
 	Qty                                                              float64
+	// v1.20.0 kode unik L1/L2 untuk sheet Verifikasi QR.
+	L1Name, L1Code, L1At, L2Name, L2Code, L2At string
+}
+
+// egVerifikasiSheet: sheet QR per transaksi. QR L1/L2 membuka halaman
+// verifikasi kode unik itu; teks kode tetap tercetak bila QR gagal.
+func egVerifikasiSheet(periodLabel string, rows []egRow) (string, [][]byte, string) {
+	images := [][]byte{}
+	type anchor struct{ col, row, img int }
+	anchors := []anchor{}
+	cell := func(ref, val string) string {
+		return `<c r="` + ref + `" t="inlineStr"><is><t xml:space="preserve">` + xmlEsc(val) + `</t></is></c>`
+	}
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ` +
+		`xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+		`<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+		`<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>` +
+		`<cols><col min="1" max="1" width="38" customWidth="1"/>` +
+		`<col min="2" max="2" width="32" customWidth="1"/>` +
+		`<col min="3" max="3" width="24" customWidth="1"/>` +
+		`<col min="4" max="4" width="32" customWidth="1"/>` +
+		`<col min="5" max="5" width="24" customWidth="1"/></cols><sheetData>`)
+	b.WriteString(`<row r="1" ht="22" customHeight="1">` +
+		cell("A1", "Verifikasi QR Form EG-001 — "+periodLabel) + `</row>`)
+	b.WriteString(`<row r="2" ht="30" customHeight="1">` +
+		cell("A2", "Pindai QR L1 Shift Leader / L2 SPV untuk memeriksa keaslian. Kode unik berbeda tiap approval dan tercatat di ESS.") + `</row>`)
+	b.WriteString(`<row r="3">` + cell("A3", "Material") + cell("B3", "L1 Shift Leader") +
+		cell("C3", "QR L1") + cell("D3", "L2 SPV") + cell("E3", "QR L2") + `</row>`)
+	if len(rows) == 0 {
+		b.WriteString(`<row r="4">` + cell("A4", "Belum ada transaksi disetujui L2 pada tanggal ini.") + `</row>`)
+	}
+	for i, r := range rows {
+		row := 4 + i
+		l1 := "Belum tercatat (data lama)"
+		if r.L1Code != "" {
+			l1 = r.L1Name + "\n" + r.L1Code + "\n" + waktuParafID(r.L1At)
+		}
+		l2 := "Belum tercatat (data lama)"
+		if r.L2Code != "" {
+			l2 = r.L2Name + "\n" + r.L2Code + "\n" + waktuParafID(r.L2At)
+		}
+		fmt.Fprintf(&b, `<row r="%d" ht="112" customHeight="1">`, row)
+		b.WriteString(cell(fmt.Sprintf("A%d", row), r.Material+"\n"+fmtNum(r.Qty)+" "+r.Unit+"\n"+r.Machine+", "+lineLabelGo(r.Line)))
+		b.WriteString(cell(fmt.Sprintf("B%d", row), l1))
+		b.WriteString(cell(fmt.Sprintf("D%d", row), l2))
+		b.WriteString(`</row>`)
+		for _, q := range []struct {
+			code string
+			col  int
+		}{{r.L1Code, 2}, {r.L2Code, 4}} {
+			if q.code == "" {
+				continue
+			}
+			png, err := qrPNG(approvalVerifyURL(q.code), 6)
+			if err != nil {
+				continue
+			}
+			images = append(images, png)
+			anchors = append(anchors, anchor{q.col, row - 1, len(images)})
+		}
+	}
+	b.WriteString(`</sheetData>`)
+	if len(images) > 0 {
+		b.WriteString(`<drawing r:id="rId1"/>`)
+	}
+	b.WriteString(`<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`)
+	var d strings.Builder
+	d.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+		`<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ` +
+		`xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ` +
+		`xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`)
+	for _, a := range anchors {
+		fmt.Fprintf(&d, `<xdr:oneCellAnchor><xdr:from><xdr:col>%d</xdr:col><xdr:colOff>95250</xdr:colOff>`+
+			`<xdr:row>%d</xdr:row><xdr:rowOff>47625</xdr:rowOff></xdr:from>`+
+			`<xdr:ext cx="1333500" cy="1333500"/><xdr:pic><xdr:nvPicPr>`+
+			`<xdr:cNvPr id="%d" name="QR %d"/><xdr:cNvPicPr/></xdr:nvPicPr>`+
+			`<xdr:blipFill><a:blip r:embed="rId%d"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>`+
+			`<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1333500" cy="1333500"/></a:xfrm>`+
+			`<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
+			a.col, a.row, a.img+1, a.img, a.img)
+	}
+	d.WriteString(`</xdr:wsDr>`)
+	return b.String(), images, d.String()
 }
 
 func eg001Workbook(periodLabel string, rows []egRow, dibuat, diperiksa string) []byte {
@@ -10513,6 +11346,8 @@ func eg001Workbook(periodLabel string, rows []egRow, dibuat, diperiksa string) [
 		`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
 		fmt.Sprintf(`<cellXfs count="%d">%s</cellXfs>`, len(styleKeys)+1, xfs.String()) +
 		`<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+	verSheet, verImages, verDrawing := egVerifikasiSheet(periodLabel, rows)
+	sheets = append(sheets, verSheet)
 	var workbook, rels, contentTypes, defined strings.Builder
 	workbook.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
 		`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ` +
@@ -10523,36 +11358,68 @@ func eg001Workbook(periodLabel string, rows []egRow, dibuat, diperiksa string) [
 		`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
 		`<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
 		`<Default Extension="xml" ContentType="application/xml"/>` +
+		`<Default Extension="png" ContentType="image/png"/>` +
 		`<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
 		`<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`)
 	for i := range sheets {
-		fmt.Fprintf(&workbook, `<sheet name="EG-001-%d" sheetId="%d" r:id="rId%d"/>`, i+1, i+1, i+1)
+		name := fmt.Sprintf("EG-001-%d", i+1)
+		if i == len(sheets)-1 {
+			name = "Verifikasi QR"
+		}
+		fmt.Fprintf(&workbook, `<sheet name="%s" sheetId="%d" r:id="rId%d"/>`, name, i+1, i+1)
 		fmt.Fprintf(&rels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet%d.xml"/>`, i+1, i+1)
 		fmt.Fprintf(&contentTypes, `<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`, i+1)
-		fmt.Fprintf(&defined, `<definedName name="_xlnm.Print_Area" localSheetId="%d">'EG-001-%d'!$B$1:$R$31</definedName>`, i, i+1)
+		if i < len(sheets)-1 {
+			fmt.Fprintf(&defined, `<definedName name="_xlnm.Print_Area" localSheetId="%d">'EG-001-%d'!$B$1:$R$31</definedName>`, i, i+1)
+		}
+	}
+	if len(verImages) > 0 {
+		contentTypes.WriteString(`<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`)
 	}
 	fmt.Fprintf(&rels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`, len(sheets)+1)
 	rels.WriteString(`</Relationships>`)
 	contentTypes.WriteString(`</Types>`)
 	workbook.WriteString(`</sheets><definedNames>` + defined.String() + `</definedNames></workbook>`)
-	files := map[string]string{
-		"[Content_Types].xml":        contentTypes.String(),
-		"_rels/.rels":                `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-		"xl/workbook.xml":            workbook.String(),
-		"xl/_rels/workbook.xml.rels": rels.String(),
-		"xl/styles.xml":              stylesXML,
+	files := map[string][]byte{
+		"[Content_Types].xml":        []byte(contentTypes.String()),
+		"_rels/.rels":                []byte(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+		"xl/workbook.xml":            []byte(workbook.String()),
+		"xl/_rels/workbook.xml.rels": []byte(rels.String()),
+		"xl/styles.xml":              []byte(stylesXML),
 	}
 	names := []string{"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml"}
 	for i, sh := range sheets {
 		name := fmt.Sprintf("xl/worksheets/sheet%d.xml", i+1)
-		files[name] = sh
+		files[name] = []byte(sh)
 		names = append(names, name)
+	}
+	if len(verImages) > 0 {
+		verIdx := len(sheets)
+		relName := fmt.Sprintf("xl/worksheets/_rels/sheet%d.xml.rels", verIdx)
+		files[relName] = []byte(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+			`<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`)
+		names = append(names, relName)
+		files["xl/drawings/drawing1.xml"] = []byte(verDrawing)
+		names = append(names, "xl/drawings/drawing1.xml")
+		var drels strings.Builder
+		drels.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`)
+		for i, img := range verImages {
+			fmt.Fprintf(&drels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image%d.png"/>`, i+1, i+1)
+			name := fmt.Sprintf("xl/media/image%d.png", i+1)
+			files[name] = img
+			names = append(names, name)
+		}
+		drels.WriteString(`</Relationships>`)
+		files["xl/drawings/_rels/drawing1.xml.rels"] = []byte(drels.String())
+		names = append(names, "xl/drawings/_rels/drawing1.xml.rels")
 	}
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	for _, name := range names {
 		fw, _ := zw.Create(name)
-		fw.Write([]byte(files[name]))
+		fw.Write(files[name])
 	}
 	zw.Close()
 	return buf.Bytes()
@@ -10658,7 +11525,10 @@ func eg001Handler(w http.ResponseWriter, r *http.Request) {
 	rows := []egRow{}
 	penyetuju := []string{}
 	seenPenyetuju := map[string]bool{}
+	penyetujuL1 := []string{}
+	seenL1 := map[string]bool{}
 	parafTerakhir := ""
+	parafL1Terakhir := ""
 	for _, is := range issues {
 		m := materials[is.MaterialID]
 		// Nama: kode langsung menempel nama, tanpa pemisah (contoh owner).
@@ -10683,20 +11553,33 @@ func eg001Handler(w http.ResponseWriter, r *http.Request) {
 			}
 			parafPenerima = parafElektronik(penerima, waktu)
 		}
-		// Pemberi = Admin Sparepart penyetuju (ApprovedBy), bukan
-		// ketikan bebas lama; tanpa penyetuju tercatat dikosongkan.
-		pemberi, pemberiAkun := namaAkun[is.ApprovedBy]
-		if !pemberiAkun {
-			if is.ApprovedBy == "" || strings.HasPrefix(strings.ToLower(is.ApprovedBy), "ors") {
-				pemberi = ""
-			} else {
-				pemberi = is.ApprovedBy
-			}
+		// v1.20.0 kolom Paraf Pemberi = L1 Shift Leader + kode unik;
+		// L2 SPV di footer Diperiksa + sheet Verifikasi QR. Data lama
+		// tanpa L1: kolom dikosongkan jujur, tidak dikarang.
+		pemberi := is.L1ByName
+		if pemberi == "" {
+			pemberi = namaAkun[is.L1By]
 		}
-		parafPemberi := parafElektronik(pemberi, waktuParafID(is.ApprovedAt))
-		if pemberi != "" && !seenPenyetuju[pemberi] {
-			seenPenyetuju[pemberi] = true
-			penyetuju = append(penyetuju, pemberi)
+		parafPemberi := pemberi
+		if is.L1Code != "" {
+			parafPemberi += "\n\u2713 " + is.L1Code
+		} else if pemberi != "" {
+			parafPemberi = parafElektronik(pemberi, waktuParafID(is.L1At))
+		}
+		l2Nama := is.ApprovedByName
+		if l2Nama == "" {
+			l2Nama = namaAkun[is.ApprovedBy]
+		}
+		if pemberi != "" && !seenL1[pemberi] {
+			seenL1[pemberi] = true
+			penyetujuL1 = append(penyetujuL1, pemberi)
+		}
+		if is.L1At > parafL1Terakhir {
+			parafL1Terakhir = is.L1At
+		}
+		if l2Nama != "" && !seenPenyetuju[l2Nama] {
+			seenPenyetuju[l2Nama] = true
+			penyetuju = append(penyetuju, l2Nama)
 		}
 		if is.ApprovedAt > parafTerakhir {
 			parafTerakhir = is.ApprovedAt
@@ -10715,17 +11598,18 @@ func eg001Handler(w http.ResponseWriter, r *http.Request) {
 			Material: namaMat, Unit: satuanEG001(m.Unit),
 			Giver: parafPemberi, Receiver: parafPenerima, Time: is.Time,
 			User: user,
-			// Keterangan hanya Note; alasan/ref/kode tidak masuk form.
+			// Keterangan hanya Note; alasan/ref tidak masuk form.
 			Note: is.Note, Qty: is.Qty,
+			L1Name: pemberi, L1Code: is.L1Code, L1At: is.L1At,
+			L2Name: l2Nama, L2Code: is.L2Code, L2At: is.ApprovedAt,
 		})
 	}
-	// Dibuat Oleh = akun yang membuat/mengekspor form + paraf elektronik
-	// saat ekspor; Diperiksa/Disetujui = penyetuju transaksi hari itu.
-	namaPengekspor := strings.TrimSpace(u.Name)
-	if namaPengekspor == "" {
-		namaPengekspor = u.Email
+	_ = u
+	// Dibuat Oleh = L1 Shift Leader; Diperiksa/Disetujui = L2 SPV.
+	dibuat := ""
+	if len(penyetujuL1) > 0 {
+		dibuat = parafElektronik(strings.Join(penyetujuL1, ", "), waktuParafID(parafL1Terakhir))
 	}
-	dibuat := parafElektronik(namaPengekspor, waktuParafID(nowWITA()))
 	diperiksa := ""
 	if len(penyetuju) > 0 {
 		diperiksa = parafElektronik(strings.Join(penyetuju, ", "), waktuParafID(parafTerakhir))
@@ -11391,7 +12275,7 @@ func registerBackend(mux *http.ServeMux) {
 			if is.Status == "APPROVED" && strings.HasPrefix(is.Date, prev) {
 				apprPrevFull += is.Amount
 			}
-			if is.Status == "PENDING" {
+			if isPendingIssue(is.Status) {
 				pend++
 				pendAmt += is.Amount
 				if !is.AmountKnown {
@@ -12323,7 +13207,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.19.1", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.20.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -13483,6 +14367,7 @@ func main() {
 	registerBackend(mux)
 	registerLangkah2(mux)
 	registerPush(mux)
+	registerVerifikasi(mux)
 	registerPWA(mux)
 	registerPlantHero(mux)
 	go pushTickerLoop()
@@ -13524,7 +14409,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.19.1"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.20.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -14261,8 +15146,8 @@ func main() {
 				if !persistOrRollback(w, snap) {
 					return
 				}
-				queuePushLocked(collectPushSubsLocked(roleSet("sparepart", "admin"), nil, u.Email),
-					pushPayload{Title: "Pengambilan & pemakaian menunggu persetujuan",
+				queuePushLocked(collectPushSubsLocked(roleSet("shiftleader", "admin"), nil, u.Email),
+					pushPayload{Title: "Menunggu L1 Shift Leader: pengambilan & pemakaian sparepart",
 						Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) + " " + satuanTampilGo(m.Unit) +
 							", " + iss.Machine + ", " + lineLabelGo(iss.Line) + ", pengambil " + iss.Receiver +
 							map[bool]string{true: " untuk SCM", false: ""}[iss.UserParty == "SCM"],
@@ -14471,48 +15356,63 @@ func main() {
 			if store.Issues[i].ID != id {
 				continue
 			}
-			if store.Issues[i].Status != "PENDING" {
+			iss := &store.Issues[i]
+			if !isPendingIssue(iss.Status) {
 				errJSON(w, 409, "permintaan ini sudah diproses")
 				return
 			}
-			own := store.Issues[i].RequestedBy == u.Email
-			if parts[4] == "reject" && own {
-				// Pembuat boleh membatalkan permintaannya sendiri.
-			} else {
-				if u.Role != "sparepart" && u.Role != "admin" {
-					errJSON(w, 403, "hanya Admin Sparepart yang bisa memproses permintaan ini")
+			stage := approvalStageOf(*iss)
+			own := iss.RequestedBy == u.Email
+			// Pembuat hanya boleh membatalkan sebelum L1. Sesudah L1,
+			// penolakan hanya oleh approver tahap berjalan.
+			cancelOwn := parts[4] == "reject" && own && stage == 1
+			if !cancelOwn {
+				if u.Role != stageRole(stage) && u.Role != "admin" {
+					errJSON(w, 403, "tahap ini menunggu "+stageLabel(stage))
 					return
 				}
 				if own {
-					errJSON(w, 403, "tidak bisa memproses permintaan sendiri, minta Admin Sparepart lain")
+					errJSON(w, 403, "tidak bisa memproses permintaan sendiri, minta "+stageLabel(stage)+" lain")
 					return
 				}
+				if stage == 2 && iss.L1By == u.Email {
+					errJSON(w, 403, "penyetuju L1 tidak bisa menjadi penyetuju L2 yang sama")
+					return
+				}
+			}
+			nama := strings.TrimSpace(u.Name)
+			if nama == "" {
+				nama = u.Email
 			}
 			snap := snapshot()
 			if parts[4] == "reject" {
-				beforeIss := store.Issues[i]
-				store.Issues[i].Status = "REJECTED"
-				store.Issues[i].ApprovedBy = u.Email
-				store.Issues[i].ApprovedAt = nowWITA()
-				store.Issues[i].ApprovedByName = strings.TrimSpace(u.Name)
-				if store.Issues[i].ApprovedByName == "" {
-					store.Issues[i].ApprovedByName = u.Email
+				beforeIss := *iss
+				iss.Status = "REJECTED"
+				iss.RejectStage = stage
+				if cancelOwn {
+					iss.RejectStage = 0
 				}
-				audit(u.Email, "tolak_good_issue", fmt.Sprintf("issue:%d", id), "", beforeIss, store.Issues[i])
+				iss.ApprovedBy = u.Email
+				iss.ApprovedAt = nowWITA()
+				iss.ApprovedByName = nama
+				audit(u.Email, "tolak_good_issue", fmt.Sprintf("issue:%d", id),
+					stageLabel(stage), beforeIss, *iss)
 				if !persistOrRollback(w, snap) {
 					return
 				}
-				queuePushLocked(collectPushSubsLocked(nil,
-					map[string]bool{store.Issues[i].RequestedBy: true}, u.Email),
-					pushPayload{Title: "Pengambilan & pemakaian ditolak",
-						Body: namaTampilGo(store.Issues[i].Material) + ", " + fmtNum(store.Issues[i].Qty),
-						URL:  "/#sparepart-riwayat?status=ditolak",
-						Tag:  fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_ditolak",
-						Ref: strconv.Itoa(id)})
-				writeJSON(w, 200, store.Issues[i])
+				if !cancelOwn {
+					queuePushLocked(collectPushSubsLocked(nil,
+						map[string]bool{iss.RequestedBy: true}, u.Email),
+						pushPayload{Title: "Pengambilan & pemakaian ditolak " + stageLabel(stage),
+							Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty),
+							URL:  "/#sparepart-riwayat?status=ditolak",
+							Tag:  fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_ditolak",
+							Ref: strconv.Itoa(id)})
+				}
+				writeJSON(w, 200, *iss)
 				return
 			}
-			if !finite(store.Issues[i].Qty) || store.Issues[i].Qty <= 0 {
+			if !finite(iss.Qty) || iss.Qty <= 0 {
 				errJSON(w, 400, "jumlah permintaan tidak valid")
 				return
 			}
@@ -14522,67 +15422,89 @@ func main() {
 			_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&approveIn)
 			approveIn.OverrideReason = strings.TrimSpace(approveIn.OverrideReason)
 			for j := range store.Materials {
-				if store.Materials[j].ID == store.Issues[i].MaterialID {
-					mat := &store.Materials[j]
-					if mat.Inactive {
-						errJSONCode(w, 409, "MATERIAL_NONAKTIF", "material sudah dinonaktifkan; permintaan tidak bisa disetujui, tolak/batalkan atau aktifkan kembali materialnya", nil)
-						return
-					}
-					beforeMat := materialAuditState(*mat)
-					beforeIss := store.Issues[i]
-					if mat.Stock < store.Issues[i].Qty {
-						if len(approveIn.OverrideReason) < 10 {
-							errJSONCode(w, 409, "PERLU_PERSETUJUAN_KHUSUS",
-								fmt.Sprintf("Permintaan %s belum bisa disetujui: diminta %v %s, stok tercatat %v %s. Catat barang masuk dulu, atau setujui khusus dengan alasan tertulis. Permintaan tetap Menunggu persetujuan.",
-									store.Issues[i].Material, store.Issues[i].Qty, mat.Unit, mat.Stock, mat.Unit),
-								map[string]any{"stock": mat.Stock, "qty": store.Issues[i].Qty, "stock_set": mat.StockSet})
-							return
-						}
-						store.Issues[i].StockOverride = true
-						store.Issues[i].OverrideReason = approveIn.OverrideReason
-						store.Issues[i].OverrideBy = u.Email
-						store.Issues[i].OverrideAt = nowWITA()
-					}
-					// Defisit hanya lewat persetujuan khusus tercatat di atas.
-					mat.Stock = round(mat.Stock - store.Issues[i].Qty)
-					mat.StockSet = true
-					store.Issues[i].Status = "APPROVED"
-					store.Issues[i].ApprovedBy = u.Email
-					// v1.19.0 Pemberi = Admin Sparepart penyetuju.
-					// Hanya isi bila kosong: ketikan lama tidak ditimpa
-					// di data, ekspor tetap membaca ApprovedBy.
-					pemberi := strings.TrimSpace(u.Name)
-					if pemberi == "" {
-						pemberi = u.Email
-					}
-					store.Issues[i].ApprovedAt = nowWITA()
-					store.Issues[i].ApprovedByName = pemberi
-					if strings.TrimSpace(store.Issues[i].Giver) == "" {
-						store.Issues[i].Giver = pemberi
-					}
-					s := mat.Stock
-					store.Issues[i].StockAfter = &s
-					action := "setujui_good_issue"
-					if store.Issues[i].StockOverride {
-						action = "setujui_good_issue_khusus"
-					}
-					audit(u.Email, action, fmt.Sprintf("issue:%d", id), approveIn.OverrideReason,
-						map[string]any{"issue": beforeIss, "material": beforeMat},
-						map[string]any{"issue": store.Issues[i], "material": materialAuditState(*mat)})
+				if store.Materials[j].ID != iss.MaterialID {
+					continue
+				}
+				mat := &store.Materials[j]
+				if mat.Inactive {
+					errJSONCode(w, 409, "MATERIAL_NONAKTIF", "material sudah dinonaktifkan; permintaan tidak bisa disetujui, tolak/batalkan atau aktifkan kembali materialnya", nil)
+					return
+				}
+				beforeMat := materialAuditState(*mat)
+				beforeIss := *iss
+				now := nowWITA()
+				if stage == 1 {
+					// L1: catat kode unik + hash, stok BELUM terpotong.
+					iss.L1By, iss.L1ByName, iss.L1At = u.Email, nama, now
+					iss.L1Code = newApprovalCode(*iss, 1)
+					iss.L1Hash = issueDocHash(*iss, 1, iss.L1Code, iss.L1By, iss.L1At)
+					iss.Status = "PENDING_L2"
+					audit(u.Email, "setujui_l1_good_issue", fmt.Sprintf("issue:%d", id),
+						iss.L1Code, beforeIss, *iss)
 					if !persistOrRollback(w, snap) {
 						return
 					}
-					queuePushLocked(collectPushSubsLocked(nil,
-						map[string]bool{store.Issues[i].RequestedBy: true}, u.Email),
-						pushPayload{Title: "Pengambilan & pemakaian disetujui",
-							Body: namaTampilGo(store.Issues[i].Material) + ", " + fmtNum(store.Issues[i].Qty) +
-								", sisa stok " + fmtNum(mat.Stock) + " " + satuanTampilGo(mat.Unit),
-							URL: "/#sparepart-riwayat?status=disetujui",
-							Tag: fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_disetujui",
+					queuePushLocked(collectPushSubsLocked(roleSet("spv", "admin"), nil, u.Email),
+						pushPayload{Title: "Menunggu L2 SPV: pengambilan & pemakaian sparepart",
+							Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) + " " + satuanTampilGo(mat.Unit) +
+								", disetujui L1 " + nama + ", kode " + iss.L1Code,
+							URL: "/#sparepart-riwayat?status=menunggu",
+							Tag: fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_l2",
 							Ref: strconv.Itoa(id)})
-					writeJSON(w, 200, store.Issues[i])
+					queuePushLocked(collectPushSubsLocked(nil,
+						map[string]bool{iss.RequestedBy: true}, u.Email),
+						pushPayload{Title: "Disetujui L1 Shift Leader, menunggu L2 SPV",
+							Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) + ", kode " + iss.L1Code,
+							URL:  "/#sparepart-riwayat?status=menunggu",
+							Tag:  fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_l1",
+							Ref: strconv.Itoa(id)})
+					writeJSON(w, 200, *iss)
 					return
 				}
+				// L2 SPV: persetujuan akhir, stok terpotong di sini.
+				if mat.Stock < iss.Qty {
+					if len(approveIn.OverrideReason) < 10 {
+						errJSONCode(w, 409, "PERLU_PERSETUJUAN_KHUSUS",
+							fmt.Sprintf("Permintaan %s belum bisa disetujui L2: diminta %v %s, stok tercatat %v %s. Catat barang masuk dulu, atau setujui khusus dengan alasan tertulis. Permintaan tetap Menunggu L2 SPV.", iss.Material, iss.Qty, mat.Unit, mat.Stock, mat.Unit),
+							map[string]any{"stock": mat.Stock, "qty": iss.Qty, "stock_set": mat.StockSet})
+						return
+					}
+					iss.StockOverride = true
+					iss.OverrideReason = approveIn.OverrideReason
+					iss.OverrideBy = u.Email
+					iss.OverrideAt = now
+				}
+				mat.Stock = round(mat.Stock - iss.Qty)
+				mat.StockSet = true
+				iss.Status = "APPROVED"
+				iss.ApprovedBy = u.Email
+				iss.ApprovedAt = now
+				iss.ApprovedByName = nama
+				iss.L2Code = newApprovalCode(*iss, 2)
+				iss.L2Hash = issueDocHash(*iss, 2, iss.L2Code, iss.ApprovedBy, iss.ApprovedAt)
+				st := mat.Stock
+				iss.StockAfter = &st
+				action := "setujui_l2_good_issue"
+				if iss.StockOverride {
+					action = "setujui_l2_good_issue_khusus"
+				}
+				audit(u.Email, action, fmt.Sprintf("issue:%d", id), approveIn.OverrideReason,
+					map[string]any{"issue": beforeIss, "material": beforeMat},
+					map[string]any{"issue": *iss, "material": materialAuditState(*mat)})
+				if !persistOrRollback(w, snap) {
+					return
+				}
+				queuePushLocked(collectPushSubsLocked(nil,
+					map[string]bool{iss.RequestedBy: true}, u.Email),
+					pushPayload{Title: "Pengambilan & pemakaian disetujui L2 SPV",
+						Body: namaTampilGo(iss.Material) + ", " + fmtNum(iss.Qty) +
+							", sisa stok " + fmtNum(mat.Stock) + " " + satuanTampilGo(mat.Unit) +
+							", kode " + iss.L2Code,
+						URL: "/#sparepart-riwayat?status=disetujui",
+						Tag: fmt.Sprintf("ess-issue-%d", id), Kind: "persetujuan_disetujui",
+						Ref: strconv.Itoa(id)})
+				writeJSON(w, 200, *iss)
+				return
 			}
 			errJSON(w, 404, "material tidak ditemukan")
 			return
@@ -14639,7 +15561,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.19.1 listening on", port)
+	fmt.Println("ESS Go v1.20.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
@@ -14688,7 +15610,7 @@ func usageStatsByMaterial(days int) map[int]usageStat {
 func reservedByMaterial() map[int]float64 {
 	out := map[int]float64{}
 	for _, is := range store.Issues {
-		if is.Status == "PENDING" && !is.StockOverride {
+		if isPendingIssue(is.Status) && !is.StockOverride {
 			out[is.MaterialID] += is.Qty
 		}
 	}
@@ -14774,7 +15696,7 @@ func findMaterialByID(id int) *Material {
 func pendingIssueCount(materialID int) int {
 	n := 0
 	for _, is := range store.Issues {
-		if is.MaterialID == materialID && is.Status == "PENDING" {
+		if is.MaterialID == materialID && isPendingIssue(is.Status) {
 			n++
 		}
 	}
