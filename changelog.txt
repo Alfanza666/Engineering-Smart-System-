@@ -1,4 +1,19 @@
+v1.22.0 (16 Des 2026) — Ganti Line Gas + fase belajar 3 bulan
+- Quick action: Ganti Line Gas kapan saja (waktu random). Form pendek: nama otomatis akun, arah A-B/B-A, meter, pressure, pengecekan terakhir + total pressure terbaca, centang tabung 1-10.
+- Segmen ganti ke ganti: durasi, selisih meter, kg, POC roti Production Output (estimasi prorata), kg/1.000 roti, pressure awal-akhir. Acuan 1 tabung 50 kg, 10 tabung 500 kg.
+- Fase belajar 3 bulan: data terkumpul, belum vonis; baseline median setelah cukup data.
+- Basis live v1.21.1, POC tetap Production Output bukan utility.
+
 ESS Go changelog
+v1.23.0 (16 Des 2026) — Titik utility Cuci Krat, WWTP, KWH/KVAR
+- Input utility terpisah: Gas, Air PDAM, Cuci Krat, Listrik WBP, LWBP, Solar (hanya bila pemakaian), WWTP. Nama operator otomatis akun.
+- Cuci Krat submeter: biaya terpakai x Rp20.000/m3, tidak masuk total utility agar tidak dobel PDAM global.
+- WWTP: meter awal/akhir, flowrate m3/day, Visual 1-3, pH, skim/lumpur kantung, keterangan.
+- KWH/KVAR gardu di form WBP hanya monitoring; biaya listrik tetap WBP+LWBP.
+
+v1.21.1 (16 Des 2026) — POC keluar dari Input Utility (owner 16 Des 03:28 WITA)
+- POC adalah Production Output, bukan utility: titik POC dihapus dari daftar Input Utility (kini Gas, Air PDAM, Listrik WBP, Listrik LWBP, Solar), cabang mati POC di section utility dibersihkan. Input POC tetap di halaman POC sendiri; analisa gas memakai data POC dari Production Output.
+- Gambaran gas diperbarui tanpa POC di layar Input Utility. Basis deploy rekonstruksi v1.21.0 live, kode ganti-line v1.22.0 lokal belum disetujui dan tidak ikut live. Bukti qa/v1211/evidence.md.
 v1.20.2 (15 Des 2026) — Push gagal berulang di perangkat Shift Leader + pesan pendek (owner 15 Des 13:15-13:16 WITA)
 - Diagnosa: pesan video = AbortError subscribe (layanan push/FCM gagal dihubungi di perangkat itu). Kunci VAPID server tidak berubah sejak dibuat 13 Des 21:47 UTC dan owner terdaftar dengan kunci yang sama, jadi bukan rotasi kunci server. Kode lama tidak membongkar langganan berkunci beda, tidak mengulang AbortError/InvalidStateError, dan sinkron otomatis bisa balapan dengan tombol Aktifkan.
 - Perbaikan client satu jalur ensurePushSubscription (anti-race): langganan lama dengan applicationServerKey berbeda dibongkar lalu subscribe ulang; InvalidStateError dibongkar lalu ulang; AbortError diulang maks 3x sesudah update service worker; register SW updateViaCache none + cache shell v1.20.2. Nama error persis tampil ringkas, kegagalan tercatat ke log server lewat POST /api/push/diag (akun + nama/pesan error, tanpa endpoint/kunci).
