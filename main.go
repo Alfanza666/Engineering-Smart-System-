@@ -1700,6 +1700,32 @@ func registerPush(mux *http.ServeMux) {
 		writeJSON(w, 200, map[string]any{"attempted": stats.Attempted,
 			"sent": stats.Sent, "failed": stats.Failed, "pruned": stats.Pruned})
 	})
+	mux.HandleFunc("/api/push/diag", func(w http.ResponseWriter, r *http.Request) {
+		if !method(w, r, "POST") {
+			return
+		}
+		u, ok := auth(w, r)
+		if !ok {
+			return
+		}
+		var in struct {
+			Name    string `json:"name"`
+			Message string `json:"message"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		name := strings.TrimSpace(in.Name)
+		if len(name) > 60 {
+			name = name[:60]
+		}
+		msg := strings.TrimSpace(in.Message)
+		if len(msg) > 300 {
+			msg = msg[:300]
+		}
+		log.Printf("ESS push diag: akun=%s error=%s pesan=%q", u.Email, name, msg)
+		writeJSON(w, 200, map[string]string{"status": "ok"})
+	})
 	mux.HandleFunc("/api/export/eg001", eg001Handler)
 }
 
@@ -5054,10 +5080,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       <section class="screen" data-screen="pengaturan">
         <div class="pagehead"><div><h1>Pengaturan</h1><div class="sub">Perubahan beralasan, tercatat, dan berlaku untuk pencatatan berikutnya.</div></div></div>
         <div class="card"><div class="cardhead"><div><h2>Notifikasi push</h2></div></div>
-          <p class="sub" id="pushStatusS">Memeriksa dukungan notifikasi di perangkat ini…</p>
-          <p class="hint">Notifikasi masuk walau ESS tertutup: pengambilan & pemakaian menunggu L1 Shift Leader/L2 SPV sesuai tahap Anda, hasil persetujuan, permintaan sparepart baru, utility kemarin kosong, kalibrasi lewat jadwal, dan stok kritis. Di iPhone/iPad, ESS harus dibuka dari ikon Layar Utama: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.</p>
+          <p class="sub" id="pushStatusS">Memeriksa…</p>
           <div class="btnrow mt12">
             <button class="btn small" type="button" id="pushEnableS">Aktifkan notifikasi</button>
+            <button class="btn small" type="button" id="pushRetryS" hidden>Coba lagi</button>
             <button class="btn secondary small" type="button" id="pushDisableS" hidden>Nonaktifkan</button>
             <button class="btn secondary small" type="button" id="pushTestS">Uji notifikasi</button>
           </div>
@@ -5127,7 +5153,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.20.1 · Plant Banjarmasin</footer>
+      <footer>ESS v1.20.2 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -8388,8 +8414,8 @@ if(window.matchMedia){
   if(mq.addEventListener)mq.addEventListener('change',function(){if(themePref()==='auto')applyTheme()});
 }
 
-/* Notifikasi Web Push: aktif/nonaktif per perangkat, status izin,
-   tombol uji ke akun sendiri. iOS hanya bisa dari ikon Layar Utama. */
+/* Notifikasi Web Push per perangkat. Pesan pendek: satu kalimat +
+   tombol Coba lagi (owner 15 Des 13:16 WITA). */
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function pushIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||
   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
@@ -8405,174 +8431,195 @@ function pushTimeout(promise,ms,msg){
   return Promise.race([promise,new Promise(function(_,rej){
     setTimeout(function(){var e=new Error(msg);e.name='PushTimeout';rej(e)},ms)})]);
 }
-/* Pesan kegagalan spesifik + langkah perbaikan. Tombol tidak boleh diam:
-   setiap kondisi (izin ditolak, prompt tidak muncul, SW gagal, subscribe
-   gagal, server gagal) harus berakhir dengan teks yang bisa ditindaklanjuti. */
+function pushSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var _pushFailed=false,_pushSyncErr='',_pushSyncing=false,_pushEnsure=null;
 function pushBlockReason(){
   if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')
-    return 'Notifikasi hanya bisa dari alamat aman https://ess.alfanza.my.id. Buka alamat itu, lalu aktifkan lagi.';
-  if(pushInApp())
-    return 'ESS sedang dibuka di browser dalam aplikasi (mis. WhatsApp). Notifikasi tidak bisa diaktifkan dari sini. Ketuk menu titik tiga, pilih Buka di Chrome/Safari, masuk lagi, lalu aktifkan notifikasi.';
-  if(pushIOS()&&!pushStandalone())
-    return 'Di iPhone/iPad notifikasi hanya bisa dari ikon Layar Utama. Ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi.';
-  if(!pushSupported())
-    return 'Browser ini tidak mendukung notifikasi push. Gunakan Chrome di Android atau Safari terbaru di iPhone (dari ikon Layar Utama), lalu aktifkan lagi.';
+    return 'Buka https://ess.alfanza.my.id lalu coba lagi.';
+  if(pushInApp())return 'Buka ESS di Chrome, bukan browser dalam aplikasi.';
+  if(pushIOS()&&!pushStandalone())return 'iPhone: buka ESS dari ikon Layar Utama.';
+  if(!pushSupported())return 'Browser ini tidak mendukung notifikasi.';
   if(Notification.permission==='denied')
-    return 'Izin notifikasi ESS sedang diblokir di Chrome, jadi permintaan izin tidak akan muncul. Di Chrome ketuk ikon gembok/setelan di kiri alamat ess.alfanza.my.id, buka Izin, ubah Notifikasi menjadi Izinkan. Pastikan juga Pengaturan Android > Aplikasi > Chrome > Notifikasi aktif. Lalu muat ulang ESS dan ketuk Aktifkan notifikasi lagi.';
+    return 'Izin diblokir: gembok di alamat > Izin > Notifikasi > Izinkan.';
   return '';
 }
 function pushErrText(e){
-  var name=(e&&e.name)||'',m=(e&&e.message)||String(e||'');
+  var name=(e&&e.name)||'',m=(e&&e.message)||String(e||''),code=name?' ('+name+')':'';
   if(name==='PushTimeout')return m;
-  if(name==='NotAllowedError')
-    return 'Izin notifikasi tidak diberikan atau diblokir Chrome. Ketuk ikon gembok/setelan di kiri alamat ess.alfanza.my.id, buka Izin, ubah Notifikasi menjadi Izinkan, muat ulang, lalu coba lagi.';
-  if(name==='AbortError')
-    return 'Layanan push browser gagal dihubungi (jaringan atau layanan Google/Apple sedang bermasalah). Periksa koneksi internet, tutup-buka ESS, lalu coba lagi. Di Android pastikan Google Play Services aktif.';
-  if(name==='InvalidStateError')
-    return 'Langganan notifikasi lama di perangkat ini bermasalah. Ketuk Nonaktifkan bila ada, muat ulang ESS, lalu aktifkan lagi.';
-  if(m.indexOf('Failed to fetch')>-1||m.indexOf('NetworkError')>-1)
-    return 'Koneksi ke server ESS gagal. Periksa jaringan, lalu ketuk Aktifkan notifikasi lagi.';
-  if(m.indexOf('belum siap di server')>-1)
-    return 'Server ESS belum siap mengirim notifikasi. Coba lagi nanti, atau laporkan ke Administrator.';
-  return 'Notifikasi belum bisa diaktifkan: '+humanErr(e)+' Coba muat ulang ESS lalu aktifkan lagi; bila tetap gagal, laporkan pesan ini ke Administrator.';
+  if(name==='NotAllowedError')return 'Izin ditolak: gembok di alamat > Izin > Notifikasi > Izinkan.';
+  if(name==='AbortError')return 'Layanan push gagal dihubungi, periksa internet dan Play Services.'+code;
+  if(name==='InvalidStateError')return 'Langganan lama bermasalah, ketuk Coba lagi.'+code;
+  if(m.indexOf('Failed to fetch')>-1||m.indexOf('NetworkError')>-1)return 'Koneksi ke server ESS gagal.';
+  if(m.indexOf('belum siap di server')>-1)return 'Server notifikasi belum siap, coba lagi nanti.';
+  return 'Notifikasi belum bisa diaktifkan.'+code;
+}
+function pushDiag(e){
+  try{api('/api/push/diag','POST',{name:(e&&e.name)||'Error',
+    message:String((e&&e.message)||e||'').slice(0,300)}).catch(function(){})}catch(_){}
 }
 async function pushRegistration(){
   if(!('serviceWorker' in navigator))return null;
-  /* Daftarkan eksplisit: serviceWorker.ready menggantung selamanya bila
-     registrasi awal gagal, dan itulah tombol terasa tidak merespons. */
-  var reg=await pushTimeout(navigator.serviceWorker.register('/sw.js'),10000,
-    'Komponen notifikasi (service worker) tidak merespons. Periksa koneksi, muat ulang ESS, lalu coba lagi.');
+  var reg=await pushTimeout(
+    navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}),10000,
+    'Komponen notifikasi tidak merespons, coba lagi.');
   await pushTimeout(navigator.serviceWorker.ready,10000,
-    'Komponen notifikasi (service worker) belum aktif. Tutup ESS sepenuhnya, buka lagi, lalu aktifkan notifikasi.');
+    'Komponen notifikasi belum siap, coba lagi.');
+  if(reg.update)reg.update().catch(function(){});
   return reg;
 }
 async function pushSubscription(){
   if(!('serviceWorker' in navigator))return null;
   var reg=await pushTimeout(navigator.serviceWorker.getRegistration(),5000,
-    'Komponen notifikasi tidak merespons.');
+    'Komponen notifikasi tidak merespons, coba lagi.');
   if(!reg||!reg.pushManager)return null;
   return await pushTimeout(reg.pushManager.getSubscription(),5000,
-    'Status langganan notifikasi tidak merespons.');
+    'Status notifikasi tidak merespons, coba lagi.');
+}
+function pushKeySame(sub,keyBytes){
+  try{
+    var cur=sub&&sub.options&&sub.options.applicationServerKey;
+    if(!cur)return true; /* browser lama tidak mengekspos: jangan bongkar */
+    var a=new Uint8Array(cur);
+    if(a.length!==keyBytes.length)return false;
+    for(var i=0;i<a.length;i++)if(a[i]!==keyBytes[i])return false;
+    return true;
+  }catch(_){return true}
+}
+async function pushSubscribeOnce(reg,keyBytes){
+  return await pushTimeout(reg.pushManager.subscribe(
+    {userVisibleOnly:true,applicationServerKey:keyBytes}),20000,
+    'Pendaftaran notifikasi tidak selesai, coba lagi.');
+}
+/* Satu jalur subscribe untuk tombol + sinkron otomatis (anti-race):
+   langganan lama berkunci beda dibongkar, InvalidStateError dibongkar
+   lalu ulang, AbortError diulang terbatas sesudah update SW. */
+function ensurePushSubscription(){
+  if(_pushEnsure)return _pushEnsure;
+  _pushEnsure=(async function(){
+    var reg=await pushRegistration();
+    if(!reg||!reg.pushManager)throw new Error('Komponen notifikasi belum siap, coba lagi.');
+    var key=await pushTimeout(api('/api/push/key'),10000,
+      'Server ESS tidak merespons, coba lagi.');
+    var keyBytes=urlB64ToU8(key.public_key);
+    var sub=await pushTimeout(reg.pushManager.getSubscription(),10000,
+      'Status notifikasi tidak merespons, coba lagi.');
+    if(sub&&!pushKeySame(sub,keyBytes)){
+      await pushTimeout(sub.unsubscribe(),10000,'Langganan lama tidak bisa dibongkar, coba lagi.');
+      sub=null;
+    }
+    var lastErr=null;
+    for(var attempt=0;attempt<3&&!sub;attempt++){
+      try{sub=await pushSubscribeOnce(reg,keyBytes)}
+      catch(e){
+        lastErr=e;
+        if(e&&e.name==='InvalidStateError'){
+          var old=await reg.pushManager.getSubscription().catch(function(){return null});
+          if(old)await old.unsubscribe().catch(function(){});
+          continue;
+        }
+        if(e&&e.name==='AbortError'&&attempt<2){
+          if(reg.update)await reg.update().catch(function(){});
+          await pushSleep(1200*(attempt+1));
+          continue;
+        }
+        throw e;
+      }
+    }
+    if(!sub)throw lastErr||new Error('Pendaftaran notifikasi gagal, coba lagi.');
+    await pushTimeout(api('/api/push/subscribe','POST',sub.toJSON()),10000,
+      'Server ESS tidak merespons, coba lagi.');
+    return sub;
+  })();
+  _pushEnsure.then(function(){_pushEnsure=null},function(){_pushEnsure=null});
+  return _pushEnsure;
 }
 async function refreshPushUI(){
   var perm=('Notification' in window)?Notification.permission:'unsupported';
   var sub=null,subErr='';
   if(pushSupported()){try{sub=await pushSubscription()}catch(e){subErr=pushErrText(e)}}
-  var txt,blocked=pushBlockReason();
-  if(sub&&perm==='granted'){
-    txt='Aktif di perangkat ini untuk akun '+(ME?(ME.name||ME.username):'')+'. Izin: diizinkan.';
-  }else if(blocked){
-    txt=blocked;
-  }else if(subErr){
-    txt=subErr;
-  }else if(perm==='granted'&&typeof _pushSyncing!=='undefined'&&_pushSyncing){
-    txt='Izin notifikasi sudah diberikan. Mendaftarkan perangkat ini ke server…';
-  }else if(perm==='granted'&&typeof _pushSyncErr!=='undefined'&&_pushSyncErr){
-    txt='Izin notifikasi sudah diberikan, tetapi pendaftaran perangkat belum berhasil. '+_pushSyncErr;
-  }else{
-    txt='Belum aktif di perangkat ini. Izin: '+(perm==='granted'?'diizinkan, tinggal ketuk Aktifkan notifikasi':'belum diminta, ketuk Aktifkan notifikasi lalu pilih Izinkan')+'.';
-  }
+  var active=!!(sub&&perm==='granted'),blocked=pushBlockReason(),txt;
+  if(active)txt='Aktif di perangkat ini.';
+  else if(blocked)txt=blocked;
+  else if(subErr)txt=subErr;
+  else if(_pushSyncing)txt='Mendaftarkan perangkat…';
+  else if(_pushSyncErr)txt=_pushSyncErr;
+  else txt='Belum aktif di perangkat ini.';
   ['P','S'].forEach(function(sfx){
     var st=$('pushStatus'+sfx);if(st)st.textContent=txt;
-    var en=$('pushEnable'+sfx),dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
-    /* Tombol selalu terlihat selama belum aktif: kliknya menjelaskan
-       penghalangnya, bukan hilang/diam. */
-    if(en)en.hidden=!!(sub&&perm==='granted');
+    var en=$('pushEnable'+sfx),re=$('pushRetry'+sfx),
+        dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
+    if(en)en.hidden=active||_pushFailed;
+    if(re)re.hidden=active||!_pushFailed;
     if(dis)dis.hidden=!sub;
     if(te)te.disabled=!sub;
   });
 }
-function pushBusy(msgId,label){
-  var sfx=msgId.slice(-1),btn=$('pushEnable'+sfx);
-  showMsg(msgId,label,'warn');
-  if(btn){btn.disabled=true;btn.textContent='Memproses…'}
-  return function(){if(btn){btn.disabled=false;btn.textContent='Aktifkan notifikasi'}};
+function pushBusy(msgId){
+  var sfx=msgId.slice(-1),btn=$('pushEnable'+sfx),re=$('pushRetry'+sfx);
+  showMsg(msgId,'Memproses…','warn');
+  [btn,re].forEach(function(b){if(b){b.disabled=true;b.textContent='Memproses…'}});
+  return function(){
+    if(btn){btn.disabled=false;btn.textContent='Aktifkan notifikasi'}
+    if(re){re.disabled=false;re.textContent='Coba lagi'}};
 }
 async function enablePush(msgId){
   var blocked=pushBlockReason();
-  if(blocked){showMsg(msgId,blocked,'warn');refreshPushUI();return}
-  var done=pushBusy(msgId,'Meminta izin notifikasi… bila muncul pertanyaan browser, pilih Izinkan.');
+  if(blocked){_pushFailed=true;showMsg(msgId,blocked,'warn');refreshPushUI();return}
+  var done=pushBusy(msgId);
   try{
     var perm=await pushTimeout(Notification.requestPermission(),30000,
-      'Pertanyaan izin notifikasi tidak muncul dari Chrome. Biasanya izin situs sedang diblokir: ketuk ikon gembok/setelan di kiri alamat ess.alfanza.my.id, buka Izin, ubah Notifikasi menjadi Izinkan, muat ulang ESS, lalu coba lagi.');
-    if(perm==='denied'){showMsg(msgId,pushBlockReason()||'Izin notifikasi ditolak.','warn');return}
+      'Izin tidak muncul: gembok di alamat > Izin > Notifikasi > Izinkan.');
     if(perm!=='granted'){
-      showMsg(msgId,'Pertanyaan izin ditutup tanpa pilihan, jadi notifikasi belum aktif. Ketuk Aktifkan notifikasi lagi lalu pilih Izinkan. Bila pertanyaan tidak muncul, ketuk ikon gembok/setelan di kiri alamat ess.alfanza.my.id, buka Izin, ubah Notifikasi menjadi Izinkan.','warn');
+      _pushFailed=true;
+      showMsg(msgId,perm==='denied'?pushBlockReason():
+        'Izin belum dipilih, ketuk Coba lagi lalu pilih Izinkan.','warn');
       return;
     }
-    showMsg(msgId,'Izin diberikan. Mendaftarkan perangkat ini…','warn');
-    var reg=await pushRegistration();
-    if(!reg||!reg.pushManager)throw new Error('Komponen notifikasi belum siap. Muat ulang ESS lalu coba lagi.');
-    var key=await pushTimeout(api('/api/push/key'),10000,
-      'Server ESS tidak merespons saat menyiapkan notifikasi. Periksa koneksi, lalu coba lagi.');
-    var sub=await pushTimeout(reg.pushManager.getSubscription(),10000,
-      'Status langganan notifikasi tidak merespons. Muat ulang ESS, lalu coba lagi.');
-    if(!sub){
-      sub=await pushTimeout(reg.pushManager.subscribe({userVisibleOnly:true,
-        applicationServerKey:urlB64ToU8(key.public_key)}),20000,
-        'Pendaftaran notifikasi ke layanan browser tidak selesai. Periksa koneksi internet, lalu coba lagi. Di Android pastikan Google Play Services aktif.');
-    }
-    await pushTimeout(api('/api/push/subscribe','POST',sub.toJSON()),10000,
-      'Perangkat terdaftar di browser tetapi server ESS tidak merespons. Ketuk Aktifkan notifikasi lagi untuk menyelesaikan.');
-    showMsg(msgId,'Notifikasi aktif di perangkat ini. Ketuk Uji notifikasi untuk memastikan. Bila uji tidak muncul di layar, aktifkan Pengaturan Android > Aplikasi > Chrome > Notifikasi.','ok');
-  }catch(e){showMsg(msgId,pushErrText(e),'err')}
+    await ensurePushSubscription();
+    _pushFailed=false;_pushSyncErr='';
+    showMsg(msgId,'Notifikasi aktif di perangkat ini.','ok');
+  }catch(e){_pushFailed=true;_pushSyncErr=pushErrText(e);pushDiag(e);showMsg(msgId,_pushSyncErr,'err')}
   finally{done();refreshPushUI()}
 }
 async function disablePush(msgId){
-  showMsg(msgId,'Menonaktifkan notifikasi di perangkat ini…','warn');
+  showMsg(msgId,'Memproses…','warn');
   try{
     var sub=await pushSubscription();
     if(sub){
       try{await api('/api/push/unsubscribe','POST',{endpoint:sub.endpoint})}catch(e){}
-      await pushTimeout(sub.unsubscribe(),10000,'Penonaktifan tidak merespons. Muat ulang ESS, lalu coba lagi.');
+      await pushTimeout(sub.unsubscribe(),10000,'Penonaktifan tidak merespons, coba lagi.');
     }
-    showMsg(msgId,'Notifikasi nonaktif di perangkat ini. Akun lain/perangkat lain tidak berubah.','ok');
+    _pushFailed=false;
+    showMsg(msgId,'Notifikasi nonaktif di perangkat ini.','ok');
   }catch(e){showMsg(msgId,pushErrText(e),'err')}
   refreshPushUI();
 }
 async function testPush(msgId){
-  showMsg(msgId,'Mengirim notifikasi uji…','warn');
+  showMsg(msgId,'Mengirim uji…','warn');
   try{
     var r=await pushTimeout(api('/api/push/test','POST',{}),15000,
-      'Server ESS tidak merespons saat mengirim notifikasi uji. Periksa koneksi, lalu coba lagi.');
-    if(r.sent>0)showMsg(msgId,'Notifikasi uji terkirim ke '+r.sent+' perangkat akun ini. Bila tidak muncul, aktifkan Pengaturan Android > Aplikasi > Chrome > Notifikasi, dan matikan mode Jangan Ganggu.','ok');
-    else showMsg(msgId,'Notifikasi uji belum terkirim ('+r.failed+' gagal, '+r.pruned+' perangkat kedaluwarsa dibersihkan). Ketuk Aktifkan notifikasi lagi.','warn');
-  }catch(e){showMsg(msgId,pushErrText(e),'err')}
+      'Server ESS tidak merespons, coba lagi.');
+    if(r.sent>0)showMsg(msgId,'Notifikasi uji terkirim.','ok');
+    else{_pushFailed=true;showMsg(msgId,'Uji belum terkirim, ketuk Coba lagi.','warn')}
+  }catch(e){_pushFailed=true;showMsg(msgId,pushErrText(e),'err')}
   refreshPushUI();
 }
 function bindPushUI(sfx){
-  var en=$('pushEnable'+sfx),dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
+  var en=$('pushEnable'+sfx),re=$('pushRetry'+sfx),
+      dis=$('pushDisable'+sfx),te=$('pushTest'+sfx);
   if(en&&!en._pushBound){en._pushBound=1;en.addEventListener('click',function(){enablePush('pushMsg'+sfx)})}
+  if(re&&!re._pushBound){re._pushBound=1;re.addEventListener('click',function(){enablePush('pushMsg'+sfx)})}
   if(dis&&!dis._pushBound){dis._pushBound=1;dis.addEventListener('click',function(){disablePush('pushMsg'+sfx)})}
   if(te&&!te._pushBound){te._pushBound=1;te.addEventListener('click',function(){testPush('pushMsg'+sfx)})}
 }
 bindPushUI('S');
-/* Izin sudah granted tetapi langganan hilang/belum terdaftar di server
-   (mis. izin diberikan lewat pengaturan situs, subscribe lama gagal,
-   langganan dibersihkan server): perbaiki otomatis saat ESS dibuka.
-   Buat langganan bila belum ada, daftarkan ulang ke server untuk akun
-   yang login, lalu UI tampil aktif. Kegagalan tidak diam: alasannya
-   disimpan dan ditampilkan di status notifikasi. */
-var _pushSyncErr='',_pushSyncing=false;
+/* Izin sudah granted: daftarkan perangkat otomatis saat ESS dibuka.
+   Gagal = pesan pendek + tombol Coba lagi, tidak diam. */
 async function syncPushSubscription(){
-  if(_pushSyncing)return;
-  if(!pushSupported()||Notification.permission!=='granted')return;
+  if(_pushSyncing||!pushSupported()||Notification.permission!=='granted')return;
   _pushSyncing=true;_pushSyncErr='';
-  try{
-    var reg=await pushRegistration();
-    if(!reg||!reg.pushManager)throw new Error('Komponen notifikasi belum siap. Muat ulang ESS lalu coba lagi.');
-    var sub=await pushTimeout(reg.pushManager.getSubscription(),10000,
-      'Status langganan notifikasi tidak merespons. Muat ulang ESS, lalu coba lagi.');
-    if(!sub){
-      var key=await pushTimeout(api('/api/push/key'),10000,
-        'Server ESS tidak merespons saat menyiapkan notifikasi. Periksa koneksi, lalu coba lagi.');
-      sub=await pushTimeout(reg.pushManager.subscribe({userVisibleOnly:true,
-        applicationServerKey:urlB64ToU8(key.public_key)}),20000,
-        'Pendaftaran notifikasi ke layanan browser tidak selesai. Periksa koneksi internet, lalu ketuk Aktifkan notifikasi. Di Android pastikan Google Play Services aktif.');
-    }
-    await pushTimeout(api('/api/push/subscribe','POST',sub.toJSON()),10000,
-      'Perangkat terdaftar di browser tetapi server ESS tidak merespons. Ketuk Aktifkan notifikasi untuk menyelesaikan.');
-  }catch(e){_pushSyncErr=pushErrText(e)}
+  try{await ensurePushSubscription();_pushFailed=false}
+  catch(e){_pushFailed=true;_pushSyncErr=pushErrText(e);pushDiag(e)}
   finally{_pushSyncing=false;refreshPushUI()}
 }
 function openProfile(trigger){
@@ -8582,11 +8629,12 @@ function openProfile(trigger){
     +'<button type="button" data-theme-pref="light">Terang</button>'
     +'<button type="button" data-theme-pref="dark">Gelap</button>'
     +'<button type="button" data-theme-pref="auto">Otomatis</button></div>'
-    +'<p class="hint">Otomatis mengikuti perangkat.</p></div>'
+    +'</div>'
     +'<div class="field mt12"><label>Notifikasi push</label>'
-    +'<p class="hint" id="pushStatusP">Memeriksa dukungan notifikasi…</p>'
-    +'<p class="hint">Di iPhone/iPad: ketuk Bagikan, lalu Tambahkan ke Layar Utama, buka ESS dari ikon itu, baru aktifkan notifikasi di sini.</p>'
+    +'<p class="hint" id="pushStatusP">Memeriksa…</p>'
+    +(pushIOS()?'<p class="hint">iPhone: buka ESS dari ikon Layar Utama.</p>':'')
     +'<div class="btnrow mt12"><button class="btn small" type="button" id="pushEnableP">Aktifkan notifikasi</button>'
+    +'<button class="btn small" type="button" id="pushRetryP" hidden>Coba lagi</button>'
     +'<button class="btn secondary small" type="button" id="pushDisableP" hidden>Nonaktifkan</button>'
     +'<button class="btn secondary small" type="button" id="pushTestP">Uji notifikasi</button></div>'
     +'<div class="msg" id="pushMsgP" role="status" aria-live="polite"></div></div>'
@@ -13293,7 +13341,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.20.1", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.20.2", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -14495,7 +14543,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.20.1"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.20.2"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -15647,7 +15695,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.20.1 listening on", port)
+	fmt.Println("ESS Go v1.20.2 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
