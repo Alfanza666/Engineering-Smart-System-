@@ -1858,6 +1858,8 @@ type GasLineChange struct {
 	Pressure     *float64 `json:"pressure_bar,omitempty"`
 	TubeChecks   []string `json:"tabung_cek,omitempty"` // 10: ok|x|-
 	Note         string   `json:"note,omitempty"`
+	Photo        string   `json:"photo,omitempty"` // data URL jpeg terkompresi client
+	PhotoHash    string   `json:"photo_hash,omitempty"`
 	OpName       string   `json:"op_name"`
 	CreatedBy    string   `json:"created_by"`
 	CreatedAt    string   `json:"created_at"`
@@ -1873,7 +1875,7 @@ func gasChangeHash(c GasLineChange) string {
 	}
 	raw := strings.Join([]string{c.PrevHash, c.At, c.FromLine, c.ToLine,
 		fmt.Sprintf("%.4f", c.Meter), pres, strings.Join(c.TubeChecks, ","),
-		c.Note, c.OpName, c.CreatedBy, c.CreatedAt, strconv.Itoa(c.CorrectionOf)}, "|")
+		c.Note, c.PhotoHash, c.OpName, c.CreatedBy, c.CreatedAt, strconv.Itoa(c.CorrectionOf)}, "|")
 	sum := sha256.Sum256([]byte(raw))
 	return fmt.Sprintf("%x", sum)
 }
@@ -2074,6 +2076,7 @@ func gasLineChangeHandler(w http.ResponseWriter, r *http.Request) {
 		Pressure     *float64 `json:"pressure_bar"`
 		TubeChecks   []string `json:"tabung_cek"`
 		Note         string   `json:"note"`
+		Photo        string   `json:"photo"`
 		CorrectionOf int      `json:"correction_of"`
 	}
 	if !decode(w, r, &in) {
@@ -2126,8 +2129,18 @@ func gasLineChangeHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	photo := strings.TrimSpace(in.Photo)
+	photoHash := ""
+	if photo != "" {
+		if len(photo) > 3000000 || !(strings.HasPrefix(photo, "data:image/jpeg;base64,") || strings.HasPrefix(photo, "data:image/png;base64,")) {
+			errJSON(w, 400, "foto tidak valid atau terlalu besar")
+			return
+		}
+		sum := sha256.Sum256([]byte(photo))
+		photoHash = fmt.Sprintf("%x", sum)
+	}
 	snap := snapshot()
-	c := GasLineChange{ID: store.NextID, At: at, FromLine: in.FromLine, ToLine: in.ToLine,
+	c := GasLineChange{ID: store.NextID, At: at, FromLine: in.FromLine, ToLine: in.ToLine, Photo: photo, PhotoHash: photoHash,
 		Meter: round(in.Meter), Pressure: in.Pressure, TubeChecks: in.TubeChecks,
 		Note: strings.TrimSpace(in.Note), OpName: u.Name, CreatedBy: u.Email,
 		CreatedAt: time.Now().In(witaLoc).Format(time.RFC3339), CorrectionOf: in.CorrectionOf}
@@ -2137,7 +2150,9 @@ func gasLineChangeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	c.Hash = gasChangeHash(c)
 	store.GasLineChanges = append(store.GasLineChanges, c)
-	audit(u.Email, "ganti_line_gas", fmt.Sprintf("gas_line_change:%d", c.ID), c.Note, nil, c)
+	auditC := c
+	auditC.Photo = ""
+	audit(u.Email, "ganti_line_gas", fmt.Sprintf("gas_line_change:%d", c.ID), c.Note, nil, auditC)
 	if !persistOrRollback(w, snap) {
 		return
 	}
@@ -3862,7 +3877,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.23.0">
+<meta name="ess-version" content="1.24.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5297,7 +5312,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
             </div>
             <div class="field"><label>Kondisi tabung 1–10, ketuk untuk ganti ✓ ok · ✕ bocor/rusak · – kosong</label>
               <div class="tubegrid" id="glTubes"></div></div>
+            <div class="field"><label for="glPhoto">Foto (opsional)</label><input id="glPhoto" type="file" accept="image/*" capture="environment"><img id="glPhotoPrev" alt="Pratinjau foto ganti line" style="max-width:100%;border-radius:12px;margin-top:8px" hidden></div>
             <div class="actions"><button class="btn block" type="submit" id="glSaveBtn">Catat ganti line</button></div>
+            <div class="actions" id="glShareWrap" hidden><button class="btn block secondary" type="button" id="glShareBtn">Share ke grup</button></div>
             <div class="msg" id="glMsg" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -5676,7 +5693,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.23.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.24.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -7912,10 +7929,8 @@ function uFieldLabel(mid){return{4:'Pembacaan WBP',5:'Pembacaan LWBP',1:'Pembaca
 function uUnit(mid){var m=DATA.meters.filter(function(x){return x.id===mid})[0];return m?unitLabel(m.unit):''}
 var UPOINTS=[
  {key:'gas',mid:2,title:'Gas',cls:'cat-gas',icon:'flame'},
- {key:'air',mid:1,title:'Air PDAM',cls:'cat-air',icon:'droplets'},
- {key:'cuci-krat',mid:0,kind:'point',title:'Cuci Krat',cls:'cat-air',icon:'droplets'},
- {key:'wbp',mid:4,title:'Listrik WBP',cls:'cat-listrik',icon:'zap'},
- {key:'lwbp',mid:5,title:'Listrik LWBP',cls:'cat-listrik',icon:'zap'},
+ {key:'air',mid:1,kind:'air',title:'Air',cls:'cat-air',icon:'droplets'},
+ {key:'listrik',mid:5,kind:'listrik',title:'Listrik',cls:'cat-listrik',icon:'zap'},
  {key:'solar',mid:3,title:'Solar',cls:'cat-solar',icon:'fuel'},
  {key:'wwtp',mid:0,kind:'point',title:'WWTP',cls:'cat-air',icon:'droplets'}];
 var uOpen='gas',gasLine='A';
@@ -7929,6 +7944,14 @@ function uDraftSave(){
     localStorage.setItem('ess_u_draft',JSON.stringify(d))}catch(e){}
 }
 function uPointStatus(pt,date){
+  if(pt.kind==='air'){var pd=uExisting(1,date),ck=pointExisting('cuci-krat',date);
+    if(!pd&&!ck)return{done:false,meta:'Belum diisi'};
+    var mm=DATA.meters.filter(function(x){return x.id===1})[0];
+    return{done:!!pd,meta:(pd?('PDAM '+num(usageDisp(mm,pd))+' m³, '+rp(effCost(pd))):'PDAM belum')+(ck?(' · Cuci Krat '+num(ck.used||0)+' m³, '+rp(ck.cost||0)):'')};}
+  if(pt.kind==='listrik'){var lw=uExisting(5,date),wb=uExisting(4,date);
+    if(!lw&&!wb)return{done:false,meta:'Belum diisi'};
+    var lm=DATA.meters.filter(function(x){return x.id===5})[0],wm=DATA.meters.filter(function(x){return x.id===4})[0];
+    return{done:!!(lw&&wb),meta:(lw?('LWBP '+num(usageDisp(lm,lw))+' kWh, '+rp(effCost(lw))):'LWBP belum')+' · '+(wb?('WBP '+num(usageDisp(wm,wb))+' kWh, '+rp(effCost(wb))):'WBP belum')};}
   if(pt.kind==='point'){var px=pointExisting(pt.key,date);
     return px?{done:true,meta:num(px.used||0)+' m³'+(px.cost!=null?', '+rp(px.cost):'')}:{done:false,meta:'Belum diisi'}}
   var ex=uExisting(pt.mid,date);
@@ -7993,7 +8016,7 @@ function renderGasLine(){
     :'<b>Baseline terbentuk</b> dari '+(learn.closed||0)+' segmen. Segmen menyimpang ditandai.';
   var lp=$('glLastCheck');
   if(lp)lp.textContent=last?('Pengecekan terakhir: '+glFmt(last.at)+' · Line '+last.to_line+(last.pressure_bar!=null?' · total pressure terbaca '+num(last.pressure_bar)+' BAR':'')+' · '+esc(last.op_name||'')):'Belum ada pengecekan tercatat.';
-  var nm=$('glName');if(nm)nm.textContent=(ME&&ME.name)||'';
+  var nm=$('glName');if(nm)nm.textContent=(ME&&ME.name)||'';var sw2=$('glShareWrap');if(sw2)sw2.hidden=!(glLastSaved||last);
   Array.prototype.forEach.call(document.querySelectorAll('[data-gldir]'),function(b){
     b.setAttribute('aria-pressed',String(b.getAttribute('data-gldir')===glDir))});
   var tg=$('glTubes');
@@ -8021,11 +8044,58 @@ function renderGasLine(){
       +'<div class="rowside">'+flag+'</div></div>'}).join('')
     :'<p class="empty">Belum ada segmen. Catat ganti line pertama, segmen berikutnya terhitung otomatis. Acuan: 1 tabung 50 kg, 10 tabung 500 kg.</p>';
 }
+
+var glPhotoData='',glLastSaved=null;
+function glCaption(r){
+  var tubes=r.tabung_cek||[],ok=tubes.filter(function(t){return t==='ok'}).length,
+    bad=tubes.map(function(t,i){return t==='x'?(i+1):null}).filter(Boolean),
+    empty=tubes.map(function(t,i){return t==='-'?(i+1):null}).filter(Boolean);
+  return 'Ganti Line Gas '+r.from_line+' → '+r.to_line+'\n'
+    +'Waktu: '+glFmt(r.at)+' WITA\n'
+    +'Meter: '+num(r.meter_m3)+' m³\n'
+    +(r.pressure_bar!=null?'Pressure: '+num(r.pressure_bar)+' BAR\n':'')
+    +'Pengecek: '+(r.op_name||'')+'\n'
+    +'Tabung: '+ok+' ok'+(bad.length?', bermasalah '+bad.join(', '):'')+(empty.length?', kosong '+empty.join(', '):'')
+    +(r.note?'\nCatatan: '+r.note:'');
+}
+async function glShare(){
+  var r=glLastSaved||glLast();if(!r)return;
+  var text=glCaption(r);
+  try{
+    if(r.photo&&navigator.canShare){
+      var blob=await (await fetch(r.photo)).blob();
+      var file=new File([blob],'ganti-line-gas.jpg',{type:blob.type||'image/jpeg'});
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text,title:'Ganti Line Gas'});return}
+    }
+    if(navigator.share){await navigator.share({text:text,title:'Ganti Line Gas'});return}
+    throw new Error('share tidak didukung');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    try{await navigator.clipboard.writeText(text)}catch(_){}
+    if(r.photo){var a=document.createElement('a');a.href=r.photo;a.download='ganti-line-gas.jpg';a.click()}
+    showMsg('glMsg','Caption disalin'+(r.photo?' dan foto diunduh':'')+'. Tempel di grup.','ok');
+  }
+}
+function glPhotoChanged(){
+  var f=($('glPhoto').files||[])[0];glPhotoData='';
+  var img=$('glPhotoPrev');if(img)img.hidden=true;
+  if(!f)return;
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var scale=Math.min(1,1280/Math.max(im.width,im.height));
+    var cv=document.createElement('canvas');cv.width=Math.round(im.width*scale);cv.height=Math.round(im.height*scale);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    glPhotoData=cv.toDataURL('image/jpeg',0.8);
+    if(img){img.src=glPhotoData;img.hidden=false}
+    URL.revokeObjectURL(url);
+  };
+  im.src=url;
+}
 async function saveGasLine(ev){
   ev.preventDefault();
   var meter=parseID($('glMeter').value),pres=parseID($('glPressure').value);
   if(!isFinite(meter)||meter<0){showMsg('glMsg','Isi meteran saat ganti line.','err');return}
-  var body={from_line:glDir[0],to_line:glDir[1],meter_m3:meter,tabung_cek:glTubes,note:$('glNote').value.trim()};
+  var body={from_line:glDir[0],to_line:glDir[1],meter_m3:meter,tabung_cek:glTubes,note:$('glNote').value.trim()};if(glPhotoData)body.photo=glPhotoData;
   if(isFinite(pres))body.pressure_bar=pres;
   if($('glAt').value)body.at=$('glAt').value;
   var btn=$('glSaveBtn');btn.disabled=true;
@@ -8033,7 +8103,7 @@ async function saveGasLine(ev){
     var r=await api('/api/gas/line-change','POST',body);
     DATA.gasLine={records:((DATA.gasLine||{}).records||[]).concat([r.record]),segments:r.segments,learning:r.learning};
     showMsg('glMsg','Tercatat. Segmen Line '+r.record.from_line+' selesai, Line '+r.record.to_line+' mulai.','ok');
-    $('glMeter').value='';$('glPressure').value='';$('glNote').value='';
+    $('glMeter').value='';$('glPressure').value='';$('glNote').value='';glLastSaved=r.record;var sw=$('glShareWrap');if(sw)sw.hidden=false;
     renderGasLine();
   }catch(e){showMsg('glMsg',e.message||'Gagal menyimpan.','err')}
   btn.disabled=false;
@@ -8079,6 +8149,58 @@ async function saveUtilityPoint(pt,date,btn){
   showMsg('uMsg',pt.title+' '+tgl(date)+' tersimpan: terpakai '+num(saved.used||0)+' m³'+(saved.cost!=null?', biaya '+rp(saved.cost):'')+'.','ok');
   return true;
 }
+
+function meterFieldHtml(mid,date,dv,label){
+  var ex=uExisting(mid,date),last=lastReading(mid,date),m=DATA.meters.filter(function(x){return x.id===mid})[0];
+  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Sudah tercatat '+num(ex.value)+' '+unitLabel(m.unit)+' · pemakaian '+num(usageDisp(m,ex))+' '+unitLabel(m.unit)+', <b>'+rp(effCost(ex))+'</b></p></div>';
+  return '<div class="field"><label for="u_'+mid+'">'+label+', '+unitLabel(m.unit)+' *</label>'
+    +'<p class="hint">'+(last?('Terakhir '+tgl(last.date)+': '+num(last.value)):'Belum ada pembacaan sebelumnya')+'</p>'
+    +'<input id="u_'+mid+'" data-udraft="1" data-uinput="'+mid+'" type="text" inputmode="decimal" autocomplete="off" placeholder="Angka yang terbaca" value="'+esc(dv['u_'+mid]||'')+'">'
+    +'<div class="calc" id="ucalc_'+mid+'"></div></div>';
+}
+function subPointFieldHtml(key,date,dv,label){
+  var ex=pointExisting(key,date),last=pointLast(key,date);
+  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Sudah tercatat terpakai '+num(ex.used||0)+' m³'+(ex.cost!=null?', biaya <b>'+rp(ex.cost)+'</b>':'')+'</p></div>';
+  var awal=dv[key+'_awal']||(last&&last.meter_akhir!=null?String(last.meter_akhir).replace('.',','):'');
+  return '<div class="field"><label for="'+key+'_awal">'+label+' awal</label><input id="'+key+'_awal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(awal)+'"></div>'
+    +'<div class="field"><label for="'+key+'_akhir">'+label+' akhir</label><input id="'+key+'_akhir" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv[key+'_akhir']||'')+'"></div>';
+}
+function groupFieldsHtml(pt,date,dv){
+  var h='<p class="hint">Operator: '+esc((ME&&ME.name)||'')+' (otomatis dari akun)</p>';
+  if(pt.kind==='air'){
+    h+='<h4>Meteran PDAM</h4><div class="grid2">'+meterFieldHtml(1,date,dv,'PDAM')+'</div>'
+      +'<h4>Meteran Cuci Krat</h4><div class="grid2">'+subPointFieldHtml('cuci-krat',date,dv,'Cuci Krat')+'</div>'
+      +'<p class="hint">Biaya PDAM global 1 plant. Biaya Cuci Krat tampil terpisah, tidak dobel.</p>';
+  }else{
+    h+='<div class="grid2">'+meterFieldHtml(5,date,dv,'LWBP')+meterFieldHtml(4,date,dv,'WBP')+'</div>'
+      +'<p class="hint"><b>Sorotan biaya: LWBP + WBP.</b> kWh dan kVar hanya monitoring.</p>'
+      +'<div class="grid2">'+subPointFieldHtml('kwh',date,dv,'kWh gardu')+subPointFieldHtml('kvar',date,dv,'kVar')+'</div>';
+  }
+  return h+'<div class="calc" id="groupCalc"></div><button class="btn savepoint" type="button" id="savePointBtn">Simpan '+pt.title+'</button>';
+}
+async function saveGroupPoint(pt,date,btn){
+  var readings=[],subs=[];
+  var mids=pt.kind==='air'?[1]:[5,4];
+  for(var i=0;i<mids.length;i++){var mid=mids[i];
+    if(uExisting(mid,date))continue;
+    var v=parseID(($('u_'+mid)||{}).value||'');
+    if(!isFinite(v)||v<0){showMsg('uMsg','Isi semua meteran '+pt.title+' dulu.','warn');return false}
+    readings.push({meter_id:mid,value:v});}
+  var keys=pt.kind==='air'?['cuci-krat']:['kwh','kvar'];
+  for(var j=0;j<keys.length;j++){var key=keys[j];
+    if(pointExisting(key,date))continue;
+    var a=parseID(($(''+key+'_awal')||{}).value||''),b=parseID(($(''+key+'_akhir')||{}).value||'');
+    if(pt.kind==='air'&&!isFinite(a)&&!isFinite(b))continue;
+    if(!isFinite(a)||!isFinite(b)||b<a){showMsg('uMsg','Meteran '+key+' tidak valid.','warn');return false}
+    subs.push({date:date,point:key,meter_awal:a,meter_akhir:b});}
+  if(!readings.length&&!subs.length){showMsg('uMsg',pt.title+' sudah tercatat semua.','warn');return false}
+  await busy('upoint',btn,'Menyimpan…',async function(){
+    if(readings.length)await api('/api/utility/batch','POST',{date:date,time:$('utime').value,readings:readings});
+    for(var k=0;k<subs.length;k++)await api('/api/utility/point','POST',subs[k]);
+  });
+  showMsg('uMsg',pt.title+' '+tgl(date)+' tersimpan.','ok');
+  return true;
+}
 function renderUFields(){
   var wrap=$('uFields');if(!wrap)return;
   var date=uDate(),draft=uDraftLoad(),dv=draft.v||{};
@@ -8093,7 +8215,10 @@ function renderUFields(){
   }).join('')+'</div>';
   var pt=UPOINTS.filter(function(x){return x.key===uOpen})[0]||UPOINTS[0];
   var body='';
-  if(pt.kind==='point'){
+  if(pt.kind==='air'||pt.kind==='listrik'){
+    body='<section class="usec '+pt.cls+'"><div class="usec-head">'+chip(pt.icon,pt.cls,'lg')+'<h3>'+pt.title+'</h3></div>'
+      +groupFieldsHtml(pt,date,dv)+'</section>';
+  }else if(pt.kind==='point'){
     body='<section class="usec '+pt.cls+'"><div class="usec-head">'+chip(pt.icon,pt.cls,'lg')+'<h3>'+pt.title+'</h3></div>'
       +pointFieldsHtml(pt,date,dv)+'</section>';
   }else{
@@ -8157,6 +8282,22 @@ function renderUFields(){
 }
 function uCalc(){
   var pt=UPOINTS.filter(function(x){return x.key===uOpen})[0];if(!pt)return;
+  if(pt.kind==='air'||pt.kind==='listrik'){
+    var date=uDate(),parts=[];
+    (pt.kind==='air'?[1]:[5,4]).forEach(function(mid){
+      var inp=$('u_'+mid),m=DATA.meters.filter(function(x){return x.id===mid})[0],last=lastReading(mid,date);
+      if(!inp||!inp.value.trim()||!last)return;
+      var v=parseID(inp.value);if(!isFinite(v))return;
+      var usage=(v-last.value)*multOf(m);
+      parts.push((mid===1?'PDAM':mid===5?'LWBP':'WBP')+' '+num(usage)+' '+unitLabel(m.unit)+', '+rp(usage*m.tariff));
+    });
+    (pt.kind==='air'?['cuci-krat']:['kwh','kvar']).forEach(function(key){
+      var a=parseID(($(''+key+'_awal')||{}).value||''),b=parseID(($(''+key+'_akhir')||{}).value||'');
+      if(isFinite(a)&&isFinite(b)&&b>=a)parts.push((key==='cuci-krat'?'Cuci Krat':key==='kwh'?'kWh':'kVar')+' terpakai '+num(b-a)+(key==='cuci-krat'?' m³, '+rp((b-a)*20000):''));
+    });
+    var gc=$('groupCalc');if(gc)gc.textContent=parts.join(' · ');
+    return;
+  }
   var mid=pt.mid,inp=$('u_'+mid),el=$('ucalc_'+mid);if(!inp||!el)return;
   if(!inp.value.trim()){el.textContent='';return}
   var v=parseID(inp.value),date=uDate();
@@ -8184,6 +8325,14 @@ async function savePoint(){
   if(!pt||!date)return;
   var btn=$('savePointBtn');
   try{
+      if(pt.kind==='air'||pt.kind==='listrik'){
+        if(!await saveGroupPoint(pt,date,btn))return;
+        try{localStorage.removeItem('ess_u_draft')}catch(e){}
+        await loadAll();
+        var nx2=UPOINTS.filter(function(x){return !uPointStatus(x,date).done})[0];
+        if(nx2)uOpen=nx2.key;
+        renderUFields();return;
+      }
       if(pt.kind==='point'){
         if(!await saveUtilityPoint(pt,date,btn))return;
         try{localStorage.removeItem('ess_u_draft')}catch(e){}
@@ -8256,7 +8405,7 @@ function pocValidate(){
   return !(salahPcs||salahW);
 }
 ['pcs','weight'].forEach(function(id){$(id).addEventListener('input',pocValidate)});
-$('gasLineForm').addEventListener('submit',saveGasLine);
+$('gasLineForm').addEventListener('submit',saveGasLine);if($('glPhoto'))$('glPhoto').addEventListener('change',glPhotoChanged);if($('glShareBtn'))$('glShareBtn').addEventListener('click',glShare);
 Array.prototype.forEach.call(document.querySelectorAll('[data-gldir]'),function(b){b.addEventListener('click',function(){glDir=b.getAttribute('data-gldir');glDirTouched=true;renderGasLine()})});
 $('pocForm').addEventListener('submit',async function(ev){ev.preventDefault();hideMsg('pMsg');
   if(!pocValidate()){showMsg('pMsg','Hasil produksi harus bilangan bulat lebih dari 0 pcs.','warn');return}
@@ -14098,7 +14247,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.23.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.24.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15300,7 +15449,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.23.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.24.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -16472,7 +16621,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.23.0 listening on", port)
+	fmt.Println("ESS Go v1.24.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 

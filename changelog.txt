@@ -1,3 +1,8 @@
+v1.24.0 (16 Des 2026) — Air & Listrik satu titik + foto/share Ganti Line
+- Titik utility: Gas, Air (meteran PDAM + Cuci Krat satu form, simpan sekali; biaya PDAM global, biaya Cuci Krat terpisah tidak dobel), Listrik (LWBP + WBP + kWh + kVar satu form, simpan sekali; sorotan biaya LWBP+WBP, kWh/kVar monitoring), Solar, WWTP.
+- Ganti Line Gas bisa upload foto (kompres client, tersimpan + hash audit). Sesudah input ada tombol Share ke grup: Web Share API foto + caption (arah, waktu, meter, pressure, pengecek, kondisi tabung); fallback salin caption + unduh foto.
+- Bukti staging qa/v124 screenshot Air/Listrik/Ganti Line foto-share, overflow 0, pageerror 0.
+
 v1.22.0 (16 Des 2026) — Ganti Line Gas + fase belajar 3 bulan
 - Quick action: Ganti Line Gas kapan saja (waktu random). Form pendek: nama otomatis akun, arah A-B/B-A, meter, pressure, pengecekan terakhir + total pressure terbaca, centang tabung 1-10.
 - Segmen ganti ke ganti: durasi, selisih meter, kg, POC roti Production Output (estimasi prorata), kg/1.000 roti, pressure awal-akhir. Acuan 1 tabung 50 kg, 10 tabung 500 kg.
