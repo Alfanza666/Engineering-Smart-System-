@@ -546,6 +546,24 @@ func validDate(s string) bool {
 	t, err := time.Parse("2006-01-02", s)
 	return err == nil && t.Format("2006-01-02") == s
 }
+// v1.26.0 lock edit utility (owner 16 Des 04:35 WITA): data utility
+// berumur <=2 hari masih bisa diedit role berwenang; lebih dari 2 hari
+// terkunci, hanya Administrator (Alif) yang bisa edit, dengan alasan+audit.
+func isAdministratorRole(role string) bool { return role == "admin" || role == "administrator" }
+func utilityAgeDays(date string) int {
+	d, err1 := time.Parse("2006-01-02", date)
+	t, err2 := time.Parse("2006-01-02", todayWITA())
+	if err1 != nil || err2 != nil { return 9999 }
+	return int(t.Sub(d).Hours() / 24)
+}
+func utilityLocked(date string) bool { return utilityAgeDays(date) > 2 }
+func utilityEditDenied(u User, date string) string {
+	if isAdministratorRole(u.Role) { return "" }
+	if utilityLocked(date) {
+		return "data utility tanggal " + date + " sudah terkunci (lebih dari 2 hari), hanya Administrator yang bisa mengedit"
+	}
+	return ""
+}
 func checkDate(s string) string {
 	if !validDate(s) {
 		return "tanggal tidak valid, gunakan format tanggal yang benar"
@@ -1768,6 +1786,10 @@ type UtilityPointRecord struct {
 	OpName     string   `json:"operator"`
 	CreatedBy  string   `json:"created_by"`
 	CreatedAt  string   `json:"created_at"`
+	CorrectedBy string  `json:"corrected_by,omitempty"`
+	CorrectedAt string  `json:"corrected_at,omitempty"`
+	CorrectionReason string `json:"correction_reason,omitempty"`
+	Reason     string   `json:"reason,omitempty"` // alasan edit, tidak disimpan mentah
 }
 
 func utilityPointHandler(w http.ResponseWriter, r *http.Request) {
@@ -1800,11 +1822,28 @@ func utilityPointHandler(w http.ResponseWriter, r *http.Request) {
 		errJSON(w, 400, "titik utility tidak dikenal")
 		return
 	}
-	for _, x := range store.UtilityPoints {
+	if msg := utilityEditDenied(u, in.Date); msg != "" {
+		errJSON(w, 403, msg)
+		return
+	}
+	editIdx := -1
+	for i, x := range store.UtilityPoints {
 		if x.Date == in.Date && x.Point == in.Point {
-			errJSON(w, 409, "titik ini sudah tercatat pada tanggal itu")
+			if in.ID > 0 && x.ID == in.ID {
+				editIdx = i
+				continue
+			}
+			errJSON(w, 409, "titik ini sudah tercatat pada tanggal itu, edit lewat tombol Edit")
 			return
 		}
+	}
+	if in.ID > 0 && editIdx < 0 {
+		errJSON(w, 404, "data titik utility tidak ditemukan")
+		return
+	}
+	if editIdx >= 0 && len(strings.TrimSpace(in.Reason)) < 5 {
+		errJSON(w, 400, "alasan edit wajib diisi, minimal 5 karakter")
+		return
 	}
 	if in.MeterStart == nil || in.MeterEnd == nil || !finite(*in.MeterStart) || !finite(*in.MeterEnd) || *in.MeterEnd < *in.MeterStart {
 		errJSON(w, 400, "meter awal/akhir tidak valid, akhir tidak boleh lebih kecil dari awal")
@@ -1829,11 +1868,30 @@ func utilityPointHandler(w http.ResponseWriter, r *http.Request) {
 		in.FlowRate = &fr
 	}
 	snap := snapshot()
+	if editIdx >= 0 {
+		before := store.UtilityPoints[editIdx]
+		in.ID = before.ID
+		in.OpName = before.OpName
+		in.CreatedBy = before.CreatedBy
+		in.CreatedAt = before.CreatedAt
+		in.CorrectedBy = u.Email
+		in.CorrectedAt = nowWITA()
+		in.CorrectionReason = strings.TrimSpace(in.Reason)
+		in.Reason = ""
+		store.UtilityPoints[editIdx] = in
+		audit(u.Email, "edit_titik_utility", fmt.Sprintf("utility_point:%d", in.ID), in.CorrectionReason, before, in)
+		if !persistOrRollback(w, snap) {
+			return
+		}
+		writeJSON(w, 200, in)
+		return
+	}
 	in.ID = store.NextID
 	store.NextID++
 	in.OpName = u.Name
 	in.CreatedBy = u.Email
 	in.CreatedAt = time.Now().In(witaLoc).Format(time.RFC3339)
+	in.Reason = ""
 	store.UtilityPoints = append(store.UtilityPoints, in)
 	audit(u.Email, "input_titik_utility", fmt.Sprintf("utility_point:%d", in.ID), in.Point, nil, in)
 	if !persistOrRollback(w, snap) {
@@ -3304,7 +3362,18 @@ func calcExGas(meterID int, date string, value float64, reset *meterResetInput, 
 		if reset != nil {
 			return Reading{}, "meter tipe pemakaian langsung tidak memakai reset meter"
 		}
-		// Solar value = pemakaian Liter langsung (bukan angka meter).
+		// v1.26.0 form kertas Solar: meter awal/akhir, pemakaian =
+		// selisih. Tanpa meter_awal, value = pemakaian Liter langsung
+		// (kompatibel data/import lama).
+		var solarStart, solarEnd *float64
+		if gas != nil && gas.Start != nil {
+			if !finite(*gas.Start) || *gas.Start < 0 || value < *gas.Start {
+				return Reading{}, "meter akhir Solar tidak boleh lebih kecil dari meter awal"
+			}
+			st, en := round(*gas.Start), round(value)
+			solarStart, solarEnd = &st, &en
+			value = round(en - st)
+		}
 		if value > 10000 {
 			return Reading{}, "pemakaian terlalu besar, periksa lagi angkanya"
 		}
@@ -3320,7 +3389,8 @@ func calcExGas(meterID int, date string, value float64, reset *meterResetInput, 
 		if anomaly != "" {
 			status = "SUSPECT"
 		}
-		r := Reading{MeterID: meterID, Meter: m.Name, Unit: m.Unit, Date: date, Previous: 0, Value: round(value), Usage: round(value), Status: status, UsageOnly: true, Anomaly: anomaly}
+		r := Reading{MeterID: meterID, Meter: m.Name, Unit: m.Unit, Date: date, Previous: 0, Value: round(value), Usage: round(value), Status: status, UsageOnly: true, Anomaly: anomaly, MeterStart: solarStart, MeterEnd: solarEnd}
+		if solarStart != nil { r.Previous = *solarStart }
 		applyCost(&r, m)
 		if e := validateReadingInvariant(r); e != "" {
 			return Reading{}, e
@@ -3488,7 +3558,13 @@ func recalcMeter(meterID int) bool {
 	for _, i := range idx {
 		r := &store.Readings[i]
 		if r.LegacyKg || r.UsageOnly {
-			r.Usage = round(r.Value)
+			if r.MeterID == 3 && r.MeterStart != nil && r.MeterEnd != nil {
+				r.Usage = round(*r.MeterEnd - *r.MeterStart)
+				r.Value = r.Usage
+				r.Previous = *r.MeterStart
+			} else {
+				r.Usage = round(r.Value)
+			}
 			if r.MeterID == 2 {
 				kg := r.Usage
 				r.UsageKg = &kg
@@ -3877,7 +3953,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.24.0">
+<meta name="ess-version" content="1.26.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5075,6 +5151,18 @@ table.ors td.rowhead{text-align:left;font-weight:500}
   .lap-hero .v{font-size:1.75rem}
   .lap-angka .v{font-size:1rem}
 }
+/* ===== v1.25.0 Layout mobile satu layar HP (owner 16 Des 04:15 WITA) =====
+   Navbar fixed menempel dasar viewport; konten terakhir berhenti di atas
+   navbar dengan jarak aman, tanpa ruang kosong berlebih di bawah form.
+   Screenshot bukti/dokumentasi: viewport 390x844, bukan full-page. */
+@media(max-width:1023px){
+  main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  #utilityForm{padding-bottom:8px}
+  .bottomnav{height:calc(66px + env(safe-area-inset-bottom));min-height:calc(66px + env(safe-area-inset-bottom));box-sizing:border-box}
+  .bottomnav button{min-height:58px;padding-bottom:6px}
+  .bottomnav button.center{margin-top:-14px;min-height:66px;padding-bottom:5px}
+  .stickybar{bottom:calc(74px + env(safe-area-inset-bottom))}
+}
 </style>
 
 </head>
@@ -5242,7 +5330,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         </div>
       </section>
       <section class="screen" data-screen="utility-input">
-        <div class="pagehead"><div><h1>Input Utility</h1><div class="sub">Pilih titik, isi, simpan. Satu-satu sambil keliling.</div></div></div>
+        <div class="pagehead"><div><h1>Input Utility</h1></div></div>
         <nav class="subnav" aria-label="Submenu"><button type="button" data-go="monitoring">Monitoring</button><button type="button" data-go="utility-input" aria-current="page">Input Utility</button><button type="button" data-go="utility-riwayat">Riwayat Pemakaian</button></nav>
         <div class="msg warn" id="uDupMsg" role="status" aria-live="polite"></div>
         <div class="card lockedcard" id="utilityLocked" hidden><p class="sub">Peran Anda tidak menginput utility.</p></div>
@@ -5253,7 +5341,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
                 <div class="field nomargin"><label for="utime">Waktu <span class="req" aria-hidden="true">*</span></label><input id="utime" type="time" aria-required="true"></div>
               </div>
               <p class="hint mt8" id="uRecorder"></p>
-              <p class="req-legend"><span class="req" aria-hidden="true">*</span> wajib diisi. Waktu terisi otomatis (WITA) saat form dibuka dan saat disimpan.</p>
+              <p class="req-legend"><span class="req" aria-hidden="true">*</span> wajib diisi.</p>
             </div>
             <div id="uFields"></div>
             <div class="msg" id="uMsg" role="status" aria-live="polite"></div>
@@ -5293,11 +5381,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <button class="btn secondary small morebtn" type="button" id="pMore" hidden>Tampilkan lebih banyak</button></div>
       </section>
       <section class="screen" data-screen="gas-line">
-        <div class="pagehead"><div><h1>Ganti Line Gas</h1><p class="sub">Catat meteran saat ganti line, kapan saja.</p></div></div>
+        <div class="pagehead"><div><h1>Ganti Line Gas</h1></div></div>
         <div class="card"><p class="info-line" id="glLearn" style="margin:0"></p></div>
         <div class="card">
           <form id="gasLineForm" novalidate>
-            <p class="info-line">Pengecek: <b id="glName"></b> (otomatis dari akun)</p>
+            <p class="info-line">Pengecek: <b id="glName"></b></p>
             <p class="info-line" id="glLastCheck"></p>
             <div class="field"><label>Arah ganti</label>
               <div class="segline" role="group" aria-label="Arah ganti line">
@@ -5310,7 +5398,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
               <div class="field"><label for="glAt">Waktu ganti</label><input id="glAt" type="datetime-local"></div>
               <div class="field"><label for="glNote">Catatan</label><input id="glNote" type="text" maxlength="300" placeholder="Bila ada"></div>
             </div>
-            <div class="field"><label>Kondisi tabung 1–10, ketuk untuk ganti ✓ ok · ✕ bocor/rusak · – kosong</label>
+            <div class="field"><label>Kondisi tabung 1–10</label>
               <div class="tubegrid" id="glTubes"></div></div>
             <div class="field"><label for="glPhoto">Foto (opsional)</label><input id="glPhoto" type="file" accept="image/*" capture="environment"><img id="glPhotoPrev" alt="Pratinjau foto ganti line" style="max-width:100%;border-radius:12px;margin-top:8px" hidden></div>
             <div class="actions"><button class="btn block" type="submit" id="glSaveBtn">Catat ganti line</button></div>
@@ -5426,9 +5514,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
               <div class="field"><label for="issueReceiver">Pengambil</label>
                 <div class="lockwrap"><input id="issueReceiver" type="text" readonly value="—" aria-label="Pengambil otomatis dari akun login, tidak bisa diubah">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-                <p class="hint">Nama pengambil tercatat otomatis dari akun login. Pemberi tercatat dari Admin Sparepart yang menyetujui.</p></div>
+                </div>
               <div class="field" id="issueScmWrap" hidden><label class="checkrow" for="issueScm"><input id="issueScm" type="checkbox"> Catat untuk SCM</label>
-                <p class="hint">SCM tidak punya akun di ESS. Pengambilan ini dicatat Admin Sparepart atas nama SCM.</p></div>
+                <p class="hint">Atas nama SCM.</p></div>
               <div class="field"><label for="reason">Alasan pengambilan & pemakaian <span class="req">*</span></label>
                 <input id="reason" type="text" maxlength="300" placeholder="Contoh: ganti seal mesin slicer"></div>
               <div class="field"><label for="job">Referensi pekerjaan <span class="req">*</span></label>
@@ -5459,7 +5547,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <nav class="subnav" aria-label="Submenu"><button type="button" data-go="sparepart">Stok</button><button type="button" data-go="sparepart-input">Input Stok</button><button type="button" data-go="sparepart-pakai">Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-riwayat">Riwayat Pengambilan & Pemakaian</button><button type="button" data-go="sparepart-baru" aria-current="page">Permintaan Baru</button></nav>
         <div class="card lockedcard" id="reqLocked" hidden><p class="sub">Peran Anda tidak membuat permintaan sparepart baru.</p></div>
         <div class="card" id="reqCard">
-          <div class="cardhead"><div><h2>Minta sparepart tanpa kode</h2><div class="sub">Bila material sudah punya kode, gunakan Pengambilan & Pemakaian. Peminta tercatat otomatis dari akun login.</div></div></div>
+          <div class="cardhead"><div><h2>Minta sparepart tanpa kode</h2></div></div>
           <form id="reqForm" novalidate>
             <div class="grid2">
               <div class="field"><label for="reqDate">Tanggal</label><input id="reqDate" type="date"></div>
@@ -5693,7 +5781,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.24.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.26.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -7627,7 +7715,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
       meta2=(r.meter_akhir!=null?('selisih '+num(r.delta_m3)+' m³, '):'')+num(gasMmbtuOf(r))+' MMBtu, '+rp(effCost(r));
     }else{amt=num(usageDisp(hm,r))+' '+esc(unitLabel(r.unit));meta2=rp(r.cost)}
     return'<div class="row"><div class="main"><strong>'+esc(meterLabel(r.meter_id,r.name))+'</strong><div class="meta">'+tgl(r.date)+((r.legacy_kg||r.usage_only)?'':', angka meter '+num(r.value)+' '+esc(unitLabel(r.unit)))+'</div></div><div class="rowside"><div class="amt">'+amt+'</div><div class="meta">'+meta2+'</div>'+statusPill(r.status)
-      +'<div class="rowact2"><button class="btn secondary small" type="button" data-correct-u="'+r.id+'">Koreksi</button></div></div></div>'}).join(''):(q?kosongCariHtml(q,'Periksa nama meter atau tanggal, contoh: LWBP atau 12 Des.'):'<p class="empty">Belum ada angka meter utility.</p>');
+      +'<div class="rowact2">'+uEditBtnHtml(r.date,'data-correct-u',r.id)+'</div></div></div>'}).join(''):(q?kosongCariHtml(q,'Periksa nama meter atau tanggal, contoh: LWBP atau 12 Des.'):'<p class="empty">Belum ada angka meter utility.</p>');
   if(q)bindHapusCari($('uHistory'),'uSearch',renderHistory);
   bindCorrect($('uHistory'));
   $('uMore').hidden=u.length<=histLimit.u;
@@ -7936,6 +8024,19 @@ var UPOINTS=[
 var uOpen='gas',gasLine='A';
 function uDate(){return ($('udate')&&$('udate').value)||shiftDay(today(),-1)}
 function uExisting(mid,date){return DATA.utility.filter(function(r){return r.meter_id===mid&&r.date===date})[0]||null}
+/* v1.26.0 lock edit utility: <=2 hari bisa diedit, >2 hari terkunci,
+   hanya Administrator yang bisa edit data terkunci (server menegakkan). */
+function uAgeDays(date){var a=new Date(today()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((a-b)/86400000)}
+function uLocked(date){return uAgeDays(date)>2}
+function uCanEdit(date){return isAdmin()||!uLocked(date)}
+function uLockHtml(date){return uLocked(date)?'<p class="hint"><span class="pill bad">Terkunci</span></p>':''}
+function uEditBtnHtml(date,attr,id){return uCanEdit(date)?'<button class="btn secondary small" type="button" '+attr+'="'+id+'">'+(uLocked(date)?'Edit (Administrator)':'Edit')+'</button>':'<span class="pill bad">Terkunci</span>'}
+var gasCond={A:['ok','ok','ok','ok','ok','ok','ok','ok','ok','ok'],B:['ok','ok','ok','ok','ok','ok','ok','ok','ok','ok']};
+function gasCondGridHtml(line){
+  return '<div class="field"><label>Kondisi tabung/selang Line '+line+' 1–10</label><div class="tubegrid">'
+  +gasCond[line].map(function(t,i){var sym=t==='ok'?'✓':(t==='x'?'✕':'–');
+    return '<button type="button" class="tubebtn '+t+'" data-gascond="'+line+':'+i+'" aria-label="Tabung Line '+line+' '+(i+1)+'"><span>'+(i+1)+'</span><b>'+sym+'</b></button>'}).join('')
+  +'</div><p class="hint">✓ ok/isi · ✕ bocor/rusak · – kosong</p></div>';}
 function uDraftLoad(){try{var d=JSON.parse(localStorage.getItem('ess_u_draft')||'{}');return d.date===uDate()?d:{}}catch(e){return{}}}
 function uDraftSave(){
   try{var d={date:uDate(),v:{},gasLine:gasLine};
@@ -7955,50 +8056,11 @@ function uPointStatus(pt,date){
   if(pt.kind==='point'){var px=pointExisting(pt.key,date);
     return px?{done:true,meta:num(px.used||0)+' m³'+(px.cost!=null?', '+rp(px.cost):'')}:{done:false,meta:'Belum diisi'}}
   var ex=uExisting(pt.mid,date);
-  if(!ex)return{done:false,meta:pt.key==='solar'?'Opsional, isi bila ada pemakaian':'Belum diisi'};
+  if(!ex)return{done:false,meta:'Belum diisi'};
   var m=DATA.meters.filter(function(x){return x.id===pt.mid})[0];
   var meta=pt.key==='gas'?(num(gasKgOf(ex))+' kg'+(ex.gas_pressure_bar!=null?', '+num(ex.gas_pressure_bar)+' bar':''))
     :(num(usageDisp(m,ex))+' '+unitLabel(m.unit));
   return{done:true,meta:meta};
-}
-function gasSimHtml(){
-  var rows=DATA.utility.filter(function(r){return r.meter_id===GAS_ID&&gasKgOf(r)!=null})
-    .sort(function(a,b){return a.date<b.date?-1:1});
-  var last7=rows.slice(-7),last30=rows.slice(-30);
-  function avg(a){return a.length?a.reduce(function(x,r){return x+gasKgOf(r)},0)/a.length:0}
-  var a7=avg(last7),a30=avg(last30),base=a7||a30;
-  var now=new Date(),ym=today().slice(0,7);
-  var mtd=rows.filter(function(r){return r.date.slice(0,7)===ym});
-  var mtdKg=mtd.reduce(function(x,r){return x+gasKgOf(r)},0);
-  var mtdCost=mtd.reduce(function(x,r){return x+effCost(r)},0);
-  var daysInMonth=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
-  var lastDay=mtd.length?+mtd[mtd.length-1].date.slice(8,10):0;
-  var sisaHari=Math.max(0,daysInMonth-lastDay);
-  var projKg=mtdKg+base*sisaHari,projCost=mtdCost+base*sisaHari*GAS_PRICE;
-  var tubes=parseID(($('gasTabung')||{}).value||'10');if(!isFinite(tubes)||tubes<=0)tubes=10;
-  var isi=parseID(($('gasIsiTabung')||{}).value||'');
-  var whatif=parseID(($('gasWhatIf')||{}).value||'');
-  if(!isFinite(whatif)||whatif<=0)whatif=base;
-  var perTabung=base/tubes;
-  var hariPerTabung=(isFinite(isi)&&isi>0&&perTabung>0)?isi/perTabung:null;
-  var sisaTabungHari=(isFinite(isi)&&isi>0)?base/isi:null;
-  function stat(l,v){return'<div class="simstat"><span class="cl">'+l+'</span><span class="cv">'+v+'</span></div>'}
-  return '<div class="simbox"><h3 style="margin:0 0 4px">Simulasi gas</h3>'
-    +'<p class="hint" style="margin:0">Dari rata-rata '+last7.length+' hari tercatat terakhir.</p>'
-    +'<div class="simgrid">'
-    +stat('Rata-rata pemakaian',num(base)+' kg/hari')
-    +stat('Per tabung ('+num(tubes)+' tabung)',num(perTabung)+' kg/hari')
-    +stat('Bulan ini tercatat',num(mtdKg)+' kg · '+rp(mtdCost))
-    +stat('Proyeksi akhir bulan',num(projKg)+' kg · '+rp(projCost))
-    +(hariPerTabung!=null?stat('1 tabung habis ±',num(hariPerTabung)+' hari'):'')
-    +(sisaTabungHari!=null?stat('Kebutuhan tabung',num(sisaTabungHari)+' tabung/hari'):'')
-    +'</div>'
-    +'<div class="gasgrid">'
-    +'<div class="field nomargin"><label for="gasIsiTabung">Isi 1 tabung, kg (opsional)</label><input id="gasIsiTabung" data-udraft="1" type="text" inputmode="decimal" placeholder="Contoh: 50" value="'+esc((uDraftLoad().v||{}).gasIsiTabung||'')+'"></div>'
-    +'<div class="field nomargin"><label for="gasWhatIf">What-if pemakaian, kg/hari</label><input id="gasWhatIf" data-udraft="1" type="text" inputmode="decimal" placeholder="'+num(base)+'" value="'+esc((uDraftLoad().v||{}).gasWhatIf||'')+'"></div>'
-    +'</div>'
-    +'<p class="hint" id="gasWhatIfOut">What-if '+num(whatif)+' kg/hari = '+rp(whatif*GAS_PRICE)+'/hari, sisa bulan ±'+rp(whatif*sisaHari*GAS_PRICE)+' ('+sisaHari+' hari), total bulan ±'+rp(mtdCost+whatif*sisaHari*GAS_PRICE)+'.</p>'
-    +'</div>';
 }
 function gasCondArray(problemText){
   var bad={};String(problemText||'').split(/[^0-9]+/).forEach(function(x){var n=+x;if(n>=1&&n<=10)bad[n]=1});
@@ -8012,8 +8074,8 @@ function renderGasLine(){
   var last=glLast(),learn=d.learning||{};if(last&&!glDirTouched)glDir=last.to_line+(last.to_line==='A'?'B':'A');
   var lh=$('glLearn');
   if(lh)lh.innerHTML=learn.active
-    ?'<b>Fase belajar 3 bulan</b> · Bulan '+(learn.month||1)+' dari 3 · '+(learn.segments||0)+' record terkumpul. Belum ada vonis normal/anomali.'
-    :'<b>Baseline terbentuk</b> dari '+(learn.closed||0)+' segmen. Segmen menyimpang ditandai.';
+    ?'<b>Fase belajar 3 bulan</b> · Bulan '+(learn.month||1)+'/3 · '+(learn.segments||0)+' record'
+    :'<b>Baseline terbentuk</b> · '+(learn.closed||0)+' segmen';
   var lp=$('glLastCheck');
   if(lp)lp.textContent=last?('Pengecekan terakhir: '+glFmt(last.at)+' · Line '+last.to_line+(last.pressure_bar!=null?' · total pressure terbaca '+num(last.pressure_bar)+' BAR':'')+' · '+esc(last.op_name||'')):'Belum ada pengecekan tercatat.';
   var nm=$('glName');if(nm)nm.textContent=(ME&&ME.name)||'';var sw2=$('glShareWrap');if(sw2)sw2.hidden=!(glLastSaved||last);
@@ -8042,7 +8104,7 @@ function renderGasLine(){
       +(sg.pressure_awal!=null?' · pressure '+num(sg.pressure_awal)+(sg.pressure_akhir!=null?' → '+num(sg.pressure_akhir):'')+' BAR':'')
       +(sg.flag_note?'<br>'+esc(sg.flag_note):'')+'</div></div>'
       +'<div class="rowside">'+flag+'</div></div>'}).join('')
-    :'<p class="empty">Belum ada segmen. Catat ganti line pertama, segmen berikutnya terhitung otomatis. Acuan: 1 tabung 50 kg, 10 tabung 500 kg.</p>';
+    :'<p class="empty">Belum ada segmen.</p>';
 }
 
 var glPhotoData='',glLastSaved=null;
@@ -8112,9 +8174,9 @@ function pointExisting(key,date){return (DATA.points||[]).filter(function(r){ret
 function pointLast(key,date){var rows=(DATA.points||[]).filter(function(r){return r.point===key&&r.date<date}).sort(function(a,b){return a.date<b.date?1:-1});return rows[0]||null}
 function pointFieldsHtml(pt,date,dv){
   var ex=pointExisting(pt.key,date),last=pointLast(pt.key,date);
-  if(ex)return '<p class="hint">Sudah tercatat: terpakai '+num(ex.used||0)+' m³'+(ex.cost!=null?', biaya '+rp(ex.cost):'')+' — '+esc(ex.operator||'')+'</p>';
+  if(ex)return '<p class="hint">Sudah tercatat: meter '+num(ex.meter_awal||0)+' → '+num(ex.meter_akhir||0)+', terpakai '+num(ex.used||0)+' m³'+(ex.flowrate_m3_day!=null?', flowrate '+num(ex.flowrate_m3_day)+' m³/day':'')+(ex.visual!=null?', visual '+ex.visual:'')+(ex.ph!=null?', pH '+num(ex.ph):'')+' — '+esc(ex.operator||'')+'</p>'+uLockHtml(date)+'<div class="rowact2">'+uEditBtnHtml(date,'data-edit-point',ex.id)+'</div>';
   var awal=dv['pt_awal']||(last&&last.meter_akhir!=null?String(last.meter_akhir).replace('.',','):'');
-  var h='<p class="hint">Operator: '+esc((ME&&ME.name)||'')+' (otomatis dari akun)</p>'
+  var h='<p class="hint">Operator: '+esc((ME&&ME.name)||'')+'</p>'
     +'<div class="grid2">'
     +'<div class="field"><label for="pt_awal">Meter awal, m³</label><input id="pt_awal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(awal)+'"></div>'
     +'<div class="field"><label for="pt_akhir">Meter akhir, m³ *</label><input id="pt_akhir" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.pt_akhir||'')+'"></div>';
@@ -8152,28 +8214,28 @@ async function saveUtilityPoint(pt,date,btn){
 
 function meterFieldHtml(mid,date,dv,label){
   var ex=uExisting(mid,date),last=lastReading(mid,date),m=DATA.meters.filter(function(x){return x.id===mid})[0];
-  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Sudah tercatat '+num(ex.value)+' '+unitLabel(m.unit)+' · pemakaian '+num(usageDisp(m,ex))+' '+unitLabel(m.unit)+', <b>'+rp(effCost(ex))+'</b></p></div>';
-  return '<div class="field"><label for="u_'+mid+'">'+label+', '+unitLabel(m.unit)+' *</label>'
-    +'<p class="hint">'+(last?('Terakhir '+tgl(last.date)+': '+num(last.value)):'Belum ada pembacaan sebelumnya')+'</p>'
+  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Start '+num(ex.previous||0)+' → End '+num(ex.value)+' '+unitLabel(m.unit)+' · pemakaian '+num(usageDisp(m,ex))+' '+unitLabel(m.unit)+', <b>'+rp(effCost(ex))+'</b></p>'+uLockHtml(date)+'<div class="rowact2">'+uEditBtnHtml(date,'data-correct-u',ex.id)+'</div></div>';
+  return '<div class="field"><label for="u_start_'+mid+'">'+label+' Start, '+unitLabel(m.unit)+'</label>'
+    +'<input id="u_start_'+mid+'" type="text" inputmode="decimal" readonly value="'+esc(last?String(last.value).replace('.',','):'')+'" placeholder="Dari pembacaan sebelumnya">'
+    +'<label for="u_'+mid+'">'+label+' End, '+unitLabel(m.unit)+' *</label>'
     +'<input id="u_'+mid+'" data-udraft="1" data-uinput="'+mid+'" type="text" inputmode="decimal" autocomplete="off" placeholder="Angka yang terbaca" value="'+esc(dv['u_'+mid]||'')+'">'
     +'<div class="calc" id="ucalc_'+mid+'"></div></div>';
 }
 function subPointFieldHtml(key,date,dv,label){
   var ex=pointExisting(key,date),last=pointLast(key,date);
-  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Sudah tercatat terpakai '+num(ex.used||0)+' m³'+(ex.cost!=null?', biaya <b>'+rp(ex.cost)+'</b>':'')+'</p></div>';
+  if(ex)return '<div class="field"><label>'+label+'</label><p class="hint">Start '+num(ex.meter_awal||0)+' → End '+num(ex.meter_akhir||0)+', terpakai '+num(ex.used||0)+' m³'+(ex.cost!=null?', biaya <b>'+rp(ex.cost)+'</b>':'')+'</p>'+uLockHtml(date)+'<div class="rowact2">'+uEditBtnHtml(date,'data-edit-point',ex.id)+'</div></div>';
   var awal=dv[key+'_awal']||(last&&last.meter_akhir!=null?String(last.meter_akhir).replace('.',','):'');
   return '<div class="field"><label for="'+key+'_awal">'+label+' awal</label><input id="'+key+'_awal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(awal)+'"></div>'
     +'<div class="field"><label for="'+key+'_akhir">'+label+' akhir</label><input id="'+key+'_akhir" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv[key+'_akhir']||'')+'"></div>';
 }
 function groupFieldsHtml(pt,date,dv){
-  var h='<p class="hint">Operator: '+esc((ME&&ME.name)||'')+' (otomatis dari akun)</p>';
+  var h='<p class="hint">Operator: '+esc((ME&&ME.name)||'')+'</p>';
   if(pt.kind==='air'){
     h+='<h4>Meteran PDAM</h4><div class="grid2">'+meterFieldHtml(1,date,dv,'PDAM')+'</div>'
       +'<h4>Meteran Cuci Krat</h4><div class="grid2">'+subPointFieldHtml('cuci-krat',date,dv,'Cuci Krat')+'</div>'
-      +'<p class="hint">Biaya PDAM global 1 plant. Biaya Cuci Krat tampil terpisah, tidak dobel.</p>';
+      +'';
   }else{
     h+='<div class="grid2">'+meterFieldHtml(5,date,dv,'LWBP')+meterFieldHtml(4,date,dv,'WBP')+'</div>'
-      +'<p class="hint"><b>Sorotan biaya: LWBP + WBP.</b> kWh dan kVar hanya monitoring.</p>'
       +'<div class="grid2">'+subPointFieldHtml('kwh',date,dv,'kWh gardu')+subPointFieldHtml('kvar',date,dv,'kVar')+'</div>';
   }
   return h+'<div class="calc" id="groupCalc"></div><button class="btn savepoint" type="button" id="savePointBtn">Simpan '+pt.title+'</button>';
@@ -8227,17 +8289,17 @@ function renderUFields(){
     var prev='',extra='';
     if(pt.key==='gas'){
       var gs=gasStartBefore(date);
-      prev=existing?('Sudah tercatat: '+num(gasKgOf(existing))+' kg — koreksi lewat riwayat.')
-        :(gs?('Meter awal dari kemarin: '+num(gs.value)+' m³. Koreksi bila beda.'):'Meter awal belum ditetapkan Administrator.');
+      prev=existing?('Sudah tercatat: '+num(gasKgOf(existing))+' kg')
+        :(gs?('Meter awal kemarin: '+num(gs.value)+' m³'):'');
       extra='<div class="field"><label>Line aktif</label><div class="segline" role="group" aria-label="Line gas">'
         +['A','B'].map(function(L){return'<button type="button" data-gasline="'+L+'" aria-pressed="'+(gasLine===L)+'">Line '+L+'</button>'}).join('')+'</div></div>'
         +'<div class="gasgrid">'
         +'<div class="field"><label for="gasAwal">Meter awal, m³</label><input id="gasAwal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.gasAwal||(gs?String(gs.value).replace('.',','):''))+'"></div>'
         +'<div class="field"><label for="gasTabung">Jumlah tabung</label><input id="gasTabung" data-udraft="1" type="text" inputmode="numeric" value="'+esc(dv.gasTabung||'10')+'"></div>'
         +'<div class="field"><label for="gasPressure">Pressure, BAR</label><input id="gasPressure" data-udraft="1" type="text" inputmode="decimal" placeholder="Contoh: 4,0" value="'+esc(dv.gasPressure||'')+'"></div>'
-        +'<div class="field"><label for="gasMasalah">Tabung bermasalah (nomor, bila ada)</label><input id="gasMasalah" data-udraft="1" type="text" inputmode="numeric" placeholder="Kosong = normal. Contoh: 2, 5" value="'+esc(dv.gasMasalah||'')+'"></div>'
-        +'</div><p class="hint">Kondisi line '+gasLine+' normal bila kolom bermasalah kosong. Paraf OP: '+esc((ME&&ME.name)||'')+'</p>'
-        +gasSimHtml();
+        +'</div>'+gasCondGridHtml('A')+gasCondGridHtml('B')
+        +'<p class="hint">Paraf OP: '+esc((ME&&ME.name)||'')+'</p>'
+        ;
     }else if(pt.key==='wbp'){
       var kx=pointExisting('kwh',date),kv=pointExisting('kvar',date);
       extra='<div class="gasgrid">'
@@ -8245,19 +8307,23 @@ function renderUFields(){
         +'<div class="field"><label for="kwhAkhir">KWH gardu akhir</label><input id="kwhAkhir" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.kwhAkhir||'')+'"></div>'
         +'<div class="field"><label for="kvarAwal">KVAR awal</label><input id="kvarAwal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.kvarAwal||'')+'"></div>'
         +'<div class="field"><label for="kvarAkhir">KVAR akhir</label><input id="kvarAkhir" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.kvarAkhir||'')+'"></div></div>'
-        +'<p class="hint">KWH/KVAR hanya monitoring. Biaya listrik tetap WBP + LWBP.'+(kx?' KWH tercatat '+num(kx.used||0)+'.':'')+(kv?' KVAR tercatat '+num(kv.used||0)+'.':'')+'</p>';
+        +'<p class="hint">'+(kx?' KWH tercatat '+num(kx.used||0)+'.':'')+(kv?' KVAR tercatat '+num(kv.used||0)+'.':'')+'</p>';
     }else if(mid===3){
-      prev=existing?('Sudah tercatat '+num(existing.value)+' Liter — koreksi lewat riwayat.')
-        :(last?('Terakhir '+tgl(last.date)+': '+num(last.value)+' Liter.'):'Isi hanya bila ada pemakaian.');
+      prev=existing?('Sudah tercatat meter '+(existing.meter_awal!=null?num(existing.meter_awal)+' → '+num(existing.meter_akhir):num(existing.value))+' Liter, pemakaian '+num(existing.usage)+' Liter.')
+        :'';
+      extra='<div class="gasgrid">'
+        +'<div class="field"><label for="solarAwal">Meteran awal</label><input id="solarAwal" data-udraft="1" type="text" inputmode="decimal" value="'+esc(dv.solarAwal||(last&&last.meter_akhir!=null?String(last.meter_akhir).replace('.',','):''))+'"></div>'
+        +'</div>';
     }else{
-      prev=existing?('Sudah tercatat '+num(existing.value)+' '+unitLabel(m.unit)+' — koreksi lewat riwayat.')
-        :(last?('Terakhir '+tgl(last.date)+': '+num(last.value)+' '+unitLabel(m.unit)+'.'):'Belum ada pembacaan sebelumnya.');
+      prev=existing?('Sudah tercatat '+num(existing.value)+' '+unitLabel(m.unit)+'')
+        :(last?('Terakhir '+tgl(last.date)+': '+num(last.value)+' '+unitLabel(m.unit)+'.'):'');
     }
     var unitLbl=pt.key==='gas'?'m³':unitLabel(m.unit);
-    var label=pt.key==='gas'?'Meter akhir':(mid===3?'Pemakaian Solar':'Angka meter');
+    var label=pt.key==='gas'?'Meter akhir':(mid===3?'Meteran akhir':'Angka meter');
     body='<section class="usec '+pt.cls+'"><div class="usec-head">'+chip(pt.icon,pt.cls,'lg')+'<h3>'+pt.title+'</h3></div>'
       +'<p class="hint">'+esc(prev)+'</p>'
-      +(existing?'':'<div class="field"><label for="u_'+mid+'">'+label+', '+unitLbl+(mid===3?'':' *')+'</label>'
+      +(existing?uLockHtml(date)+'<div class="rowact2">'+uEditBtnHtml(date,'data-correct-u',existing.id)+'</div>'
+        :'<div class="field"><label for="u_'+mid+'">'+label+', '+unitLbl+(mid===3?'':' *')+'</label>'
         +'<input id="u_'+mid+'" data-udraft="1" data-uinput="'+mid+'" type="text" inputmode="decimal" autocomplete="off" placeholder="Angka yang terbaca" value="'+esc(dv['u_'+mid]||'')+'">'
         +'<div class="calc" id="ucalc_'+mid+'"></div></div>'+extra
         +'<button class="btn savepoint" type="button" id="savePointBtn">Simpan '+pt.title+'</button>')
@@ -8269,6 +8335,10 @@ function renderUFields(){
       var inp=wrap.querySelector('.usec input');if(inp)inp.focus()})});
   Array.prototype.forEach.call(wrap.querySelectorAll('[data-gasline]'),function(b){
     b.addEventListener('click',function(){gasLine=b.getAttribute('data-gasline');uDraftSave();renderUFields()})});
+  Array.prototype.forEach.call(wrap.querySelectorAll('[data-gascond]'),function(b){
+    b.addEventListener('click',function(){var p=b.getAttribute('data-gascond').split(':'),i=+p[1];
+      gasCond[p[0]][i]=gasCond[p[0]][i]==='ok'?'x':(gasCond[p[0]][i]==='x'?'-':'ok');renderUFields()})});
+  bindCorrect(wrap);bindEditPoint(wrap);
   Array.prototype.forEach.call(wrap.querySelectorAll('[data-udraft]'),function(i){
     i.addEventListener('input',function(){uDraftSave();uCalc()})});
   var sb=$('savePointBtn');if(sb)sb.addEventListener('click',savePoint);
@@ -8312,7 +8382,10 @@ function uCalc(){
     return;
   }
   var m=DATA.meters.filter(function(x){return x.id===mid})[0];
-  if(mid===3){el.textContent='Pemakaian '+num(v)+' Liter, '+rp(v*m.tariff);return}
+  if(mid===3){var sa=parseID(($('solarAwal')||{}).value||'');
+    if(!isFinite(sa)){el.textContent='Isi meteran awal.';return}
+    if(v<sa){el.textContent='Meteran akhir lebih kecil dari awal.';return}
+    el.textContent='Terpakai '+num(v-sa)+' Liter, '+rp((v-sa)*m.tariff);return}
   var last=lastReading(mid,date);
   if(!last||last.usage_only){el.textContent='Angka awal.';return}
   var usage=(v-last.value)*multOf(m);
@@ -8344,6 +8417,9 @@ async function savePoint(){
       var mid=pt.mid,inp=$('u_'+mid),v=parseID(inp?inp.value:'');
       if(!isFinite(v)||v<0){showMsg('uMsg','Isi angka '+pt.title+' dulu.','warn');if(inp)inp.focus();return}
       var reading={meter_id:mid,value:v};
+      if(mid===3){var sa2=parseID(($('solarAwal')||{}).value||'');
+        if(!isFinite(sa2)||v<sa2){showMsg('uMsg','Meteran awal/akhir Solar tidak valid.','warn');return}
+        reading.meter_awal=sa2;}
       if(pt.key==='gas'){
         var awal=parseID(($('gasAwal')||{}).value||'');
         var gs=gasStartBefore(date);
@@ -8353,8 +8429,7 @@ async function savePoint(){
         reading.gas_line=gasLine;
         if(isFinite(tubes))reading.gas_tabung=tubes;
         if(isFinite(pressure))reading.gas_pressure_bar=pressure;
-        var cond=gasCondArray(($('gasMasalah')||{}).value||'');
-        if(gasLine==='A')reading.gas_kondisi_a=cond;else reading.gas_kondisi_b=cond;
+        reading.gas_kondisi_a=gasCond.A.slice();reading.gas_kondisi_b=gasCond.B.slice();
       }
       var saved=[];
       await busy('upoint',btn,'Menyimpan…',async function(){
@@ -8503,20 +8578,67 @@ function correctUtility(id){
   var gasMeter=r.meter_id===GAS_ID&&r.meter_akhir!=null;
   var unit=gasMeter?'m³':unitLabel(r.unit);
   var curVal=gasMeter?r.meter_akhir:r.value;
-  openDialog({title:(gasMeter?'Koreksi meter akhir gas':(r.meter_id===GAS_ID?'Koreksi pemakaian gas':'Koreksi angka meter')),okLabel:'Simpan koreksi',
+  var solarMeter=r.meter_id===3&&r.meter_akhir!=null;
+  if(solarMeter)curVal=r.meter_akhir;
+  openDialog({title:(uLocked(r.date)?'Edit data terkunci (Administrator)':'Edit utility'),okLabel:'Simpan edit',
     sub:meterLabel(r.meter_id,r.name)+', '+tgl(r.date)+', '+(gasMeter?'meter akhir sekarang ':(r.meter_id===GAS_ID?'pemakaian sekarang ':'angka sekarang '))+num(curVal)+' '+unit+'. '+(gasMeter?'kg hari ini dan hari berikutnya dihitung ulang dari selisih meter. ':'')+'Koreksi tercatat di catatan perubahan.',
-    fields:'<div class="field"><label for="dlgVal">'+(gasMeter?'Meter akhir yang benar':(r.meter_id===GAS_ID?'Pemakaian yang benar':'Angka meter yang benar'))+' ('+esc(unit)+')</label>'
+    fields:(solarMeter?'<div class="field"><label for="dlgAwal">Meteran awal</label><input id="dlgAwal" type="text" inputmode="decimal" value="'+esc(String(r.meter_awal||0).replace('.',','))+'"></div>':'')
+      +(gasMeter?'<div class="field"><label for="dlgAwal">Meter awal, m³</label><input id="dlgAwal" type="text" inputmode="decimal" value="'+esc(String(r.meter_awal||0).replace('.',','))+'"></div>'
+        +'<div class="grid2"><div class="field"><label for="dlgLine">Line</label><input id="dlgLine" type="text" maxlength="1" value="'+esc(r.gas_line||'A')+'"></div>'
+        +'<div class="field"><label for="dlgTabung">Tabung</label><input id="dlgTabung" type="text" inputmode="numeric" value="'+esc(r.gas_tabung||10)+'"></div>'
+        +'<div class="field"><label for="dlgPressure">Pressure, BAR</label><input id="dlgPressure" type="text" inputmode="decimal" value="'+esc(r.gas_pressure_bar==null?'':String(r.gas_pressure_bar).replace('.',','))+'"></div></div>':'')
+      +'<div class="field"><label for="dlgVal">'+(gasMeter?'Meter akhir yang benar':(solarMeter?'Meteran akhir':(r.meter_id===GAS_ID?'Pemakaian yang benar':'Angka meter End yang benar')))+' ('+esc(unit)+')</label>'
       +'<input id="dlgVal" type="text" inputmode="decimal" value="'+esc(String(curVal).replace('.',','))+'"></div>'
-      +'<div class="field"><label for="dlgReason">Alasan koreksi (wajib)</label>'
-      +'<textarea id="dlgReason" maxlength="300" placeholder="Alasan koreksi"></textarea></div>',
+      +'<div class="field"><label for="dlgReason">Alasan edit (wajib, tercatat audit)</label>'
+      +'<textarea id="dlgReason" maxlength="300" placeholder="Alasan edit"></textarea></div>',
     onSubmit:async function(){
       var v=parseID($('dlgVal').value),reason=$('dlgReason').value.trim();
       if(!isFinite(v)||v<0)throw new Error('Angka yang benar wajib diisi dengan angka yang wajar.');
       if(reason.length<5)throw new Error('Alasan koreksi wajib diisi, minimal 5 karakter.');
-      try{await api('/api/utility/'+id+'/correct','POST',{value:v,reason:reason})}
+      var payload={value:v,reason:reason};
+      var awalEl=$('dlgAwal');if(awalEl)payload.meter_awal=parseID(awalEl.value);
+      if(gasMeter){payload.gas_line=($('dlgLine').value||'A').toUpperCase();payload.gas_tabung=parseID($('dlgTabung').value,true);
+        var pr=parseID($('dlgPressure').value);if(isFinite(pr))payload.gas_pressure_bar=pr;
+        payload.gas_kondisi_a=r.gas_kondisi_a||gasCond.A;payload.gas_kondisi_b=r.gas_kondisi_b||gasCond.B;}
+      try{await api('/api/utility/'+id+'/correct','POST',payload)}
       catch(e){throw new Error(featureMissing(e,'Koreksi angka meter'))}
       closeDialog();await loadAll();
       showMsg('uMsg','Koreksi '+meterLabel(r.meter_id,r.name)+' tanggal '+tgl(r.date)+' tersimpan.','ok');
+    }});
+}
+function bindEditPoint(root){
+  if(!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll('[data-edit-point]'),function(b){
+    b.addEventListener('click',function(){editPoint(+b.getAttribute('data-edit-point'))})});
+}
+function editPoint(id){
+  var r=(DATA.points||[]).filter(function(x){return x.id===id})[0];if(!r)return;
+  var isW=r.point==='wwtp';
+  openDialog({title:(uLocked(r.date)?'Edit data terkunci (Administrator)':'Edit '+(isW?'WWTP':r.point)),okLabel:'Simpan edit',
+    sub:tgl(r.date)+', operator '+esc(r.operator||'')+'. Edit tercatat audit.',
+    fields:'<div class="grid2"><div class="field"><label for="dlgAwal">Meter awal, m³</label><input id="dlgAwal" type="text" inputmode="decimal" value="'+esc(String(r.meter_awal||0).replace('.',','))+'"></div>'
+      +'<div class="field"><label for="dlgAkhir">Meter akhir, m³</label><input id="dlgAkhir" type="text" inputmode="decimal" value="'+esc(String(r.meter_akhir||0).replace('.',','))+'"></div>'
+      +(isW?'<div class="field"><label for="dlgFlow">Flowrate A, m³/day</label><input id="dlgFlow" type="text" inputmode="decimal" value="'+esc(r.flowrate_m3_day==null?'':String(r.flowrate_m3_day).replace('.',','))+'"></div>'
+        +'<div class="field"><label for="dlgVisual">Visual (1–3)</label><input id="dlgVisual" type="text" inputmode="numeric" value="'+esc(r.visual||2)+'"></div>'
+        +'<div class="field"><label for="dlgPh">pH</label><input id="dlgPh" type="text" inputmode="decimal" value="'+esc(r.ph==null?'':String(r.ph).replace('.',','))+'"></div>'
+        +'<div class="field"><label for="dlgSkim">Skim, kantung</label><input id="dlgSkim" type="text" inputmode="decimal" value="'+esc(r.skim_kantung==null?'':String(r.skim_kantung).replace('.',','))+'"></div>'
+        +'<div class="field"><label for="dlgLumpur">Lumpur, kantung</label><input id="dlgLumpur" type="text" inputmode="decimal" value="'+esc(r.lumpur_kantung==null?'':String(r.lumpur_kantung).replace('.',','))+'"></div>'
+        +'<div class="field"><label for="dlgNote">Keterangan</label><input id="dlgNote" type="text" maxlength="300" value="'+esc(r.keterangan||'')+'"></div>':'')
+      +'</div><div class="field"><label for="dlgReason">Alasan edit (wajib, tercatat audit)</label><textarea id="dlgReason" maxlength="300"></textarea></div>',
+    onSubmit:async function(){
+      var a=parseID($('dlgAwal').value),b=parseID($('dlgAkhir').value),reason=$('dlgReason').value.trim();
+      if(!isFinite(a)||!isFinite(b)||b<a)throw new Error('Meter awal/akhir tidak valid.');
+      if(reason.length<5)throw new Error('Alasan edit wajib diisi, minimal 5 karakter.');
+      var body={id:r.id,date:r.date,point:r.point,meter_awal:a,meter_akhir:b,reason:reason};
+      if(isW){var f=parseID($('dlgFlow').value);if(isFinite(f))body.flowrate_m3_day=f;
+        body.visual=parseInt($('dlgVisual').value||'2',10);
+        var ph=parseID($('dlgPh').value);if(isFinite(ph))body.ph=ph;
+        var sk=parseID($('dlgSkim').value);if(isFinite(sk))body.skim_kantung=sk;
+        var lu=parseID($('dlgLumpur').value);if(isFinite(lu))body.lumpur_kantung=lu;
+        body.keterangan=$('dlgNote').value.trim();}
+      await api('/api/utility/point','POST',body);
+      closeDialog();await loadAll();renderUFields();
+      showMsg('uMsg','Edit tersimpan dan tercatat audit.','ok');
     }});
 }
 function correctPoc(id){
@@ -13618,7 +13740,7 @@ func registerBackend(mux *http.ServeMux) {
 			return
 		}
 		u, ok := auth(w, r)
-		if !ok || !requireRole(w, u, "admin", "operator", "spv", "shiftleader") {
+		if !ok || !requireRole(w, u, "admin", "administrator", "operator", "spv", "shiftleader") {
 			return
 		}
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
@@ -13632,8 +13754,14 @@ func registerBackend(mux *http.ServeMux) {
 			return
 		}
 		var in struct {
-			Value  *float64 `json:"value"`
-			Reason string   `json:"reason"`
+			Value       *float64 `json:"value"`
+			Reason      string   `json:"reason"`
+			MeterAwal   *float64 `json:"meter_awal"`
+			GasLine     string   `json:"gas_line"`
+			GasTubes    *int     `json:"gas_tabung"`
+			GasPressure *float64 `json:"gas_pressure_bar"`
+			GasCondA    []string `json:"gas_kondisi_a"`
+			GasCondB    []string `json:"gas_kondisi_b"`
 		}
 		if !decode(w, r, &in) {
 			return
@@ -13649,6 +13777,10 @@ func registerBackend(mux *http.ServeMux) {
 				continue
 			}
 			rd := store.Readings[i]
+			if msg := utilityEditDenied(u, rd.Date); msg != "" {
+				errJSON(w, 403, msg)
+				return
+			}
 			gasMeter := rd.MeterID == 2 && rd.MeterEnd != nil
 			for _, o := range store.Readings {
 				if gasMeter {
@@ -13700,6 +13832,30 @@ func registerBackend(mux *http.ServeMux) {
 						o.GasKgLocked = false
 					}
 				}
+			}
+			if rd.MeterID == 2 {
+				if in.GasLine == "A" || in.GasLine == "B" { store.Readings[i].GasLine = in.GasLine }
+				if in.GasTubes != nil { store.Readings[i].GasTubes = in.GasTubes }
+				if in.GasPressure != nil { store.Readings[i].GasPressure = in.GasPressure }
+				if len(in.GasCondA) > 0 { if c, ce := normGasCond(in.GasCondA); ce == "" { store.Readings[i].GasCondA = c } }
+				if len(in.GasCondB) > 0 { if c, ce := normGasCond(in.GasCondB); ce == "" { store.Readings[i].GasCondB = c } }
+				if in.MeterAwal != nil && gasMeter {
+					st := round(*in.MeterAwal)
+					store.Readings[i].MeterStart = &st
+					store.Readings[i].GasStartManual = true
+					store.Readings[i].GasKgLocked = false
+				}
+			}
+			if rd.MeterID == 3 && in.MeterAwal != nil {
+				st, en := round(*in.MeterAwal), round(*in.Value)
+				if en < st {
+					store = snap
+					errJSON(w, 400, "meter akhir Solar tidak boleh lebih kecil dari meter awal")
+					return
+				}
+				store.Readings[i].MeterStart = &st
+				store.Readings[i].MeterEnd = &en
+				store.Readings[i].Value = round(en - st)
 			}
 			store.Readings[i].CorrectedBy = u.Email
 			store.Readings[i].CorrectedAt = nowWITA()
@@ -14247,7 +14403,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.24.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.26.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15449,7 +15605,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.24.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.26.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -15790,7 +15946,7 @@ func main() {
 			return
 		}
 		u, ok := auth(w, r)
-		if !ok || !requireRole(w, u, "admin", "operator", "spv", "shiftleader") {
+		if !ok || !requireRole(w, u, "admin", "administrator", "operator", "spv", "shiftleader") {
 			return
 		}
 		var in struct {
@@ -15815,6 +15971,10 @@ func main() {
 		}
 		if e := checkDate(in.Date); e != "" {
 			errJSON(w, 400, e)
+			return
+		}
+		if msg := utilityEditDenied(u, in.Date); msg != "" {
+			errJSON(w, 403, msg)
 			return
 		}
 		if len(in.Readings) == 0 || len(in.Readings) > 5 {
@@ -15850,6 +16010,9 @@ func main() {
 			var gasIn *gasInput
 			if it.MeterID == 2 {
 				gasIn = &gasInput{Line: it.GasLine, Tubes: it.GasTubes, Pressure: it.GasPressure, CondA: it.GasCondA, CondB: it.GasCondB, OpName: u.Name, Start: it.MeterAwal}
+			}
+			if it.MeterID == 3 && it.MeterAwal != nil {
+				gasIn = &gasInput{Start: it.MeterAwal, OpName: u.Name}
 			}
 			x, e := calcExGas(it.MeterID, in.Date, it.Value, reset, gasIn)
 			if e != "" {
@@ -16621,7 +16784,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.24.0 listening on", port)
+	fmt.Println("ESS Go v1.26.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 

@@ -1,3 +1,16 @@
+v1.26.0 (16 Des 2026) — Utility form kertas + lock edit 2 hari (owner 04:35-04:36 WITA)
+- Form per titik persis kertas: Gas line/tabung/meter awal-akhir/pressure/centang tabung Line A+B 1-10 (✓ ok/isi, ✕ bocor/rusak, – kosong), Listrik LWBP/WBP Start-End + kWh/kVar, Air PDAM/Cuci Krat Start-End, Solar meteran awal/akhir (pemakaian selisih), WWTP flowrate/visual/pH/skim/lumpur/keterangan.
+- Kartu simulasi gas dihapus dari UI (owner 04:36 WITA).
+- Edit utility: umur <=2 hari bisa diedit role berwenang; lebih dari 2 hari terkunci server+UI (pill Terkunci), hanya Administrator (Alif) bisa edit data terkunci dengan alasan wajib + audit. Berlaku reading, titik Cuci Krat/kWh/kVar/WWTP, dan input tanggal lama.
+- Role administrator kini diterima endpoint utility batch/koreksi (sebelumnya hanya admin).
+- Teks penjelasan slop dihapus (owner 04:46 WITA): sorotan biaya, otomatis dari akun, dll. Label pendek saja.
+- Data form kertas Des 1-14 diinput (Gas/Air/Listrik/WWTP/Cuci Krat/kWh/kVar 1-12); angka ambigu dan End 15 Des kosong tidak diinput. Kompresor EG-030 skip (owner 04:48).
+
+v1.25.0 (16 Des 2026) — Layout mobile satu layar HP + screenshot viewport
+- Navbar bawah fixed menempel dasar viewport, label Input utuh, konten terakhir berhenti di atas navbar dengan jarak aman.
+- Ruang kosong berlebih di bawah form Input Utility dibuang (padding form 150px -> 8px, ruang aman navbar di main).
+- Screenshot bukti/dokumentasi wajib viewport HP nyata 390x844 satu layar, bukan full-page panjang (full-page membuat navbar fixed tampak di tengah gambar dan konten terlihat lanjut di bawahnya).
+
 v1.24.0 (16 Des 2026) — Air & Listrik satu titik + foto/share Ganti Line
 - Titik utility: Gas, Air (meteran PDAM + Cuci Krat satu form, simpan sekali; biaya PDAM global, biaya Cuci Krat terpisah tidak dobel), Listrik (LWBP + WBP + kWh + kVar satu form, simpan sekali; sorotan biaya LWBP+WBP, kWh/kVar monitoring), Solar, WWTP.
 - Ganti Line Gas bisa upload foto (kompres client, tersimpan + hash audit). Sesudah input ada tombol Share ke grup: Web Share API foto + caption (arah, waktu, meter, pressure, pengecek, kondisi tabung); fallback salin caption + unduh foto.
