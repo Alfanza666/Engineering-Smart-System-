@@ -1,3 +1,7 @@
+v1.26.1 (16 Des 2026) — Pembanding utility vs tanggal tercatat terakhir
+- Segmen Hari: bila kemarin kosong (15 Des End form kertas kosong), pembanding fallback ke tanggal tercatat terakhir dengan label jujur (vs 14 Des, Solar vs 4 Des), panah merah naik/turun + %.
+- Guard satuan Listrik: usage impor yang sudah kWh tidak dikali multiply 1000 lagi (JS+Go).
+
 v1.26.0 (16 Des 2026) — Utility form kertas + lock edit 2 hari (owner 04:35-04:36 WITA)
 - Form per titik persis kertas: Gas line/tabung/meter awal-akhir/pressure/centang tabung Line A+B 1-10 (✓ ok/isi, ✕ bocor/rusak, – kosong), Listrik LWBP/WBP Start-End + kWh/kVar, Air PDAM/Cuci Krat Start-End, Solar meteran awal/akhir (pemakaian selisih), WWTP flowrate/visual/pH/skim/lumpur/keterangan.
 - Kartu simulasi gas dihapus dari UI (owner 04:36 WITA).

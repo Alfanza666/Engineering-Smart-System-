@@ -546,7 +546,7 @@ func validDate(s string) bool {
 	t, err := time.Parse("2006-01-02", s)
 	return err == nil && t.Format("2006-01-02") == s
 }
-// v1.26.0 lock edit utility (owner 16 Des 04:35 WITA): data utility
+// v1.26.1 lock edit utility (owner 16 Des 04:35 WITA): data utility
 // berumur <=2 hari masih bisa diedit role berwenang; lebih dari 2 hari
 // terkunci, hanya Administrator (Alif) yang bisa edit, dengan alasan+audit.
 func isAdministratorRole(role string) bool { return role == "admin" || role == "administrator" }
@@ -3168,6 +3168,11 @@ func multOf(m Meter, r *Reading) float64 {
 	if r != nil && (r.LegacyKg || r.UsageOnly) {
 		return 1
 	}
+	// Impor form kertas/ORS Des: usage Listrik sudah kWh (490), bukan
+	// delta meter (0,49). Jangan kali multiply 1000 lagi.
+	if r != nil && m.Multiply >= 1000 && r.Usage > 10 {
+		return 1
+	}
 	if m.Multiply > 0 {
 		return m.Multiply
 	}
@@ -3362,7 +3367,7 @@ func calcExGas(meterID int, date string, value float64, reset *meterResetInput, 
 		if reset != nil {
 			return Reading{}, "meter tipe pemakaian langsung tidak memakai reset meter"
 		}
-		// v1.26.0 form kertas Solar: meter awal/akhir, pemakaian =
+		// v1.26.1 form kertas Solar: meter awal/akhir, pemakaian =
 		// selisih. Tanpa meter_awal, value = pemakaian Liter langsung
 		// (kompatibel data/import lama).
 		var solarStart, solarEnd *float64
@@ -3953,7 +3958,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.26.0">
+<meta name="ess-version" content="1.26.1">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5781,7 +5786,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.26.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.26.1 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -6500,7 +6505,7 @@ function matInfo(){
 function sortedDesc(a,key){return a.slice().sort(function(x,y){return y[key]<x[key]?-1:(y[key]>x[key]?1:0)})}
 var LIMITS={1:{v:0,u:'m³'},2:{v:0,u:'kg'},3:{v:0,u:'Liter'},4:{v:0,u:'kWh'},5:{v:0,u:'kWh'}};/* batas harian belum ditetapkan owner; anomali ditandai SUSPECT backend */
 function multOf(m){return m&&m.multiply>0?m.multiply:1}
-function usageDisp(m,r){return r&&(r.legacy_kg||r.usage_only)?r.usage:r.usage*multOf(m)}
+function usageDisp(m,r){if(r&&(r.legacy_kg||r.usage_only))return r.usage;if(r&&m&&m.multiply>=1000&&r.usage>10)return r.usage;return r.usage*multOf(m)}
 function applySettings(){var m=DATA.meters.filter(function(x){return x.id===GAS_ID})[0];
   if(m&&isFinite(m.tariff)&&m.tariff>0)GAS_PRICE=m.tariff;
   if(DATA.settings&&isFinite(DATA.settings.gas_factor2)&&DATA.settings.gas_factor2>0)GAS_F2=Number(DATA.settings.gas_factor2);
@@ -7018,7 +7023,12 @@ function renderUtilBoxes(){
      detail:function(cur){if(cur==null)return{text:'',aria:''};var mm=(cur*GAS_MMBTU).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});return{text:mm+' MMBtu',aria:mm+' MMBtu'}}},
     {ids:[3],name:'Solar',icon:'fuel',cls:'cat-solar',unit:'Liter'}];
   $('uboxList').innerHTML=groups.map(function(g){
-    var cur=usageInRange(g.ids,pd.from,pd.toFull||pd.to),prev=usageInRange(g.ids,pd.prevFrom,pd.prevTo);var curRange=usageInRange(g.ids,pd.from,pd.to);
+    var cur=usageInRange(g.ids,pd.from,pd.toFull||pd.to),prev=usageInRange(g.ids,pd.prevFrom,pd.prevTo),prevLabel=pd.label;var curRange=usageInRange(g.ids,pd.from,pd.to);
+    if(utilPeriod==='today'&&(prev==null||!prev)){
+      var prevDates=DATA.utility.filter(function(r){return g.ids.indexOf(r.meter_id)>-1&&r.date<td}).map(function(r){return r.date}).sort();
+      var prevDate=prevDates[prevDates.length-1];
+      if(prevDate){prev=usageInRange(g.ids,prevDate,prevDate);prevLabel='vs '+tglShort(prevDate)}
+    }
     var det=g.detail?g.detail(cur):{text:'',aria:''};
     var over=utilPeriod==='today'&&g.ids.some(function(id){
       var m=DATA.meters.filter(function(x){return x.id===id})[0];return m&&meterStatus(m,td).over});
@@ -7045,10 +7055,10 @@ function renderUtilBoxes(){
     var big='<span class="ubox-big num'+(adaAngka?'':' miss')+(bigNum.length>=6?' padat':'')+'">'
       +bigNum+(adaAngka?'<small> '+g.unit+'</small>':'')+'</span>';
     var aria=g.name+', '+(cur==null?'tidak ada data periode ini':bigNum+' '+g.unit)
-      +(detailAria?', '+detailAria:'')+', '+trendAria(curRange,prev,pd.label);
+      +(detailAria?', '+detailAria:'')+', '+trendAria(curRange,prev,prevLabel);
     return '<button type="button" class="ubox" data-go="monitoring" aria-label="'+esc(aria)+'">'
       +chip(g.icon,g.cls)+'<span class="ubox-name">'+g.name+'</span>'+big+detailHtml
-      +trendHtml(curRange,prev,pd.label,true)+'</button>'}).join('');
+      +trendHtml(curRange,prev,prevLabel,true)+'</button>'}).join('');
   Array.prototype.forEach.call($('uboxList').querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){go('monitoring')})});
 }
 
@@ -8024,7 +8034,7 @@ var UPOINTS=[
 var uOpen='gas',gasLine='A';
 function uDate(){return ($('udate')&&$('udate').value)||shiftDay(today(),-1)}
 function uExisting(mid,date){return DATA.utility.filter(function(r){return r.meter_id===mid&&r.date===date})[0]||null}
-/* v1.26.0 lock edit utility: <=2 hari bisa diedit, >2 hari terkunci,
+/* v1.26.1 lock edit utility: <=2 hari bisa diedit, >2 hari terkunci,
    hanya Administrator yang bisa edit data terkunci (server menegakkan). */
 function uAgeDays(date){var a=new Date(today()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((a-b)/86400000)}
 function uLocked(date){return uAgeDays(date)>2}
@@ -14403,7 +14413,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.26.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.26.1", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15605,7 +15615,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.26.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.26.1"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -16784,7 +16794,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.26.0 listening on", port)
+	fmt.Println("ESS Go v1.26.1 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
