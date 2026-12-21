@@ -3972,7 +3972,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.27.0">
+<meta name="ess-version" content="1.28.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5439,11 +5439,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           <details class="inactivebox" id="inactiveBox" hidden><summary id="inactiveSummary">Material nonaktif</summary>
           <div class="hist" id="inactiveList"></div></details></div>
         <div class="card" id="stockImportCard" hidden>
-          <div class="cardhead"><div><h2>Impor stok tim sparepart</h2><div class="sub">CSV: kode, stok, buffer, harga. Stok = stok akhir hasil opname (bukan tambah). Pratinjau dulu, baru kirim.</div></div></div>
+          <div class="cardhead"><div><h2>Impor stok tim sparepart</h2><div class="sub">Excel: Kode Material, Nama, Stok, Buffer, Harga. Stok = stok akhir hasil opname (bukan tambah).</div></div></div>
           <div class="btnrow">
-            <button class="btn secondary small" type="button" id="stockTplBtn">Unduh template CSV</button>
-            <label class="btn secondary small filebtn" for="stockCsvFile">Pilih berkas CSV</label>
-            <input id="stockCsvFile" type="file" accept=".csv,text/csv" hidden>
+            <button class="btn secondary small" type="button" id="stockTplBtn">Unduh template Excel</button>
+            <label class="btn secondary small filebtn" for="stockCsvFile">Pilih berkas Excel</label>
+            <input id="stockCsvFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           </div>
           <div class="field mt12"><label for="stockImportReason">Alasan impor <span class="req">*</span></label><input id="stockImportReason" type="text" maxlength="300" placeholder="Contoh: hasil opname gudang 13 Des"></div><div id="stockImportPreview"></div>
           <div class="btnrow mt12"><button class="btn small" type="button" id="stockImportBtn" disabled>Kirim impor stok</button></div>
@@ -5800,7 +5800,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.27.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.28.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -9966,7 +9966,7 @@ function renderAlertPage(){
 function renderRepSections(){ renderRoleHome(); }
 
 /* Impor stok tim sparepart: pratinjau server -> Siap/Duplikat/Ditolak -> konfirmasi token */
-var stockCsvText='',stockPreviewToken='';
+var stockFileBytes=null,stockPreviewToken='';
 function stockImportRowsHtml(j){
   var rows=(j&&j.results)||[];
   var siap=j.diterima!=null?j.diterima:rows.filter(function(r){return r.status==='sukses'}).length;
@@ -9980,30 +9980,30 @@ function stockImportRowsHtml(j){
 }
 async function stockImportPost(path,token){
   var reason=($('stockImportReason').value||'').trim();
-  var headers={'Content-Type':'text/csv','Authorization':'Bearer '+T,'X-Import-Reason':reason};
+  var headers={'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Authorization':'Bearer '+T,'X-Import-Reason':reason};
   if(token)headers['X-Preview-Token']=token;
-  var r=await fetch(path,{method:'POST',headers:headers,body:stockCsvText});
+  var r=await fetch(path,{method:'POST',headers:headers,body:stockFileBytes});
   var j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error((j&&j.error)||('Permintaan gagal ('+r.status+')'));
   return j;
 }
-if($('stockTplBtn'))$('stockTplBtn').addEventListener('click',function(){
-  var blob=new Blob(['kode,stok,buffer,harga,alasan\nG5102326,10,2,75000,hasil opname gudang\n'],{type:'text/csv'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='template-impor-stok.csv';a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000)});
+if($('stockTplBtn'))$('stockTplBtn').addEventListener('click',async function(){
+  try{var r=await fetch('/api/stock/import/template.xlsx',{headers:{'Authorization':'Bearer '+T}});
+  if(!r.ok)throw new Error('Template gagal diunduh ('+r.status+')');
+  var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='template-impor-stok.xlsx';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  }catch(e){showMsg('stockImportMsg',humanErr(e),'err')}});
 if($('stockCsvFile'))$('stockCsvFile').addEventListener('change',async function(ev){
   var f=ev.target.files[0];if(!f)return;
-  stockCsvText=await f.text();stockPreviewToken='';
-  var lines=stockCsvText.trim().split(/\r?\n/);
-  $('stockImportPreview').innerHTML='<p class="hint">Berkas '+esc(f.name)+': '+Math.max(0,lines.length-1)+' baris data. Kepala: '+esc(lines[0]||'')+'</p>'
-    +'<div class="repwrap"><table class="rep"><tbody>'+lines.slice(0,6).map(function(l){
-      return '<tr>'+l.split(',').map(function(c){return '<td>'+esc(c.trim())+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  stockFileBytes=await f.arrayBuffer();stockPreviewToken='';
+  $('stockImportPreview').innerHTML='<p class="hint">Berkas '+esc(f.name)+' siap. Isi alasan, lalu Pratinjau impor.</p>';
   $('stockImportBtn').disabled=false;$('stockImportBtn').textContent='Pratinjau impor';
   hideMsg('stockImportMsg');$('stockImportResult').innerHTML='';
 });
 if($('stockImportBtn'))$('stockImportBtn').addEventListener('click',async function(){
   var btn=$('stockImportBtn');
-  if(!stockCsvText){showMsg('stockImportMsg','Pilih berkas CSV dulu.','warn');return}
+  if(!stockFileBytes){showMsg('stockImportMsg','Pilih berkas Excel dulu.','warn');return}
   if(($('stockImportReason').value||'').trim().length<5){showMsg('stockImportMsg','Alasan impor wajib diisi, minimal 5 karakter.','warn');return}
   try{
     if(!stockPreviewToken){
@@ -14490,7 +14490,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.27.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.28.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15692,7 +15692,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.27.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.28.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -17123,6 +17123,7 @@ func registerLangkah2(mux *http.ServeMux) {
 	// XLSX juga diterima lewat parser existing). Lihat stockImportHandler.
 	mux.HandleFunc("/api/stock/import", stockImportHandler)
 	mux.HandleFunc("/api/stock/import/preview", stockImportHandler)
+	mux.HandleFunc("/api/stock/import/template.xlsx", stockTemplateHandler)
 
 	// Permintaan sparepart baru tanpa kode material (v1.13.0).
 	mux.HandleFunc("/api/sparepart/requests", sparepartRequestsHandler)
@@ -18099,6 +18100,82 @@ func stockState(m Material) map[string]any {
 		"price_set": m.PriceSet, "active": !m.Inactive}
 }
 
+// v1.28.0 template impor stok Excel (owner 21 Des: jangan CSV, bingung).
+// Sheet "Impor Stok": baris 1 petunjuk, baris 2 judul kolom, baris 3 contoh
+// (hapus sebelum kirim). Sheet "Petunjuk": cara isi singkat.
+func stockTemplateHandler(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, "GET") {
+		return
+	}
+	u, ok := auth(w, r)
+	if !ok || !requireRole(w, u, "sparepart", "admin") {
+		return
+	}
+	sheets := []struct {
+		Name   string
+		Widths []int
+		Rows   [][]string
+	}{
+		{"Impor Stok", []int{18, 42, 12, 12, 16}, [][]string{
+			{"Isi stok akhir hasil opname. Hapus baris contoh sebelum kirim. Kosong = tidak diubah."},
+			{"Kode Material", "Nama", "Stok", "Buffer", "Harga"},
+			{"G1D20026", "SPRAY GUN MEIJI F110 (contoh, hapus baris ini)", "2", "1", "75000"},
+		}},
+		{"Petunjuk", []int{28, 80}, [][]string{
+			{"Cara isi template impor stok"},
+			{"Kode Material", "Wajib. Kode yang sudah terdaftar di ESS."},
+			{"Nama", "Boleh dikosongkan, hanya untuk membantu membaca."},
+			{"Stok", "Stok akhir hasil opname (bukan tambahan). Kosong = tidak diubah."},
+			{"Buffer", "Stok minimum. Kosong = tidak diubah. Isi - untuk menghapus buffer."},
+			{"Harga", "Harga satuan rupiah, tanpa titik/koma. Kosong = tidak diubah."},
+			{"Kirim", "Di ESS: Pilih berkas Excel, isi alasan, Pratinjau impor, periksa baris Ditolak, lalu Konfirmasi."},
+		}},
+	}
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	write := func(name, content string) { fw, _ := zw.Create(name); fw.Write([]byte(content)) }
+	ct := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+	for i := range sheets {
+		ct += fmt.Sprintf(`<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`, i+1)
+	}
+	write("[Content_Types].xml", ct+"</Types>")
+	write("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)
+	wb := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`
+	rels := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+	for i, sh := range sheets {
+		wb += fmt.Sprintf(`<sheet name="%s" sheetId="%d" r:id="rId%d"/>`, xmlEsc(sh.Name), i+1, i+1)
+		rels += fmt.Sprintf(`<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet%d.xml"/>`, i+1, i+1)
+	}
+	write("xl/workbook.xml", wb+"</sheets></workbook>")
+	write("xl/_rels/workbook.xml.rels", rels+"</Relationships>")
+	write("xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF00268C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`)
+	for i, sh := range sheets {
+		var b strings.Builder
+		b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>`)
+		for j, wd := range sh.Widths {
+			fmt.Fprintf(&b, `<col min="%d" max="%d" width="%d" customWidth="1"/>`, j+1, j+1, wd)
+		}
+		b.WriteString(`</cols><sheetData>`)
+		for ri, row := range sh.Rows {
+			fmt.Fprintf(&b, `<row r="%d">`, ri+1)
+			for j, v := range row {
+				style := ""
+				if (i == 0 && ri == 1) || (i == 1 && ri == 0) {
+					style = ` s="1"`
+				}
+				fmt.Fprintf(&b, `<c r="%c%d" t="inlineStr"%s><is><t>%s</t></is></c>`, 'A'+j, ri+1, style, xmlEsc(v))
+			}
+			b.WriteString(`</row>`)
+		}
+		b.WriteString(`</sheetData></worksheet>`)
+		write(fmt.Sprintf("xl/worksheets/sheet%d.xml", i+1), b.String())
+	}
+	zw.Close()
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", "attachment; filename=template-impor-stok.xlsx")
+	w.Write(buf.Bytes())
+}
+
 // stockImportHandler: impor stok akhir (opname) + buffer + harga opsional.
 // Kolom: kode,stok,buffer,harga[,alasan]. Alias Inggris diterima.
 // Semantik per sel:
@@ -18163,9 +18240,13 @@ func stockImportHandler(w http.ResponseWriter, r *http.Request) {
 			headRow = i
 			break
 		}
+		if _, ok := hm["kode material"]; ok {
+			headRow = i
+			break
+		}
 	}
 	if headRow < 0 {
-		errJSON(w, 400, "judul kolom tidak ditemukan; gunakan kode,stok,buffer,harga")
+		errJSON(w, 400, "judul kolom tidak ditemukan; gunakan template Excel: Kode Material, Nama, Stok, Buffer, Harga")
 		return
 	}
 	h := headerMap(rows[headRow])
@@ -18201,7 +18282,7 @@ func stockImportHandler(w http.ResponseWriter, r *http.Request) {
 		if strings.Join(row, "") == "" {
 			continue
 		}
-		code := cell(row, h, "kode", "code", "material no", "material_no")
+		code := cell(row, h, "kode material", "kode", "code", "material no", "material_no")
 		if code == "" || len(code) > 64 {
 			add(rn, "gagal", "DITOLAK", "kode material kosong atau terlalu panjang", nil, nil)
 			continue
