@@ -3972,7 +3972,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.28.0">
+<meta name="ess-version" content="1.28.1">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5800,7 +5800,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.28.0 · Plant Banjarmasin</footer>
+      <footer>ESS v1.28.1 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -10591,6 +10591,128 @@ func colIndex(ref string) int {
 	}
 	return n - 1
 }
+
+// xlsxSheetFile memilih sheet dari xl/workbook.xml + rels, bukan urutan
+// entri zip: Excel yang menyimpan ulang template bisa mengurutkan
+// xl/worksheets/sheet2.xml (Petunjuk) sebelum sheet1.xml (Impor Stok).
+// Utamakan "Impor Stok" (case-insensitive), selain itu sheet pertama urutan
+// workbook, abaikan "Petunjuk" bila ada sheet lain. Bila workbook.xml/rels
+// tidak ada atau tidak terbaca, fallback sheet worksheet pertama di zip.
+func xlsxSheetFile(files map[string]*zip.File, fallback *zip.File) *zip.File {
+	readXML := func(name string) []byte {
+		f, ok := files[name]
+		if !ok {
+			return nil
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return nil
+		}
+		defer rc.Close()
+		data, _ := io.ReadAll(rc)
+		return data
+	}
+	wbData := readXML("xl/workbook.xml")
+	relsData := readXML("xl/_rels/workbook.xml.rels")
+	if wbData == nil || relsData == nil {
+		return fallback
+	}
+	type wbSheet struct{ name, rid string }
+	var sheets []wbSheet
+	dec := xml.NewDecoder(bytes.NewReader(wbData))
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			break
+		}
+		se, ok := tok.(xml.StartElement)
+		if !ok || se.Name.Local != "sheet" {
+			continue
+		}
+		var sh wbSheet
+		for _, a := range se.Attr {
+			switch a.Name.Local {
+			case "name":
+				sh.name = a.Value
+			case "id":
+				sh.rid = a.Value
+			}
+		}
+		if sh.rid != "" {
+			sheets = append(sheets, sh)
+		}
+	}
+	rels := map[string]string{}
+	dec = xml.NewDecoder(bytes.NewReader(relsData))
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			break
+		}
+		se, ok := tok.(xml.StartElement)
+		if !ok || se.Name.Local != "Relationship" {
+			continue
+		}
+		var id, target string
+		for _, a := range se.Attr {
+			switch a.Name.Local {
+			case "Id":
+				id = a.Value
+			case "Target":
+				target = a.Value
+			}
+		}
+		if id != "" && target != "" {
+			rels[id] = target
+		}
+	}
+	type cand struct {
+		name string
+		file *zip.File
+	}
+	var cands []cand
+	for _, sh := range sheets {
+		target, ok := rels[sh.rid]
+		if !ok {
+			continue
+		}
+		target = strings.TrimPrefix(strings.ReplaceAll(target, "\\", "/"), "/")
+		if !strings.HasPrefix(target, "xl/") {
+			target = "xl/" + target
+		}
+		// Normalisasi ../ dan ./ tanpa keluar dari paket.
+		parts := []string{}
+		for _, seg := range strings.Split(target, "/") {
+			switch seg {
+			case "", ".":
+			case "..":
+				if len(parts) > 0 {
+					parts = parts[:len(parts)-1]
+				}
+			default:
+				parts = append(parts, seg)
+			}
+		}
+		if f, ok := files[strings.Join(parts, "/")]; ok {
+			cands = append(cands, cand{strings.TrimSpace(sh.name), f})
+		}
+	}
+	if len(cands) == 0 {
+		return fallback
+	}
+	for _, c := range cands {
+		if strings.EqualFold(c.name, "Impor Stok") {
+			return c.file
+		}
+	}
+	for _, c := range cands {
+		if !strings.EqualFold(c.name, "Petunjuk") {
+			return c.file
+		}
+	}
+	return cands[0].file
+}
+
 func xlsxRows(body []byte) ([][]string, error) {
 	zr, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
 	if err != nil {
@@ -10604,6 +10726,7 @@ func xlsxRows(body []byte) ([][]string, error) {
 			sheet = f
 		}
 	}
+	sheet = xlsxSheetFile(files, sheet)
 	if sheet == nil {
 		return nil, fmt.Errorf("XLSX tidak punya sheet")
 	}
@@ -14490,7 +14613,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.28.0", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.28.1", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15692,7 +15815,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.28.0"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.28.1"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -16871,7 +16994,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.27.0 listening on", port)
+	fmt.Println("ESS Go v1.28.1 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 

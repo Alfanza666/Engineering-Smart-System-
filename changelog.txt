@@ -1,3 +1,7 @@
+v1.28.1 (21 Des 2026) — Perbaikan pilihan sheet impor stok Excel
+- xlsxRows memilih sheet dari xl/workbook.xml + xl/_rels/workbook.xml.rels, bukan urutan entri zip: utamakan sheet "Impor Stok" (case-insensitive), selain itu sheet pertama urutan workbook, sheet "Petunjuk" diabaikan bila ada sheet lain.
+- Akar bug: template yang disimpan ulang Excel bisa menaruh xl/worksheets/sheet2.xml (Petunjuk) sebelum sheet1.xml sehingga baris Nama/Stok/Buffer/Harga/Kirim terbaca sebagai data dan ditolak.
+- Fallback perilaku lama (worksheet pertama di zip) bila workbook.xml/rels tidak ada.
 v1.28.0 (21 Des 2026) — Impor stok Excel, bukan CSV
 - Kartu Impor stok tim sparepart: tombol Unduh template Excel + Pilih berkas Excel, tidak ada tulisan CSV di UI impor stok.
 - Template .xlsx dari server: sheet Impor Stok (petunjuk baris 1, judul Kode Material/Nama/Stok/Buffer/Harga, baris contoh) + sheet Petunjuk cara isi.
