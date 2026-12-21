@@ -382,6 +382,18 @@ type StockIn struct {
 	CreatedBy   string  `json:"created_by"`
 	AmountKnown bool    `json:"amount_known,omitempty"`
 }
+// StockCancel: pembatalan satu transaksi penambahan stok. Record asal
+// tidak dihapus; stok dikembalikan sebesar delta transaksi itu.
+type StockCancel struct {
+	ID         int     `json:"id"`
+	MaterialID int     `json:"material_id"`
+	RefKey     string  `json:"ref_key"`
+	Qty        float64 `json:"qty"`
+	StockAfter float64 `json:"stock_after"`
+	Reason     string  `json:"reason"`
+	By         string  `json:"by"`
+	At         string  `json:"at"`
+}
 type Tool struct {
 	ID         int    `json:"id"`
 	Code       string `json:"code"`
@@ -471,6 +483,8 @@ type Store struct {
 	PushSubs []PushSub  `json:"push_subs,omitempty"`
 	PushSent []PushSent `json:"push_sent,omitempty"`
 	GasLineChanges []GasLineChange `json:"gas_line_changes,omitempty"`
+	// v1.27.0 pembatalan transaksi penambahan stok (double input).
+	StockCancels []StockCancel `json:"stock_cancels,omitempty"`
 	UtilityPoints []UtilityPointRecord `json:"utility_points,omitempty"`
 	NextID   int        `json:"next_id"`
 }
@@ -546,7 +560,7 @@ func validDate(s string) bool {
 	t, err := time.Parse("2006-01-02", s)
 	return err == nil && t.Format("2006-01-02") == s
 }
-// v1.26.1 lock edit utility (owner 16 Des 04:35 WITA): data utility
+// v1.27.0 lock edit utility (owner 16 Des 04:35 WITA): data utility
 // berumur <=2 hari masih bisa diedit role berwenang; lebih dari 2 hari
 // terkunci, hanya Administrator (Alif) yang bisa edit, dengan alasan+audit.
 func isAdministratorRole(role string) bool { return role == "admin" || role == "administrator" }
@@ -3367,7 +3381,7 @@ func calcExGas(meterID int, date string, value float64, reset *meterResetInput, 
 		if reset != nil {
 			return Reading{}, "meter tipe pemakaian langsung tidak memakai reset meter"
 		}
-		// v1.26.1 form kertas Solar: meter awal/akhir, pemakaian =
+		// v1.27.0 form kertas Solar: meter awal/akhir, pemakaian =
 		// selisih. Tanpa meter_awal, value = pemakaian Liter langsung
 		// (kompatibel data/import lama).
 		var solarStart, solarEnd *float64
@@ -3958,7 +3972,7 @@ const htmlPage = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESS — Plant Banjarmasin</title>
-<meta name="ess-version" content="1.26.1">
+<meta name="ess-version" content="1.27.0">
 <meta name="description" content="ESS Plant Banjarmasin: angka meter utility, POC, dan pengambilan & pemakaian sparepart harian.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#00268C">
@@ -5786,7 +5800,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         <p class="sub" id="notFoundMsg">Alamat itu tidak ada di ESS.</p>
         <div class="btnrow mt12"><button class="btn small" type="button" data-go="beranda">Kembali ke Beranda</button><button class="btn secondary small" type="button" id="notFoundModules">Buka Semua modul</button></div></div>
       </section>
-      <footer>ESS v1.26.1 · Plant Banjarmasin</footer>
+      <footer>ESS v1.27.0 · Plant Banjarmasin</footer>
     </main>
   </div>
   <div id="sheetRoot"></div>
@@ -7700,7 +7714,8 @@ function issueRowHtml(r){
   if(r.l1_by_name)aktor+=(aktor?', ':'')+'L1 '+esc(r.l1_by_name)+(r.l1_code?' · '+esc(r.l1_code):'');
   if(r.status==='APPROVED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'L2 '+esc(namaPenyetuju)+parafAt+(r.l2_code?' · '+esc(r.l2_code):'');
   else if(r.status==='REJECTED'&&r.approved_by&&!/^ors/i.test(String(r.approved_by)))aktor+=(aktor?', ':'')+'ditolak'+(r.reject_stage?' '+stageLabelJs(r.reject_stage):'')+' '+esc(namaPenyetuju)+parafAt;
-  var meta=[tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
+  var meta=['#'+r.id,tgl(r.date)+(r.time?' '+esc(r.time):''),num(r.qty)+(u?' '+u:'')].join(' · ');
+  var mirip=DATA.issues.filter(function(x){return x.id!==r.id&&x.material_id===r.material_id&&x.qty===r.qty&&x.date===r.date&&x.requested_by===r.requested_by&&x.reason===r.reason}).length>0;
   var lokasi=[r.machine,lineLabel(r.line)].filter(Boolean).join(', ');
   if(lokasi)meta+=', '+esc(lokasi);
   if(r.giver&&r.receiver)meta+=', '+esc(r.giver)+' → '+esc(r.receiver);else if(r.receiver)meta+=', pengambil '+esc(r.receiver);
@@ -7712,7 +7727,8 @@ function issueRowHtml(r){
     +'<div class="meta">'+meta+'</div>'
     +(aktor||harga?'<div class="meta">'+aktor+harga+'</div>':'')+'</div>'
     +'<div class="rowside"><div class="amt">'+amtLabel(r)+'</div>'
-    +(label==='Tercatat'||label==='Disetujui'?'':'<span class="pill '+pillCls+'">'+esc(label)+'</span>')+approveButtons(r)+'</div></div>';
+    +(label==='Tercatat'||label==='Disetujui'?'':'<span class="pill '+pillCls+'">'+esc(label)+'</span>')
+    +(mirip?'<span class="pill warn">Mirip transaksi lain</span>':'')+approveButtons(r)+'</div></div>';
 }
 function renderHistory(){renderStockSummary();renderAlertPage();renderRepSections();
   var q=($('uSearch').value||'').trim();
@@ -7771,13 +7787,16 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
     return cnt>=4?'fast':'slow';
   }
   var stockAll=DATA.materials.filter(function(m){return !m.inactive&&m.active!==false});
-  var stockFilterList=stockFilter==='nonaktif'
+  /* v1.27.0: saat mencari, saringan kelas diabaikan agar hasil sama
+     dengan pencarian di input (sebelumnya barang Fast/Critical hilang
+     dari pencarian stok bila saringan Slow aktif). */
+  var stockFilterList=stockQ?stockAll:(stockFilter==='nonaktif'
     ?(DATA.materialsManage||[]).filter(function(m){return m.inactive||m.active===false})
     :stockAll.filter(function(m){
     if(stockFilter==='fast'||stockFilter==='slow'||stockFilter==='critical')return kelasOf(m)===stockFilter;
     if(stockFilter==='habis')return isHabis(m);
     if(stockFilter==='menipis')return isMenipis(m);
-    return stockFilter==='semua'});
+    return stockFilter==='semua'}));
   var stockList=stockFilterList.filter(function(m){
     return!stockQ||cocokCari(m.code+' '+m.name+' '+namaTampil(m.name),stockQ)});
   stockList.sort(function(a,b){return stockQ?skorCari(a.code,a.name,stockQ)-skorCari(b.code,b.name,stockQ)
@@ -7796,7 +7815,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
         var nilai=(priceValidJs(m)&&m.stock>0)?rp(m.stock*m.last_price):'—';
         var stokTxt=m.stock_set===false?'—':num(m.stock)+' '+u+(av!==m.stock?' (tersedia '+num(av)+')':'');
         var nonaktif=m.inactive||m.active===false;
-        var aksiBtn=canManage?'<span class="stockact-row"><button class="btn secondary stockact" type="button" data-mat-atur="'+m.id+'" aria-label="Atur buffer dan klasifikasi '+esc(namaTampil(m.name))+'">Atur</button><button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="'+(nonaktif?'1':'0')+'" aria-label="'+(nonaktif?'Aktifkan ':'Nonaktifkan ')+esc(namaTampil(m.name))+'">'+(nonaktif?'Aktifkan':'Nonaktifkan')+'</button></span>':'';
+        var aksiBtn='<span class="stockact-row"><button class="btn secondary stockact" type="button" data-mat-riwayat="'+m.id+'" aria-label="Riwayat stok '+esc(namaTampil(m.name))+'">Riwayat</button>'+(canManage?'<button class="btn secondary stockact" type="button" data-mat-atur="'+m.id+'" aria-label="Atur buffer dan klasifikasi '+esc(namaTampil(m.name))+'">Atur</button><button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="'+(nonaktif?'1':'0')+'" aria-label="'+(nonaktif?'Aktifkan ':'Nonaktifkan ')+esc(namaTampil(m.name))+'">'+(nonaktif?'Aktifkan':'Nonaktifkan')+'</button>':'')+'</span>';
         return '<tr><td class="col-kode">'+esc(m.code)+'</td><td class="col-nama"><b>'+esc(namaTampil(m.name))+'</b></td>'
           +'<td class="col-satuan">'+esc(u)+'</td><td class="n col-stok">'+esc(stokTxt)+'</td>'
           +'<td class="n col-buffer">'+(buf==null?'—':num(buf))+'</td>'
@@ -7825,7 +7844,7 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
       $('inactiveList').innerHTML=inact.slice(0,100).map(function(m){
         return '<div class="row"><div class="main"><strong>'+esc(namaTampil(m.name))+'</strong>'
           +'<div class="meta">'+esc(m.code)+' · stok '+num(m.stock)+' '+esc(unitLabel(m.unit))+'</div></div>'
-          +'<div class="rowside"><button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="1">Aktifkan</button></div></div>'}).join('');
+          +'<div class="rowside"><button class="btn secondary stockact" type="button" data-mat-riwayat="'+m.id+'">Riwayat</button> '+(canManage?'<button class="btn secondary stockact" type="button" data-mat-active="'+m.id+'" data-to="1">Aktifkan</button>':'')+'</div></div>'}).join('');
     }
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-mat-active]'),function(b){
@@ -7836,6 +7855,8 @@ function renderHistory(){renderStockSummary();renderAlertPage();renderRepSection
         await loadAll();showMsg('stockMsg',to?'Material diaktifkan.':'Material dinonaktifkan.','ok');
       }catch(e){showMsg('stockMsg',humanErr(e),'err')}
     })});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mat-riwayat]'),function(b){
+    b.addEventListener('click',function(){sheetTrigger=b;openStockHistory(+b.getAttribute('data-mat-riwayat'))})});
   Array.prototype.forEach.call(document.querySelectorAll('[data-mat-atur]'),function(b){
     b.addEventListener('click',function(){
       var id=+b.getAttribute('data-mat-atur');
@@ -8034,7 +8055,7 @@ var UPOINTS=[
 var uOpen='gas',gasLine='A';
 function uDate(){return ($('udate')&&$('udate').value)||shiftDay(today(),-1)}
 function uExisting(mid,date){return DATA.utility.filter(function(r){return r.meter_id===mid&&r.date===date})[0]||null}
-/* v1.26.1 lock edit utility: <=2 hari bisa diedit, >2 hari terkunci,
+/* v1.27.0 lock edit utility: <=2 hari bisa diedit, >2 hari terkunci,
    hanya Administrator yang bisa edit data terkunci (server menegakkan). */
 function uAgeDays(date){var a=new Date(today()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((a-b)/86400000)}
 function uLocked(date){return uAgeDays(date)>2}
@@ -8519,7 +8540,7 @@ $('issueForm').addEventListener('submit',async function(ev){ev.preventDefault();
   if(!$('reason').value.trim()||!$('job').value.trim()){showMsg('sMsg','Alasan pengambilan & pemakaian dan referensi pekerjaan wajib diisi.','warn');return}
   try{await busy('issue',$('issueBtn'),'Mengirim…',async function(){
       var x=await api('/api/sparepart/issue','POST',{material_id:mat.id,qty:qty,reason:$('reason').value.trim(),job_ref:$('job').value.trim(),note:$('issueNote').value.trim(),date:$('issueDate').value||today(),time:$('issueTime').value,machine:$('issueMachine').value.trim(),line:$('issueLine').value.trim(),user_party:($('issueScm')&&$('issueScm').checked?'SCM':''),override_reason:overrideReason});
-      showMsg('sMsg','Permintaan '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+(x.user_party==='SCM'?'. Dicatat atas nama SCM, penerima tercatat nama Anda.':'')+'. Menunggu L1 Shift Leader, lalu L2 SPV. Stok terpotong setelah L2.','ok');
+      showMsg('sMsg','Permintaan #'+x.id+' '+x.material+' sebanyak '+num(x.qty)+' terkirim'+(x.amount_known?', nilai '+rp(x.amount):', nilai belum dihitung karena harga satuan belum ditetapkan')+(x.user_party==='SCM'?'. Dicatat atas nama SCM, penerima tercatat nama Anda.':'')+'. Menunggu L1 Shift Leader, lalu L2 SPV. Stok terpotong setelah L2.','ok');
       $('qty').value='';$('reason').value='';$('job').value='';$('issueNote').value='';if($('issueOverride'))$('issueOverride').value='';if($('issueScm'))$('issueScm').checked=false;saveDraft()});
     await loadAll();
   }catch(e){showMsg('sMsg',humanErr(e),'err')}});
@@ -9592,6 +9613,62 @@ function siPreview(){
   var rawP=$('siPrice').value.trim();
   var price=rawP?parseID(rawP):(priceValidJs(m)?m.last_price:null);
   el.textContent='Stok menjadi '+num(m.stock+qty)+' '+m.unit+(price!=null&&price>1?', nilai masuk '+rp(qty*price)+' (harga satuan '+rp(price)+'/'+m.unit+').':'. Nilai masuk belum dihitung, harga satuan belum ditetapkan.');
+}
+
+/* v1.27.0 Riwayat stok per material + batalkan penambahan. */
+async function openStockHistory(id){
+  openSheet('<div class="sheethead"><h2>Riwayat stok</h2><button class="link" type="button" id="sheetClose">Tutup</button></div><p class="empty">Memuat…</p>','Riwayat stok');
+  $('sheetClose').addEventListener('click',closeSheet);
+  try{
+    var j=await api('/api/materials/'+id+'/stock-history');
+    renderStockHistory(id,j);
+  }catch(e){
+    openSheet('<div class="sheethead"><h2>Riwayat stok</h2><button class="link" type="button" id="sheetClose">Tutup</button></div><p class="empty">'+esc(humanErr(e))+'</p>','Riwayat stok');
+    $('sheetClose').addEventListener('click',closeSheet);
+  }
+}
+function renderStockHistory(id,j){
+  var m=j.material||{},entries=j.entries||[];
+  var canCancel=isSparepart()||isAdmin();
+  var rows=entries.length?entries.map(function(e){
+    var pill=e.cancelled?'<span class="pill bad">Dibatalkan</span>'
+      :(e.suspect_double?'<span class="pill warn">Dugaan double input</span>':'');
+    var when=String(e.at||'').slice(0,10)?tgl(String(e.at).slice(0,10))+(String(e.at).length>10?' '+esc(String(e.at).slice(11,16)):''):'';
+    var meta=[when,e.actor_name||e.actor||'',e.reason||''].filter(Boolean).join(' · ');
+    if(e.date&&e.date!==String(e.at||'').slice(0,10))meta+=' · tgl transaksi '+tgl(e.date);
+    if(e.cancelled)meta+=' · dibatalkan '+(e.cancelled_by||'')+': '+(e.cancel_reason||'');
+    var btn=(canCancel&&e.qty_delta>0&&!e.cancelled)
+      ?'<button class="btn secondary small" type="button" data-cancel-stock="'+esc(e.key)+'">Batalkan</button>':'';
+    return '<div class="row"><div class="main"><strong>'+esc(e.label)+' '+(e.qty_delta>0?'+':'')+num(e.qty_delta)+' '+esc(unitLabel(m.unit))+'</strong> '+pill
+      +'<div class="meta">'+esc(meta)+'</div></div>'
+      +'<div class="rowside"><div class="amt">Stok '+num(e.stock_before)+' → '+num(e.stock_after)+'</div>'+btn+'</div></div>';
+  }).join(''):'<p class="empty">Belum ada riwayat stok.</p>';
+  openSheet('<div class="sheethead"><h2>Riwayat stok</h2><button class="link" type="button" id="sheetClose">Tutup</button></div>'
+    +'<p class="meta">'+esc(namaTampil(m.name))+' ('+esc(m.code)+') · Stok kini '+num(m.stock)+' '+esc(unitLabel(m.unit))+'</p>'
+    +'<div class="hist mt12">'+rows+'</div>','Riwayat stok');
+  $('sheetClose').addEventListener('click',closeSheet);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cancel-stock]'),function(b){
+    b.addEventListener('click',function(){
+      var key=b.getAttribute('data-cancel-stock');
+      var e=entries.filter(function(x){return x.key===key})[0];if(!e)return;
+      openSheet('<div class="sheethead"><h2>Batalkan transaksi</h2><button class="link" type="button" id="sheetClose">Tutup</button></div>'
+        +'<p class="meta">'+esc(e.label)+' +'+num(e.qty_delta)+' '+esc(unitLabel(m.unit))+' · stok '+num(m.stock)+' → '+num(m.stock-e.qty_delta)+'</p>'
+        +'<div class="field mt12"><label for="cancelReason">Alasan</label><input id="cancelReason" type="text" maxlength="300" placeholder="Contoh: double input"></div>'
+        +'<div class="msg" id="cancelMsg" role="status"></div>'
+        +'<button class="btn primary block mt12" type="button" id="cancelOk">Batalkan transaksi</button>','Batalkan transaksi');
+      $('sheetClose').addEventListener('click',closeSheet);
+      $('cancelOk').addEventListener('click',async function(){
+        var reason=$('cancelReason').value.trim();
+        if(reason.length<5){showMsg('cancelMsg','Alasan wajib diisi, minimal 5 karakter.','warn');return}
+        try{
+          var j2=await busy('cancelstock',this,'Membatalkan…',function(){
+            return api('/api/materials/'+id+'/stock-history','POST',{key:key,reason:reason})});
+          await loadAll();renderHistory();
+          renderStockHistory(id,j2);
+          showMsg('stockMsg','Transaksi dibatalkan. Stok kini '+num(j2.material.stock)+' '+unitLabel(j2.material.unit)+'.','ok');
+        }catch(err){showMsg('cancelMsg',humanErr(err),'err')}
+      });
+    })});
 }
 function renderStockIn(){
   var card=$('stockInCard');if(card)card.hidden=!isSparepart();var sil2=$('stockInLocked');if(sil2)sil2.hidden=isSparepart();
@@ -14413,7 +14490,7 @@ func registerPWA(mux *http.ServeMux) {
 		}
 		// Precache hanya logo ukuran tampil; logo asli 313KB+166KB tidak
 		// lagi berebut bandwidth sesudah login pertama.
-		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.26.1", 1)
+		txt := strings.Replace(string(b), "ess-shell-v1.5.0", "ess-shell-v1.27.0", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-horizontal.png", "/assets/icons/logo-horizontal-336.png", 1)
 		txt = strings.Replace(txt, "/assets/icons/logo-login.png", "/assets/icons/logo-login-360.png", 1)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -15615,7 +15692,7 @@ func main() {
 		if !method(w, r, "GET") {
 			return
 		}
-		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.26.1"})
+		writeJSON(w, 200, map[string]string{"status": "ok", "app": "ess-go", "version": "v1.27.0"})
 	})
 	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		if !method(w, r, "POST") {
@@ -16794,7 +16871,7 @@ func main() {
 	if port == "" {
 		port = "3200"
 	}
-	fmt.Println("ESS Go v1.26.1 listening on", port)
+	fmt.Println("ESS Go v1.27.0 listening on", port)
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, mux))
 }
 
@@ -16954,14 +17031,35 @@ func registerLangkah2(mux *http.ServeMux) {
 	// GET /api/materials (daftar + autocomplete) dan ditolak pemakaian,
 	// tetapi riwayat issues/stock-in tetap utuh dan bisa diaktifkan lagi.
 	mux.HandleFunc("/api/materials/", func(w http.ResponseWriter, r *http.Request) {
-		if !method(w, r, "POST") {
-			return
-		}
 		u, ok := auth(w, r)
-		if !ok || !requireRole(w, u, "sparepart", "admin") {
+		if !ok {
 			return
 		}
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		// v1.27.0 riwayat stok: GET semua peran login, POST batalkan
+		// hanya Admin Sparepart/Administrator (dicek di handler).
+		if len(parts) == 4 && parts[3] == "stock-history" {
+			if !method(w, r, "GET", "POST") {
+				return
+			}
+			id, err := strconv.Atoi(parts[2])
+			if err != nil || id <= 0 {
+				errJSON(w, 404, "material tidak ditemukan")
+				return
+			}
+			if r.Method == "GET" {
+				materialStockHistoryHandler(w, r, u, id)
+			} else {
+				materialStockCancelHandler(w, r, u, id)
+			}
+			return
+		}
+		if !method(w, r, "POST") {
+			return
+		}
+		if !requireRole(w, u, "sparepart", "admin") {
+			return
+		}
 		if len(parts) != 4 || parts[0] != "api" || parts[1] != "materials" ||
 			(parts[3] != "active" && parts[3] != "buffer" && parts[3] != "movement-class") {
 			errJSON(w, 404, "not found")
@@ -17032,6 +17130,274 @@ func registerLangkah2(mux *http.ServeMux) {
 
 	// GET /api/monitoring?days=30|90|365&limit=20
 	mux.HandleFunc("/api/monitoring", monitoringHandler)
+}
+
+
+// ---- v1.27.0 Riwayat stok per material + batalkan penambahan ----
+// Owner 21 Des 2026: double input (opname + barang masuk) membuat stok
+// MEIJI 4 harusnya 2; riwayat harus bisa dicek dan transaksi penambahan
+// bisa dibatalkan Admin Sparepart/Administrator dengan alasan + audit.
+type stockHistEntry struct {
+	Key           string  `json:"key"`
+	At            string  `json:"at"`
+	Date          string  `json:"date,omitempty"`
+	Kind          string  `json:"kind"`
+	Label         string  `json:"label"`
+	QtyDelta      float64 `json:"qty_delta"`
+	StockBefore   float64 `json:"stock_before"`
+	StockAfter    float64 `json:"stock_after"`
+	Actor         string  `json:"actor"`
+	ActorName     string  `json:"actor_name"`
+	Reason        string  `json:"reason,omitempty"`
+	SuspectDouble bool    `json:"suspect_double,omitempty"`
+	Cancelled     bool    `json:"cancelled,omitempty"`
+	CancelReason  string  `json:"cancel_reason,omitempty"`
+	CancelledBy   string  `json:"cancelled_by,omitempty"`
+	sortID        int
+}
+
+func actorNameOf(username string) string {
+	for _, a := range store.Users {
+		if a.Username == username && strings.TrimSpace(a.Name) != "" {
+			return a.Name
+		}
+	}
+	return username
+}
+
+func stockHistoryOf(m Material) []stockHistEntry {
+	out := []stockHistEntry{}
+	cancelled := map[string]StockCancel{}
+	for _, c := range store.StockCancels {
+		if c.MaterialID == m.ID {
+			cancelled[c.RefKey] = c
+		}
+	}
+	labels := map[string]string{
+		"stock_in": "Barang masuk", "penyesuaian_stok": "Penyesuaian stok",
+		"impor_stok": "Impor stok", "penetapan_stok_awal": "Stok awal",
+	}
+	type auditState struct {
+		Stock   *float64 `json:"stock"`
+		Material *struct {
+			Stock *float64 `json:"stock"`
+		} `json:"material"`
+		StockIn *StockIn `json:"stock_in"`
+	}
+	stockOf := func(raw json.RawMessage) (float64, bool, *StockIn) {
+		if len(raw) == 0 {
+			return 0, false, nil
+		}
+		var st auditState
+		if json.Unmarshal(raw, &st) != nil {
+			return 0, false, nil
+		}
+		if st.Material != nil && st.Material.Stock != nil {
+			return *st.Material.Stock, true, st.StockIn
+		}
+		if st.Stock != nil {
+			return *st.Stock, true, st.StockIn
+		}
+		return 0, false, st.StockIn
+	}
+	auditedStockIn := map[int]bool{}
+	for _, a := range store.Audit {
+		label, ok := labels[a.Action]
+		if !ok {
+			continue
+		}
+		if a.Entity != fmt.Sprintf("material:%d", m.ID) && a.Entity != "material:"+m.Code {
+			continue
+		}
+		before, okB, _ := stockOf(a.Before)
+		after, okA, si := stockOf(a.After)
+		if !okA {
+			continue
+		}
+		if !okB {
+			before = after
+		}
+		delta := round(after - before)
+		if delta == 0 {
+			continue
+		}
+		e := stockHistEntry{Key: fmt.Sprintf("audit:%d", a.ID), At: a.At,
+			Kind: a.Action, Label: label, QtyDelta: delta,
+			StockBefore: before, StockAfter: after, Actor: a.Actor,
+			ActorName: actorNameOf(a.Actor), Reason: a.Reason, sortID: a.ID}
+		if si != nil {
+			auditedStockIn[si.ID] = true
+			e.Date = si.Date
+			if e.Reason == "" {
+				e.Reason = si.Note
+			}
+		}
+		out = append(out, e)
+	}
+	for _, si := range store.StockIns {
+		if si.MaterialID != m.ID || auditedStockIn[si.ID] {
+			continue
+		}
+		out = append(out, stockHistEntry{Key: fmt.Sprintf("stockin:%d", si.ID),
+			At: si.Date, Date: si.Date, Kind: "stock_in", Label: "Barang masuk",
+			QtyDelta: si.Qty, StockBefore: round(si.StockAfter - si.Qty),
+			StockAfter: si.StockAfter, Actor: si.CreatedBy,
+			ActorName: actorNameOf(si.CreatedBy), Reason: si.Note, sortID: si.ID})
+	}
+	for _, is := range store.Issues {
+		if is.MaterialID != m.ID || is.Status != "APPROVED" {
+			continue
+		}
+		after := 0.0
+		if is.StockAfter != nil {
+			after = *is.StockAfter
+		}
+		at := is.ApprovedAt
+		if at == "" {
+			at = is.Date
+		}
+		actor := is.ApprovedBy
+		if actor == "" {
+			actor = is.RequestedBy
+		}
+		out = append(out, stockHistEntry{Key: fmt.Sprintf("issue:%d", is.ID),
+			At: at, Date: is.Date, Kind: "pemakaian", Label: "Pemakaian",
+			QtyDelta: -is.Qty, StockBefore: round(after + is.Qty), StockAfter: after,
+			Actor: actor, ActorName: actorNameOf(actor),
+			Reason: strings.TrimSpace(is.Reason + " " + is.JobRef), sortID: is.ID})
+	}
+	for i := range out {
+		if c, ok := cancelled[out[i].Key]; ok {
+			out[i].Cancelled = true
+			out[i].CancelReason = c.Reason
+			out[i].CancelledBy = actorNameOf(c.By)
+		}
+	}
+	for _, c := range store.StockCancels {
+		if c.MaterialID != m.ID {
+			continue
+		}
+		out = append(out, stockHistEntry{Key: fmt.Sprintf("cancel:%d", c.ID),
+			At: c.At, Kind: "pembatalan", Label: "Pembatalan",
+			QtyDelta: -c.Qty, StockBefore: round(c.StockAfter + c.Qty),
+			StockAfter: c.StockAfter, Actor: c.By, ActorName: actorNameOf(c.By),
+			Reason: c.Reason, sortID: c.ID})
+	}
+	// Dugaan double: dua penambahan jumlah sama, pelaku sama, <=24 jam.
+	parseAt := func(v string) (time.Time, bool) {
+		if t, err := time.Parse(time.RFC3339, v); err == nil {
+			return t, true
+		}
+		if t, err := time.Parse("2006-01-02", v); err == nil {
+			return t, true
+		}
+		return time.Time{}, false
+	}
+	for i := range out {
+		if out[i].QtyDelta <= 0 || out[i].Cancelled {
+			continue
+		}
+		ti, okI := parseAt(out[i].At)
+		for j := range out {
+			if i == j || out[j].QtyDelta != out[i].QtyDelta || out[j].Cancelled ||
+				out[j].Actor != out[i].Actor || out[j].Kind == "pembatalan" {
+				continue
+			}
+			tj, okJ := parseAt(out[j].At)
+			if okI && okJ {
+				d := ti.Sub(tj)
+				if d < 0 {
+					d = -d
+				}
+				if d <= 24*time.Hour {
+					out[i].SuspectDouble = true
+				}
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].At != out[j].At {
+			return out[i].At > out[j].At
+		}
+		return out[i].sortID > out[j].sortID
+	})
+	return out
+}
+
+func materialStockHistoryHandler(w http.ResponseWriter, r *http.Request, u User, id int) {
+	mu.Lock()
+	defer mu.Unlock()
+	m := findMaterialByID(id)
+	if m == nil {
+		errJSON(w, 404, "material tidak ditemukan")
+		return
+	}
+	writeJSON(w, 200, map[string]any{
+		"material": viewMaterial(*m), "entries": stockHistoryOf(*m)})
+}
+
+func materialStockCancelHandler(w http.ResponseWriter, r *http.Request, u User, id int) {
+	if !requireRole(w, u, "sparepart", "admin", "administrator") {
+		return
+	}
+	var in struct {
+		Key    string `json:"key"`
+		Reason string `json:"reason"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	in.Reason = strings.TrimSpace(in.Reason)
+	if len(in.Reason) < 5 || len(in.Reason) > 300 {
+		errJSON(w, 400, "alasan pembatalan wajib diisi, minimal 5 karakter")
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	m := findMaterialByID(id)
+	if m == nil {
+		errJSON(w, 404, "material tidak ditemukan")
+		return
+	}
+	var target *stockHistEntry
+	entries := stockHistoryOf(*m)
+	for i := range entries {
+		if entries[i].Key == in.Key {
+			target = &entries[i]
+			break
+		}
+	}
+	if target == nil {
+		errJSON(w, 404, "transaksi tidak ditemukan")
+		return
+	}
+	if target.Cancelled {
+		errJSON(w, 409, "transaksi ini sudah dibatalkan")
+		return
+	}
+	if target.QtyDelta <= 0 || target.Kind == "pemakaian" || target.Kind == "pembatalan" {
+		errJSON(w, 400, "hanya transaksi penambahan stok yang bisa dibatalkan")
+		return
+	}
+	if m.Stock < target.QtyDelta {
+		errJSON(w, 409, "stok sekarang lebih kecil dari jumlah transaksi, tidak bisa dibatalkan")
+		return
+	}
+	snap := snapshot()
+	beforeState := materialAuditState(*m)
+	m.Stock = round(m.Stock - target.QtyDelta)
+	c := StockCancel{ID: store.NextID, MaterialID: m.ID, RefKey: target.Key,
+		Qty: target.QtyDelta, StockAfter: m.Stock, Reason: in.Reason,
+		By: u.Email, At: nowWITA()}
+	store.NextID++
+	store.StockCancels = append(store.StockCancels, c)
+	audit(u.Email, "batalkan_transaksi_stok", fmt.Sprintf("material:%d", m.ID),
+		in.Reason, beforeState, materialAuditState(*m))
+	if !persistOrRollback(w, snap) {
+		return
+	}
+	writeJSON(w, 200, map[string]any{"material": viewMaterial(*m),
+		"cancelled": c, "entries": stockHistoryOf(*m)})
 }
 
 // POST /api/materials/{id}/buffer {buffer_stock: number|null, reason}

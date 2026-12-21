@@ -1,3 +1,9 @@
+v1.27.0 (21 Des 2026) — Riwayat stok + batalkan double input
+- Tombol Riwayat di kartu material: penambahan (Barang Masuk, Penyesuaian, Impor, Stok Awal) + pemakaian disetujui, tanggal/jam, jumlah +/-, stok sebelum->sesudah, pelaku, alasan. Dugaan double input ditandai (jumlah sama, pelaku sama, <=24 jam).
+- Batalkan transaksi penambahan (Admin Sparepart/Administrator, alasan wajib, audit): stok kembali, record asal tidak dihapus, pill Dibatalkan. Kasus MEIJI: opname 0->2 14:45 + barang masuk +2 15:08 pelaku sama = stok 4, batalkan satu -> 2.
+- Pencarian stok: saringan kelas diabaikan saat mencari, hasil sama dengan pencarian input (sebelumnya barang hilang bila saringan Slow aktif).
+- Pemakaian: nomor transaksi #id tampil + pill Mirip transaksi lain untuk transaksi identik (Additive 2x tercatat dua-duanya, kini terlihat beda).
+
 v1.26.1 (16 Des 2026) — Pembanding utility vs tanggal tercatat terakhir
 - Segmen Hari: bila kemarin kosong (15 Des End form kertas kosong), pembanding fallback ke tanggal tercatat terakhir dengan label jujur (vs 14 Des, Solar vs 4 Des), panah merah naik/turun + %.
 - Guard satuan Listrik: usage impor yang sudah kWh tidak dikali multiply 1000 lagi (JS+Go).
